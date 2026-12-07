@@ -1,0 +1,81 @@
+<!-- The work window: Ocur taking four jobs from one sentence to done, one
+     after another (src/prism/main.js, initWork). One pane of glass; the parts
+     inside it are plain. -->
+<div class="pz-window-frame">
+<div class="pz-window pz-glass">
+  <div class="pz-window-bar">
+    <div class="pz-tabs" role="tablist" aria-label="Pick a job">
+      <span class="pz-tabs-thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" id="pz-tab-invoices" aria-controls="pz-job-invoices" aria-selected="true">Invoices</button>
+      <button type="button" role="tab" id="pz-tab-leads" aria-controls="pz-job-leads" aria-selected="false" tabindex="-1">Leads</button>
+      <button type="button" role="tab" id="pz-tab-calls" aria-controls="pz-job-calls" aria-selected="false" tabindex="-1">Calls</button>
+      <button type="button" role="tab" id="pz-tab-autopilot" aria-controls="pz-job-autopilot" aria-selected="false" tabindex="-1">Autopilot</button>
+    </div>
+    <p class="pz-state" aria-hidden="true"><i></i><span class="pz-state-run">Working</span><span class="pz-state-done">Done</span></p>
+  </div>
+
+  <div class="pz-jobs">
+    <article class="pz-job" id="pz-job-invoices" role="tabpanel" aria-labelledby="pz-tab-invoices" data-active>
+      <p class="pz-ask">Chase every invoice that's more than 30 days overdue.</p>
+      <p class="pz-reply"><svg aria-hidden="true"><use href="#pz-mark" /></svg>On it — the numbers first, then the reminders.</p>
+      <ol class="pz-steps">
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-banknote" /></svg></span><strong>4 overdue invoices · €9,850</strong><span>From your ledger</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg aria-hidden="true"><use href="#l-gmail" /></svg></span><strong>Reminders sent in your voice</strong><span>4 emails · Gmail</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-phone" /></svg></span><strong>Calling Weber &amp; Co. about #1043</strong><span>45 days overdue</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      </ol>
+      <div class="pz-result">
+        <p class="pz-result-k">Collected today</p>
+        <p class="pz-result-v"><span data-count="3200" data-prefix="€">€3,200</span></p>
+        <p class="pz-result-l">Weber pays Friday — reminder on your calendar</p>
+      </div>
+    </article>
+
+    <article class="pz-job" id="pz-job-leads" role="tabpanel" aria-labelledby="pz-tab-leads">
+      <p class="pz-ask">Answer new leads within five minutes — and book the good ones.</p>
+      <p class="pz-reply"><svg aria-hidden="true"><use href="#pz-mark" /></svg>On it — replying as they come in.</p>
+      <ol class="pz-steps">
+        <li><span class="pz-step-ico"><svg aria-hidden="true"><use href="#l-gmail" /></svg></span><strong>3 new leads from your website</strong><span>Inbox</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-user-check" /></svg></span><strong>Qualified · 2 are a fit</strong><span>Pipeline updated</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg aria-hidden="true"><use href="#l-gcal" /></svg></span><strong>Demo booked · Nordwerk GmbH</strong><span>Tue 14:00</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      </ol>
+      <div class="pz-result">
+        <p class="pz-result-k">First reply in</p>
+        <p class="pz-result-v"><span>4 min</span></p>
+        <p class="pz-result-l">3 leads answered · 1 demo booked</p>
+      </div>
+    </article>
+
+    <article class="pz-job" id="pz-job-calls" role="tabpanel" aria-labelledby="pz-tab-calls">
+      <p class="pz-ask">Take my calls this afternoon — I'm on the shop floor.</p>
+      <p class="pz-reply"><svg aria-hidden="true"><use href="#pz-mark" /></svg>Got it — I'll pick up.</p>
+      <ol class="pz-steps">
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-phone" /></svg></span><strong>Bäckerei Schmidt · order for Saturday</strong><span>Answered · 01:42</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-package" /></svg></span><strong>200 rolls checked against stock</strong><span>In stock · reserved</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg aria-hidden="true"><use href="#l-whatsapp" /></svg></span><strong>Summary sent to you</strong><span>WhatsApp</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      </ol>
+      <div class="pz-result">
+        <p class="pz-result-k">This afternoon</p>
+        <p class="pz-result-v"><span>4 calls</span></p>
+        <p class="pz-result-l">1 order booked · 3 messages taken</p>
+      </div>
+    </article>
+
+    <article class="pz-job" id="pz-job-autopilot" role="tabpanel" aria-labelledby="pz-tab-autopilot">
+      <p class="pz-ask">Every weekday at 6: clear the inbox, send the invoices, brief me on WhatsApp.</p>
+      <p class="pz-reply"><svg aria-hidden="true"><use href="#pz-mark" /></svg>Running every weekday at 06:00.</p>
+      <ol class="pz-steps">
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-mail" /></svg></span><strong>Inbox: 38 handled · 3 need you</strong><span>06:02</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg class="pz-i" aria-hidden="true"><use href="#i-banknote" /></svg></span><strong>7 invoices sent · €12,640</strong><span>06:09</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+        <li><span class="pz-step-ico"><svg aria-hidden="true"><use href="#l-whatsapp" /></svg></span><strong>Morning brief sent</strong><span>06:12</span><svg class="pz-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      </ol>
+      <div class="pz-result">
+        <p class="pz-result-k">Before you were up</p>
+        <p class="pz-result-v"><span>06:12</span></p>
+        <p class="pz-result-l">Done — every weekday, on autopilot</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="pz-compose" aria-hidden="true"><span>Ask Ocur to do something…</span><i><svg class="pz-i"><use href="#i-arrow-up" /></svg></i></div>
+</div>
+</div>

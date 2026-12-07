@@ -24,8 +24,14 @@ function resourceLinks(lang) {
   return contentRoutes.filter((page) => page.lang === lang).map((page) => `<a href="${page.path}">${escape(page.label)}</a>`).join('');
 }
 
+// A design study (docs/glass-designs.md) is a preview of a public page, not
+// a public page: it keeps its own nav and footer, points its canonical URL at
+// the page it previews and asks not to be indexed. Nothing here adds to it.
+export const isStudy = ($) => $('html').attr('data-study') !== undefined;
+
 export function enrichPage(html) {
   const $ = load(html);
+  if (isStudy($)) return html;
   const lang = $('html').attr('lang') === 'de' ? 'de' : 'en';
   const canonical = $('link[rel="canonical"]').attr('href');
   if (!canonical) throw new Error('Every public page needs a canonical URL');

@@ -4,14 +4,29 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
-import { ORIGIN, contentRoutes, htmlPath, markdownPath } from './lib/discovery.mjs';
+import { ORIGIN, contentRoutes, htmlPath, isStudy, markdownPath } from './lib/discovery.mjs';
 import { NAV, PAGES, localize } from '../src/site.js';
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith('.html') ? [join(dir, entry.name)] : []);
 const pages = new Map();
+// Design studies (docs/glass-designs.md): previews of public pages. They
+// must stay out of every index, so they are checked for the opposite of what
+// a public page promises, and then left out of everything below.
+const studies = [];
 for (const file of walk('dist')) {
   const html = readFileSync(file, 'utf8');
   const $ = load(html);
+  if (isStudy($)) {
+    const robots = $('meta[name="robots"]').attr('content') || '';
+    assert.ok(/noindex/.test(robots) && /nofollow/.test(robots), `${file}: a design study is not indexed`);
+    assert.equal($('link[rel="canonical"]').length, 1, `${file}: a design study names the page it previews`);
+    assert.equal($('link[rel="alternate"][hreflang]').length, 0, `${file}: a design study has no language alternates`);
+    assert.equal($('script[type="application/ld+json"]').length, 0, `${file}: a design study carries no structured data`);
+    assert.equal($('main h1').length, 1, `${file}: one visible main heading`);
+    assert.ok(!/\{\{[^}]+\}\}/.test(html), `${file}: no unfilled build tokens`);
+    studies.push({ $, file, canonical: $('link[rel="canonical"]').attr('href') });
+    continue;
+  }
   const canonical = $('link[rel="canonical"]');
   assert.equal(canonical.length, 1, `${file}: exactly one canonical URL`);
   const url = new URL(canonical.attr('href'));
@@ -87,6 +102,17 @@ for (const [url, { $, file, lang }] of pages) {
   }
 }
 
+for (const { $, file, canonical } of studies) {
+  assert.ok(pages.has(canonical), `${file}: previews a public page (${canonical})`);
+  for (const node of $('a[href], script[src], link[rel="stylesheet"][href], link[rel="modulepreload"][href], img[src]').toArray()) {
+    const attr = $(node).attr('href') || $(node).attr('src');
+    const destination = new URL(attr, ORIGIN + '/' + file.replaceAll('\\', '/').replace(/^dist\//, '').replace(/index\.html$/, ''));
+    if (destination.origin !== ORIGIN) continue;
+    const path = destination.pathname === '/' ? '/' : destination.pathname.replace(/\/+$/, '');
+    assert.ok(pages.has(ORIGIN + path) || existsSync(join('dist', htmlPath(path))) || existsSync(join('dist', path.slice(1))), `${file}: internal link or asset ${attr} exists`);
+  }
+}
+
 const sitemap = load(readFileSync('dist/sitemap.xml', 'utf8'), { xmlMode: true });
 const sitemapUrls = sitemap('url > loc').toArray().map((node) => sitemap(node).text());
 assert.deepEqual([...sitemapUrls].sort(), [...pages.keys()].sort(), 'Sitemap includes every HTML page exactly once');
@@ -127,4 +153,4 @@ for (const rule of vercel.redirects.filter((rule) => rule.destination.startsWith
 for (const rule of vercel.headers) {
   if (rule.headers.some((header) => header.key.toLowerCase() === 'x-robots-tag' && /noindex/i.test(header.value))) assert.ok(['/leads/api/:path*', '/be-ai/api/:path*'].includes(rule.source), 'noindex is limited to API responses');
 }
-console.log(`✓ discovery checks: ${pages.size} HTML pages, sitemap, reciprocal languages, schemas, static navigation, internal links/assets, Markdown, crawler rules and redirects`);
+console.log(`✓ discovery checks: ${pages.size} HTML pages (and ${studies.length} design-study previews kept out of the index), sitemap, reciprocal languages, schemas, static navigation, internal links/assets, Markdown, crawler rules and redirects`);

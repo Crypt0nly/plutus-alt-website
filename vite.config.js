@@ -102,6 +102,13 @@ export default defineConfig({
         impressumDe: resolve(__dirname, 'de/impressum/index.html'),
         data: resolve(__dirname, 'data/index.html'),
         dataDe: resolve(__dirname, 'de/data/index.html'),
+        // Prism: the glass design built from scratch, as a preview on pages
+        // of its own (docs/glass-designs.md). Not indexed, not in the sitemap.
+        prism: resolve(__dirname, 'prism/index.html'),
+        prismProduct: resolve(__dirname, 'prism/product/index.html'),
+        prismPricing: resolve(__dirname, 'prism/pricing/index.html'),
+        prismFaq: resolve(__dirname, 'prism/faq/index.html'),
+        prismContact: resolve(__dirname, 'prism/contact/index.html'),
       },
     },
   },
