@@ -267,25 +267,35 @@ image, `og:url`, `og:site_name` and `og:locale`:
 
 The cards are rendered from HTML through Playwright's Chromium and the
 outputs are committed, so the production build never touches them. The two
-home cards still show the look the site had before Prism; they have not
-been redrawn yet:
+home cards are the opening of the home page in Prism: the mark in ink, the
+promise with its second line in the spectrum, and the lens resting on it,
+drawn by the site's own `src/prism/lens.js`. The game's card keeps the game's
+look:
 
 ```bash
-npm i -D playwright && npm run gen:og     # all three
-npm run gen:og og.jpg                     # just one
+npm i --no-save playwright && npm run gen:og   # all three
+npm run gen:og og.jpg                          # just one
 ```
 
 Playwright is a one-off tool, deliberately not a shipped dependency (it would
-pull a browser download into every install and Vercel build).
+pull a browser download into every install and Vercel build); `--no-save`
+keeps it out of `package.json`. A home card needs fonts.googleapis.com for its
+type and WebGL for the lens, and the script stops rather than write one
+without either.
 
-Two things to keep in mind when changing a card:
+Three things to keep in mind when changing a card:
 
-- **Bump the `?v=` query** on `og:image`/`twitter:image` (in `index.html` and
-  `scripts/prerender-de.mjs`) — every crawler caches the image by URL, so
-  without a new URL the old art keeps unfurling.
+- **Bump the `?v=` query** on `og:image`/`twitter:image` — every crawler
+  caches the image by URL, so without a new URL the old art keeps unfurling.
+  The home cards are named by every page (the marketing and reading pages,
+  `scripts/lib/discovery.mjs` for the product guides and
+  `scripts/prerender-de.mjs` for the German twins); `npm test` fails if they
+  disagree.
+- **Describe the new card** in `og:image:alt`/`twitter:image:alt` on the
+  marketing pages and in `OG_ALT_DE` (`src/strings.de.js`).
 - **Keep it well under 300 KB.** WhatsApp silently drops the preview on heavy
-  images. That's why the home cards are JPEG q96 (~130 KB, no visible
-  difference on art that's mostly a smooth gradient) while `/be-ai` keeps the
+  images. That's why the home cards are JPEG q96 (~150 KB, no visible
+  difference on art that's mostly soft light) while `/be-ai` keeps the
   PNG it was already shared with.
 
 The German page gets its own card, `og:url`, `og:locale` and Twitter copy,

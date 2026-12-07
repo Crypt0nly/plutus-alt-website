@@ -222,4 +222,6 @@ Never send a real message through the contact form while testing.
 
 The link previews (`public/og.jpg`, `og-de.jpg`, `be-ai-og.png`) are drawn
 by `npm run gen:og`; bump their `?v=` when they change. The two home cards
-still show the earlier look and have not been redrawn in Prism.
+are the opening in Prism on the light canvas, and their lens is drawn by
+`src/prism/lens.js` itself, so a change to the lens reaches them the next
+time they are drawn. The game's card keeps the game's look.

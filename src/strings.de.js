@@ -16,7 +16,7 @@ export const TWITTER_DESC_DE =
   'Ocur beantwortet E-Mails und Anrufe, erledigt die Arbeit direkt in deinen Tools und führt Versprechen, Geld und Pipeline als lebende Register. Kostenlos starten — ohne Kreditkarte.';
 
 export const OG_ALT_DE =
-  'Ocur — „Weniger Routine. Mehr Unternehmen.“ Ein Ocur-Fenster: In der Freitagslieferung fehlen 40 Stück, klär das mit dem Lieferanten — Lieferant angerufen, €312 zurückgeholt, Nachlieferung im Kalender.';
+  'Ocur — „Weniger Routine. Mehr Unternehmen.“ in großer Schrift auf hellem Grund, die zweite Zeile in den Farben des Spektrums; auf den Worten liegt eine Linse aus klarem Glas. Darunter: Das KI-Betriebssystem für Unternehmen. Es beantwortet E-Mails und Anrufe, arbeitet in den Tools, die du schon nutzt — und fragt, bevor etwas Wichtiges passiert.';
 
 // The founder's booking page — the same href every data-book link carries
 // (src/site.js). Only inline sentence links need it here; the other German

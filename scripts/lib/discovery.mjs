@@ -144,10 +144,10 @@ export function renderContentPage(page, assetTags = '<script type="module" src="
     <meta property="og:title" content="${escape(title)}" /><meta property="og:description" content="${escape(description)}" />
     <meta property="og:url" content="${canonicalUrl(path)}" /><meta property="og:locale" content="${locale}" />
     <meta property="og:locale:alternate" content="${de ? 'en_US' : 'de_DE'}" />
-    <meta property="og:image" content="${ORIGIN}/og${de ? '-de' : ''}.jpg?v=3" />
+    <meta property="og:image" content="${ORIGIN}/og${de ? '-de' : ''}.jpg?v=4" />
     <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:site" content="@ocur_ai" />
     <meta name="twitter:title" content="${escape(title)}" /><meta name="twitter:description" content="${escape(description)}" />
-    <meta name="twitter:image" content="${ORIGIN}/og${de ? '-de' : ''}.jpg?v=3" />
+    <meta name="twitter:image" content="${ORIGIN}/og${de ? '-de' : ''}.jpg?v=4" />
     <!-- @include partials/prism-head.html -->
     ${assetTags}
   </head><body class="pz pz-read">
