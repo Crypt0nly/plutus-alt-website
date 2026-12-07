@@ -277,3 +277,28 @@ test('the site’s stylesheet styles only its own classes, and the game keeps it
   assert.equal(page('header.g-nav[data-nav="own"]').length, 1, 'and its own nav');
   assert.equal(page('[class^="pz-"], .pz').length, 0);
 });
+
+test('the focus ring follows a control’s own shape, and no stylesheet takes it away', () => {
+  // A rule for "whatever has focus" must not outweigh a component. Written
+  // as `.pz :focus-visible` it weighed two classes: every focused capsule
+  // and disc took its 6px radius, and a field showed a second ring round its
+  // own. So its scope sits in :where(), and a radius it sets weighs nothing
+  // at all. The preview's stylesheet carried the same rule.
+  for (const file of ['src/prism/prism.css', 'src/prism/reading.css', 'src/flute/flute.css']) {
+    const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    let general = 0;
+    for (const [, list, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const part of list.split(/,(?![^(]*\))/).map((selector) => selector.trim())) {
+        // a selector that names an element or a class is a component's own rule
+        if (!/(^|[\s(])\*?:focus-visible\)?$/.test(part)) continue;
+        general += 1;
+        assert.match(part, /^:where\(/, `${file}: “${part}” outweighs the components it reaches`);
+        if (/border-radius/.test(body)) assert.match(part, /^:where\([^()]*\)$/, `${file}: “${part}” would reshape a focused control`);
+      }
+    }
+    if (!file.endsWith('reading.css')) assert.ok(general >= 1, `${file} draws the ring`);
+    // a component may recolour the ring (a field's turns transparent beside
+    // its inset one, and forced colours still paint it), never remove it
+    assert.doesNotMatch(css, /outline(-style|-width)?:\s*(none|0)\b/, `${file} removes a focus ring`);
+  }
+});

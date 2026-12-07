@@ -121,9 +121,17 @@ body.pz {
   margin: 0;
 }
 
-.pz :focus-visible {
+/* Focus is always visible, always ink, and follows the control's own shape.
+   Neither rule may outweigh a component. The ring weighs one class, so a
+   component that draws its own (a field shows an inset ring) can step it
+   aside. The radius weighs nothing, so it only reaches an element that has
+   none of its own: it rounds the ring of a bare text link. */
+:where(.pz) :focus-visible {
   outline: 2px solid var(--pz-ink);
   outline-offset: 3px;
+}
+
+:where(.pz :focus-visible) {
   border-radius: 6px;
 }
 
@@ -2368,7 +2376,6 @@ html.motion .pz-stop:not([data-on]) .pz-stop-n {
   padding: 0 16px;
   border: 0;
   border-radius: 14px;
-  outline: none;
   background-color: var(--pz-well);
   box-shadow: inset 0 0 0 1px transparent;
   color: var(--pz-ink);
@@ -2408,7 +2415,11 @@ html.motion .pz-stop:not([data-on]) .pz-stop-n {
   box-shadow: inset 0 0 0 1px var(--pz-ink-4);
 }
 
+/* The inset ring is a field's focus, so the page's ring steps aside. It turns
+   transparent instead of going: forced colours drop the shadow and paint
+   the outline, and the field keeps a ring there too. */
 .pz-field :is(input, select, textarea):focus-visible {
+  outline-color: transparent;
   background-color: var(--pz-chip);
   box-shadow: inset 0 0 0 1.5px var(--pz-ink);
 }
