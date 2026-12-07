@@ -1,12 +1,23 @@
 // Dark/light theme. The inline <head> script resolves the theme before
 // first paint (stored choice → OS preference → dark); this module renders
 // the toggle and keeps the browser's theme colour in step. The choice
-// persists in localStorage under the ocur-theme key.
+// persists in localStorage under the ocur-theme key. A glass study
+// (docs/glass-designs.md) keeps its own choice beside it, so trying one
+// never changes the theme of the current design.
 
 import { currentLang } from './i18n.js';
 
 // Browser chrome follows the same neutral canvas as every page.
-const CANVAS = { dark: '#000000', light: '#f2f2f7' };
+const CANVAS = {
+  current: { dark: '#000000', light: '#f2f2f7' },
+  aurora: { dark: '#070a1c', light: '#eef0fb' },
+  obsidian: { dark: '#050609', light: '#eceef2' },
+};
+const currentDesign = () => {
+  const design = document.documentElement.dataset.design;
+  return design in CANVAS ? design : 'current';
+};
+export const themeKey = (design = currentDesign()) => (design === 'current' ? 'ocur-theme' : `ocur-theme-${design}`);
 const LABEL = {
   en: { toLight: 'Switch to light mode', toDark: 'Switch to dark mode' },
   de: { toLight: 'Zum hellen Modus wechseln', toDark: 'Zum dunklen Modus wechseln' },
@@ -21,7 +32,7 @@ const currentTheme = () => (document.documentElement.dataset.theme === 'light' ?
 export function syncThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  meta.setAttribute('content', CANVAS[currentTheme()]);
+  meta.setAttribute('content', CANVAS[currentDesign()][currentTheme()]);
 }
 
 // The toggle sits with the language switch in each .g-prefs group (the
@@ -52,7 +63,7 @@ export function initThemeToggle() {
       const next = currentTheme() === 'light' ? 'dark' : 'light';
       document.documentElement.dataset.theme = next;
       try {
-        localStorage.setItem('ocur-theme', next);
+        localStorage.setItem(themeKey(), next);
       } catch {
         /* ignore */
       }
