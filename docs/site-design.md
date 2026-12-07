@@ -125,6 +125,14 @@ Language links only appear when a translation exists. Touch controls have
 a 44px minimum target. Keep high-contrast glass solid and remove backdrop
 blur for reduced-transparency preferences.
 
+## The glass preview
+
+Two glass studies, Aurora and Obsidian, can be switched on from a bar at the
+top of the marketing pages. They are a preview for a design decision, not
+part of this design: nothing in `src/style.css` knows about them, and the bar
+stays hidden on ocur.ai unless a page is opened with `?design=…`. See
+[glass-designs.md](glass-designs.md).
+
 ## Checking a change
 
 `npm test` and `npm run build` (German prerender, legal and discovery

@@ -7,11 +7,43 @@
       if (document.documentElement.dataset.motion !== 'reduced' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('motion');
       }
-      // resolve the theme before first paint: stored choice, then OS preference
+      // Design preview (docs/glass-designs.md): the current design, or one of
+      // the two glass studies. Resolved before first paint, like the theme.
+      // The switcher bar shows on previews and local builds; on ocur.ai it
+      // stays away until someone opens a page with ?design=aurora|obsidian.
+      var design = 'current';
       try {
-        var t = localStorage.getItem('ocur-theme');
+        var studies = { current: 1, aurora: 1, obsidian: 1 };
+        var asked = new URLSearchParams(location.search).get('design');
+        if (studies[asked]) localStorage.setItem('ocur-design', asked);
+        var kept = localStorage.getItem('ocur-design');
+        if (studies[kept]) design = kept;
+        // closed a moment ago (src/designs/switch.js): no bar on this page
+        var closed = sessionStorage.getItem('ocur-design-closed') === '1';
+        if (!closed && (studies[kept] || !/(^|\.)ocur\.ai$/.test(location.hostname))) {
+          document.documentElement.dataset.designBar = '';
+        }
+      } catch (e) {}
+      if (design !== 'current') {
+        document.documentElement.dataset.design = design;
+        // a study brings its own display type; nobody else downloads it
+        var type = document.createElement('link');
+        type.rel = 'stylesheet';
+        type.href =
+          'https://fonts.googleapis.com/css2?family=' +
+          (design === 'aurora' ? 'Plus+Jakarta+Sans:wght@500;600;700;800' : 'Geist:wght@300..700&family=Instrument+Serif:ital@0;1') +
+          '&display=swap';
+        document.head.appendChild(type);
+      }
+      // resolve the theme before first paint: stored choice, then OS preference.
+      // Each glass study remembers its own theme and opens in the one it was
+      // drawn for (Aurora light, Obsidian dark).
+      try {
+        var t = localStorage.getItem(design === 'current' ? 'ocur-theme' : 'ocur-theme-' + design);
         if (t !== 'light' && t !== 'dark') {
-          t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          if (design === 'aurora') t = 'light';
+          else if (design === 'obsidian') t = 'dark';
+          else t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
         document.documentElement.dataset.theme = t;
       } catch (e) {
