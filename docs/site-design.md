@@ -6,8 +6,11 @@ began as one of two previews beside the earlier site (see
 December 2026. Every page wears it except the game (`/be-ai`), which keeps
 the look it was built in.
 
-Prism is the site's own design. The Ocur app (plutus-cloud) follows its own
-guide, `skills/ocur-design-language`, which this site no longer mirrors.
+Prism is also the design language of the Ocur app. The app's guide
+(`skills/ocur-design-language` in plutus-cloud) takes this site as its
+reference implementation and pins the commit it was read from. When a Prism
+token, a component or the lens changes here, carry the change into that
+guide and move its pin; where the two differ, this site is right.
 
 ## The idea
 
