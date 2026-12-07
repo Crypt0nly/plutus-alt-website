@@ -8,7 +8,7 @@ import { fillPartials } from '../scripts/lib/partials.mjs';
 import { contentRoutes, enrichPage, renderContentPage } from '../scripts/lib/discovery.mjs';
 import { CONTACT, NAV, SIGN_UP } from '../src/site.js';
 import { DE, DE_ATTRS } from '../src/strings.de.js';
-import { english, german, PAGES } from './pages.mjs';
+import { english, fileFor, german, PAGES } from './pages.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const LINKS = [...NAV, CONTACT].map((item) => item.path);
@@ -188,6 +188,18 @@ test('a marketing page is a public page drawn in Prism, with its light behind it
     assert.equal($('[class*="g-nav"], [class*="g-foot"], .g-wrap, .hx, .ps-section').length, 0, `${path}: nothing of the retired design is left`);
   }
   assert.equal(titles.size, PAGES.length, 'every page has a title of its own');
+});
+
+test('the home link preview has one address everywhere, so a redrawn card reaches every page', () => {
+  // a crawler keeps a card by its URL: a page left on an old ?v= goes on showing the old card
+  const files = [...PAGES.map(fileFor), ...READING.map((path) => `${path}/index.html`), 'scripts/lib/discovery.mjs', 'scripts/prerender-de.mjs'];
+  const versions = new Set();
+  for (const file of files) {
+    const found = [...read(file).matchAll(/\.jpg\?v=(\d+)/g)].map((match) => match[1]);
+    assert.ok(found.length, `${file} names the card`);
+    found.forEach((version) => versions.add(version));
+  }
+  assert.equal(versions.size, 1, `one ?v=, not ${[...versions].join(' and ')}`);
 });
 
 test('the X pixel rides on the marketing pages and the pages a campaign can land on', () => {

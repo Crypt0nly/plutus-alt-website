@@ -7,153 +7,169 @@
 //   public/be-ai-og.png   → ocur.ai/be-ai   (the reverse Turing test game)
 //
 // Rendered through Playwright's Chromium so the cards carry the site's real
-// look — the opening's dark stage and the Ocur app language — rather than a
-// hand-rolled bitmap.
+// look rather than a hand-rolled bitmap: the home cards are the opening of the
+// home page in Prism (docs/site-design.md), lens and all; the game's card keeps
+// the game's own look.
 //
-//   npm i -D playwright   (one-off; not a shipped dep, to keep installs +
-//                          Vercel builds from pulling a browser download)
-//   npm run gen:og        (→ node scripts/gen-og.mjs)
+//   npm i --no-save playwright   (one-off, and kept out of package.json: as a
+//                                 dependency it would pull a browser download
+//                                 into every install and Vercel build)
+//   npm run gen:og               (→ node scripts/gen-og.mjs)
+//
+// While they render, the home cards need fonts.googleapis.com for their type
+// and WebGL for the lens (Chromium's software renderer does). The script stops
+// rather than write a card without either.
 //
 // The outputs are committed, so this only needs re-running when a card design
 // changes — the production build does NOT invoke it. Keep every card well
 // under ~300 KB: WhatsApp silently drops previews for heavy images. That's why
-// the home cards ship as JPEG (q96 ≈ 130 KB, no visible difference on a card
-// that's mostly a smooth gradient) while /be-ai keeps the PNG it was already
-// shared with.
+// the home cards ship as JPEG (q96 ≈ 150 KB, no visible difference on a card
+// that's mostly soft light) while /be-ai keeps the PNG it was already shared
+// with.
 //
 // Crawlers cache aggressively by URL. After changing a card, bump the ?v=
 // query on the og:image/twitter:image meta tags so the new art is picked up
 // (and re-scrape at cards-dev.twitter.com/validator).
 
 import { chromium } from 'playwright';
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = resolve(__dirname, '../public');
 
+// the game's typefaces
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet" />`;
 
-// The brand mark, inlined so the card renders with no network fetch.
-const LOGO = `<svg viewBox="1088.71 900.58 822.58 698.84" xmlns="http://www.w3.org/2000/svg"><path fill="#F2942E" d="M1794.42,1331.64c-21.619-26.497-19.012-48.249,0.209-77.807c63.9-98.279,142.451-330.969,108.449-352.047c-7.186-4.452-22.26,4.341-29.537,11.457c-66.975,65.529-133.088,131.948-199.34,198.214c-33.447,33.453-72.611,50.322-120.957,49.696c-20.16-0.257-37.654-0.243-53.243-0.194c-15.59-0.049-33.085-0.063-53.244,0.194c-48.347,0.626-87.511-16.243-120.957-49.696c-66.252-66.266-132.365-132.685-199.341-198.214c-7.276-7.116-22.351-15.909-29.537-11.457c-34.002,21.078,44.549,253.768,108.45,352.047c19.22,29.558,21.828,51.31,0.208,77.807c-7.388,9.05-12.925,19.985-17.593,30.796c-11.45,26.489-1.203,49.8,25.537,60.354c1.092,0.424,2.281,0.723,3.45,0.82c111.295,9.962,186.451,78.495,254.248,158.063c10.288,12.076,19.512,18.344,28.778,17.703c9.265,0.641,18.489-5.627,28.778-17.703c67.795-79.567,142.951-148.101,254.246-158.063c1.17-0.098,2.359-0.396,3.451-0.82c26.74-10.554,36.986-33.864,25.537-60.354C1807.346,1351.625,1801.809,1340.689,1794.42,1331.64z M1393.151,1381.628l-29.829-49.418l50.754,23.596l2.226,35.172L1393.151,1381.628z M1606.85,1381.628l-23.15,9.35l2.227-35.172l50.752-23.596L1606.85,1381.628z"/></svg>`;
+// The brand mark, inlined so a card renders with no fetch for it. The home
+// cards draw it in ink, as the site does; the game keeps the orange fox.
+const mark = (fill) =>
+  `<svg viewBox="1088.71 900.58 822.58 698.84" xmlns="http://www.w3.org/2000/svg"><path fill="${fill}" d="M1794.42,1331.64c-21.619-26.497-19.012-48.249,0.209-77.807c63.9-98.279,142.451-330.969,108.449-352.047c-7.186-4.452-22.26,4.341-29.537,11.457c-66.975,65.529-133.088,131.948-199.34,198.214c-33.447,33.453-72.611,50.322-120.957,49.696c-20.16-0.257-37.654-0.243-53.243-0.194c-15.59-0.049-33.085-0.063-53.244,0.194c-48.347,0.626-87.511-16.243-120.957-49.696c-66.252-66.266-132.365-132.685-199.341-198.214c-7.276-7.116-22.351-15.909-29.537-11.457c-34.002,21.078,44.549,253.768,108.45,352.047c19.22,29.558,21.828,51.31,0.208,77.807c-7.388,9.05-12.925,19.985-17.593,30.796c-11.45,26.489-1.203,49.8,25.537,60.354c1.092,0.424,2.281,0.723,3.45,0.82c111.295,9.962,186.451,78.495,254.248,158.063c10.288,12.076,19.512,18.344,28.778,17.703c9.265,0.641,18.489-5.627,28.778-17.703c67.795-79.567,142.951-148.101,254.246-158.063c1.17-0.098,2.359-0.396,3.451-0.82c26.74-10.554,36.986-33.864,25.537-60.354C1807.346,1351.625,1801.809,1340.689,1794.42,1331.64z M1393.151,1381.628l-29.829-49.418l50.754,23.596l2.226,35.172L1393.151,1381.628z M1606.85,1381.628l-23.15,9.35l2.227-35.172l50.752-23.596L1606.85,1381.628z"/></svg>`;
+const LOGO = mark('#F2942E');
 
-// ── the home card ────────────────────────────────────────────────────────────
-// The opening's promise on its dark stage — the eyebrow, the two-line promise with its
-// brushed-metal second voice — beside one Ocur window in the app's dark
-// reading language: the ask, then the report (the supplier-call story).
-const homeCard = (c) => `<!doctype html><html><head><meta charset="utf-8" />${FONTS}
+// ── the home cards ───────────────────────────────────────────────────────────
+// The opening of the home page in Prism (docs/site-design.md): the mark and the
+// name in ink on the empty canvas, the promise in Host Grotesk with its second
+// line in the spectrum, the sentence under it and a mono label. All the colour
+// comes from the lens, and the lens is the site's own: src/prism/lens.js is
+// loaded into the card and asked for one still frame, so the glass, the light
+// it carries and the way it bends the headline are what the page shows.
+const PRISM_FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet" />`;
+
+const LENS_MODULE = `data:text/javascript;base64,${readFileSync(resolve(__dirname, '../src/prism/lens.js')).toString('base64')}`;
+
+// The tokens a card needs, from the top of src/prism/prism.css.
+const PRISM = {
+  bg: '#f4f4f6',
+  ink: '#0a0a0d',
+  ink2: 'rgba(10, 10, 13, 0.64)',
+  ink3: 'rgba(10, 10, 13, 0.4)',
+  spectrum: 'linear-gradient(100deg, #4f7dff, #8b5cff 30%, #f0489f 62%, #ff9a3d 92%)',
+};
+
+const homeCard = (c) => `<!doctype html><html lang="${c.lang}"><head><meta charset="utf-8" />${PRISM_FONTS}
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #080a0e; color: #f5f5f7;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased; }
-  .card { position: relative; width: 1200px; height: 630px; padding: 52px 64px; isolation: isolate; overflow: hidden; }
-  .dust { position: absolute; inset: 0; z-index: -2;
-    background: radial-gradient(circle, rgba(255,255,255,0.2) 0.9px, transparent 1.4px) 0 0 / 26px 26px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 30% 50%, transparent 25%, #000 60%, transparent 95%); opacity: 0.45; }
-  .orbit { position: absolute; z-index: -1; left: 360px; top: 315px; width: 1400px; height: 700px;
-    border: 1.5px solid rgba(255,255,255,0.08); border-radius: 50%; transform: translate(-50%, -50%) rotate(-14deg);
-    background: radial-gradient(closest-side, rgba(0,113,227,0.2), rgba(0,113,227,0.05) 55%, transparent 80%); }
-  .top { display: flex; align-items: center; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; letter-spacing: -0.035em; }
-  .brand svg { width: 40px; height: 34px; }
-  .host { font-size: 21px; font-weight: 500; color: rgba(235,235,245,0.55); }
-  .cols { display: flex; align-items: center; gap: 40px; margin-top: 34px; }
-  .copy { flex: 1; min-width: 0; }
-  .chip { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
-    font-size: 19px; font-weight: 500; color: rgba(235,235,245,0.72); }
-  h1 { margin-top: 24px; font-size: ${c.size || 72}px; font-weight: 700; line-height: 1; letter-spacing: -0.05em; white-space: nowrap; }
-  h1 em { font-style: normal; background: linear-gradient(180deg, #ffffff 8%, #8e8e96 108%);
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: ${PRISM.bg}; color: ${PRISM.ink};
+    font: 400 25px/1.42 'Host Grotesk', sans-serif; letter-spacing: -0.014em;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  canvas { position: absolute; inset: 0; width: 1200px; height: 630px; }
+  .top { position: absolute; left: 64px; right: 64px; top: 48px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 13px; font-size: 34px; font-weight: 500; line-height: 1; letter-spacing: -0.035em; }
+  .brand svg { width: 41px; height: 35px; }
+  .mono { color: ${PRISM.ink3}; font: 500 16px/1 'Geist Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+  .stage { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding: 52px 64px 36px; text-align: center; }
+  h1 { font-size: ${c.size}px; font-weight: 400; line-height: 0.94; letter-spacing: -0.052em; white-space: nowrap; }
+  h1 span { display: block; padding-bottom: 0.04em; }
+  h1 [data-voice='light'] { width: fit-content; margin: 0 auto; background: ${PRISM.spectrum};
     -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sub { margin-top: 22px; font-size: 21px; line-height: 1.45; color: rgba(235,235,245,0.62); max-width: 540px; }
-  .cta { display: inline-flex; margin-top: 28px; padding: 13px 26px; border-radius: 999px; background: #0071e3;
-    color: #fff; font-size: 22px; font-weight: 600; box-shadow: 0 14px 32px -12px rgba(0,136,255,0.9); }
-
-  /* one Ocur window, the app's dark reading surface */
-  .win { width: 440px; flex: none; border-radius: 30px; overflow: hidden; background: #1c1c1e;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 40px 90px -30px rgba(0,0,0,0.9), 0 0 120px -40px rgba(0,113,227,0.5); }
-  .bar { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 18px; border-bottom: 1px solid rgba(84,84,88,0.55); }
-  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
-  .bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
-  .bar .pill { margin-left: auto; display: flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
-    background: rgba(48,209,88,0.16); color: #65cf7d; font-size: 15px; font-weight: 600; }
-  .bar .pill b { width: 8px; height: 8px; border-radius: 50%; background: #30d158; }
-  .body { padding: 22px; background: #000; display: flex; flex-direction: column; gap: 14px; }
-  .ask { align-self: flex-end; max-width: 94%; padding: 13px 17px; border-radius: 22px 22px 7px 22px;
-    background: #0071e3; color: #fff; font-size: 18px; line-height: 1.38; font-weight: 500; }
-  .report { padding: 20px 22px; border-radius: 22px; background: #1c1c1e; }
-  .report small { font-size: 15px; font-weight: 500; color: #98989f; }
-  .report .big { margin: 4px 0 12px; font-size: 52px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; }
-  .report .big span { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #98989f; }
-  .report li { display: flex; align-items: center; gap: 11px; list-style: none; font-size: 16px; color: #f5f5f7; }
-  .report li + li { margin-top: 9px; }
-  .report li::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 50%;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px no-repeat, #30d158; }
+  .sub { max-width: ${c.measure}px; margin-top: 30px; color: ${PRISM.ink2}; text-wrap: balance; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; }
+  /* drawn by the lens canvas instead, as on the page */
+  .drawn [data-lens-text], .drawn [data-lens-text] [data-voice] { background: none; color: transparent; }
 </style></head>
 <body>
-  <div class="card">
-    <div class="dust"></div>
-    <div class="orbit"></div>
-    <div class="top">
-      <span class="brand">${LOGO} Ocur</span>
-      <span class="host">ocur.ai</span>
-    </div>
-    <div class="cols">
-      <div class="copy">
-        <span class="chip">${c.kicker}</span>
-        <h1>${c.h1}</h1>
-        <p class="sub">${c.sub}</p>
-        <span class="cta">${c.cta}</span>
-      </div>
-      <div class="win">
-        <div class="bar"><i></i><i></i><i></i><span class="pill"><b></b> ${c.pill}</span></div>
-        <div class="body">
-          <p class="ask">${c.ask}</p>
-          <div class="report">
-            <small>${c.kicker2}</small>
-            <p class="big">€312<span> ${c.recovered}</span></p>
-            <ul>${c.steps.map((s) => `<li>${s}</li>`).join('')}</ul>
-          </div>
-        </div>
-      </div>
-    </div>
+  <canvas></canvas>
+  <div class="top">
+    <span class="brand">${mark('currentColor')} Ocur</span>
+    <span class="mono">ocur.ai</span>
   </div>
+  <div class="stage">
+    <h1 data-lens-text><span data-voice="ink">${c.lines[0]}</span><span data-voice="light">${c.lines[1]}</span></h1>
+    <p class="sub" data-lens-text data-voice="soft">${c.sub}</p>
+  </div>
+  <p class="foot mono">${c.micro}</p>
+  <script type="module">
+    const root = document.documentElement;
+    try {
+      const { createLens } = await import('${LENS_MODULE}');
+      // the type first: the lens draws the headline with it
+      await Promise.all([document.fonts.load("400 ${c.size}px 'Host Grotesk'"), document.fonts.load("500 16px 'Geist Mono'")]);
+      await document.fonts.ready;
+      for (const family of ['Host Grotesk', 'Geist Mono']) {
+        if (![...document.fonts].some((face) => face.family.includes(family) && face.status === 'loaded')) {
+          throw new Error(family + ' did not load (the card takes its type from fonts.googleapis.com)');
+        }
+      }
+      const lens = createLens(document.querySelector('canvas'));
+      if (!lens) throw new Error('no WebGL in this browser, so the lens cannot be drawn');
+      const stage = document.querySelector('.stage');
+      lens.bindText(stage, [...document.querySelectorAll('[data-lens-text]')], () => stage.getBoundingClientRect().top);
+      if (!lens.hasText) throw new Error('the lens found no headline to draw');
+      root.classList.add('drawn');
+      // The lens rests on the headline as it does on the page: right of the
+      // middle, on the seam between the two lines, clear of the sentence.
+      const title = document.querySelector('h1').getBoundingClientRect();
+      const y = title.top + title.height * 0.54;
+      lens.target.x = 1200 * ${c.across};
+      lens.target.y = y;
+      lens.target.r = Math.min(${c.lens}, document.querySelector('.sub').getBoundingClientRect().top - 8 - y);
+      lens.text.on = 1;
+      // one moment of the light's slow turn, the same on every run
+      const frame = () => { lens.draw(6, 0, true); requestAnimationFrame(frame); };
+      frame();
+      requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.card = 'ready'; }));
+    } catch (error) {
+      root.dataset.card = 'failed: ' + error.message;
+    }
+  </script>
 </body></html>`;
 
-// Copy mirrors the opening + pinned demo on each page (see index.html /
-// src/strings.de.js): the supplier-call story — Ocur really phones.
+// The copy is the opening's, word for word (index.html / src/strings.de.js).
+// German says it in longer words, so its headline and lens are set smaller.
+// `across` is where the lens rests, as a share of the width: chosen so its
+// edge falls between two letters and the promise still reads in a small preview.
 const HOME_EN = homeCard({
-  kicker: 'The AI operating system for companies',
-  h1: 'Less busywork.<br /><em>More business.</em>',
-  sub: 'Ocur answers your email and your phone, connects your tools, and follows through on the work.',
-  cta: 'Start free',
-  pill: 'Autopilot on',
-  ask: 'Friday’s delivery came in 40 units short — sort it out with the supplier.',
-  kicker2: 'While you stayed in your meeting',
-  recovered: 'recovered',
-  steps: ['Supplier called — credit agreed', 'Redelivery Thu 08:00, on your calendar', 'Call transcript filed'],
+  lang: 'en',
+  lines: ['Less busywork.', 'More business.'],
+  size: 152,
+  lens: 152,
+  across: 0.71,
+  measure: 880,
+  sub: 'The AI operating system for companies. It answers your email and phone, works inside the tools you already use — and asks before anything important.',
+  micro: 'Free plan · No credit card',
 });
 
 const HOME_DE = homeCard({
-  kicker: 'Das KI-Betriebssystem für Unternehmen',
-  h1: 'Weniger Routine.<br /><em>Mehr Unternehmen.</em>',
-  size: 60,
-  sub: 'Ocur beantwortet E-Mails und Anrufe, verbindet deine Tools und bringt die Arbeit zu Ende.',
-  cta: 'Kostenlos starten',
-  pill: 'Autopilot an',
-  ask: 'In der Freitagslieferung fehlen 40 Stück — klär das mit dem Lieferanten.',
-  kicker2: 'Während du im Meeting warst',
-  recovered: 'zurückgeholt',
-  steps: ['Lieferant angerufen, Gutschrift fix', 'Nachlieferung Do 08:00, im Kalender', 'Gesprächsprotokoll abgelegt'],
+  lang: 'de',
+  lines: ['Weniger Routine.', 'Mehr Unternehmen.'],
+  size: 126,
+  lens: 130,
+  across: 0.74,
+  measure: 960,
+  sub: 'Das KI-Betriebssystem für Unternehmen. Es beantwortet E-Mails und Anrufe, arbeitet in den Tools, die du schon nutzt — und fragt, bevor etwas Wichtiges passiert.',
+  micro: 'Free-Plan · Keine Kreditkarte',
 });
 
 // ── the /be-ai card ──────────────────────────────────────────────────────────
-// The game in the site's light reading language: white answer cards on the
-// canvas, the action blue for "AI" and its marker swash.
+// The game in the look it was built in, the earlier site's light reading
+// language: white answer cards on the canvas, the action blue for "AI" and its
+// marker swash.
 const BE_AI = `<!doctype html><html><head><meta charset="utf-8" />${FONTS}
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet" />
 <style>
@@ -198,9 +214,10 @@ const BE_AI = `<!doctype html><html><head><meta charset="utf-8" />${FONTS}
   </div>
 </body></html>`;
 
+// `lens`: the card draws itself (the lens is WebGL) and says when it is done.
 const CARDS = [
-  { file: 'og.jpg', html: HOME_EN, type: 'jpeg', quality: 96 },
-  { file: 'og-de.jpg', html: HOME_DE, type: 'jpeg', quality: 96 },
+  { file: 'og.jpg', html: HOME_EN, type: 'jpeg', quality: 96, lens: true },
+  { file: 'og-de.jpg', html: HOME_DE, type: 'jpeg', quality: 96, lens: true },
   { file: 'be-ai-og.png', html: BE_AI, type: 'png' },
 ];
 
@@ -213,7 +230,9 @@ function resolveExecutable() {
   return undefined;
 }
 
-const launchOpts = {};
+// The lens needs WebGL. Chromium's software renderer draws it on a machine
+// with no GPU, and draws the same pixels on one that has.
+const launchOpts = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
 const exe = resolveExecutable();
 if (exe) launchOpts.executablePath = exe;
 
@@ -228,6 +247,11 @@ try {
     const out = resolve(OUT_DIR, card.file);
     await page.setContent(card.html, { waitUntil: 'networkidle' });
     await page.waitForTimeout(300); // let the webfont settle
+    if (card.lens) {
+      // never write a card without its lens or in a stand-in typeface
+      const state = await (await page.waitForFunction(() => document.documentElement.dataset.card)).jsonValue();
+      if (state !== 'ready') throw new Error(`${card.file}: ${state}`);
+    }
     await page.screenshot({
       path: out,
       type: card.type,

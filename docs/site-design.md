@@ -6,8 +6,11 @@ began as one of two previews beside the earlier site (see
 December 2026. Every page wears it except the game (`/be-ai`), which keeps
 the look it was built in.
 
-Prism is the site's own design. The Ocur app (plutus-cloud) follows its own
-guide, `skills/ocur-design-language`, which this site no longer mirrors.
+Prism is also the design language of the Ocur app. The app's guide
+(`skills/ocur-design-language` in plutus-cloud) takes this site as its
+reference implementation and pins the commit it was read from. When a Prism
+token, a component or the lens changes here, carry the change into that
+guide and move its pin; where the two differ, this site is right.
 
 ## The idea
 
@@ -229,4 +232,6 @@ Never send a real message through the contact form while testing.
 
 The link previews (`public/og.jpg`, `og-de.jpg`, `be-ai-og.png`) are drawn
 by `npm run gen:og`; bump their `?v=` when they change. The two home cards
-still show the earlier look and have not been redrawn in Prism.
+are the opening in Prism on the light canvas, and their lens is drawn by
+`src/prism/lens.js` itself, so a change to the lens reaches them the next
+time they are drawn. The game's card keeps the game's look.

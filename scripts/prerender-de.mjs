@@ -13,7 +13,7 @@ import { OG_TITLE_DE, TWITTER_DESC_DE, OG_ALT_DE, DE, DE_ATTRS, PAGES_DE } from 
 import { PAGES, localize } from '../src/site.js';
 
 // keep in step with the ?v= on the pages' og:image — bump both together
-const OG_IMAGE_DE = 'https://ocur.ai/og-de.jpg?v=3';
+const OG_IMAGE_DE = 'https://ocur.ai/og-de.jpg?v=4';
 const file = (path) => (path === '/' ? 'index.html' : `${path.slice(1)}/index.html`);
 
 for (const path of PAGES) {
