@@ -42,7 +42,8 @@ Prism glass**.
 - Each design remembers its own light or dark theme (`ocur-theme-aurora`,
   `ocur-theme-obsidian`, `ocur-theme-prism`); the footer's theme button works
   in all of them, and trying one never changes the theme of the current
-  design.
+  design. Prism also has the button in its nav, and opens in the visitor's
+  own light or dark setting.
 
 The legal pages, the reading pages (`/integrations`, the use cases) and the
 game keep the current design: the studies cover the pages a design decision
@@ -89,14 +90,30 @@ labels (Geist Mono). The material is clear glass: panes that frost whatever
 passes behind them, with a thin rim that catches light on two corners. All
 colour on the page comes from one object.
 
-**The lens.** One drop of liquid glass, drawn in WebGL on a fixed canvas
-behind the content (`src/prism/lens.js`). It carries a small field of
-coloured light with it, and it bends what it floats over: on the home page
-the headline is measured glyph by glyph from the real heading and drawn into
-the canvas, so the lens magnifies it, curves it at the rim and splits it into
-its colours. The lens follows the pointer on a spring, stretches when it
-moves fast, and travels down the page from section to section (each section
-names its place with `data-lens`). Panes passing in front of it frost it.
+**The lens.** One polished disc of clear glass, drawn in WebGL on a fixed
+canvas behind the content (`src/prism/lens.js`): all but flat across its
+face, rounded over at the edge, with a bright rim, a shadow where it rests
+and the light it lets out on the far side. It carries a small field of
+coloured light with it, and it bends what it lies on: on the home page the
+headline is measured glyph by glyph from the real heading and drawn into the
+canvas, so the lens shows it a little larger and leaves a hair of spectrum
+on the letters at the bevel. Panes passing in front of it frost it. Every
+value in the shader has a light and a dark side, so there is a lens for each
+theme.
+
+The lens is the calm thing on the page, and three rules keep it so:
+
+- **It is a true circle.** It does not wobble, stretch or breathe.
+- **It never overshoots.** It follows its place the way a critically damped
+  spring does (`TRAVEL` and `GROW` in `lens.js`): about two seconds across
+  the window, slowing all the way in. Scrolling carries it along with the
+  page exactly; only a change of place is a glide.
+- **It keeps to one side.** Each section names its place with `data-lens`,
+  and the places of one page stay on one side of it where they can, so a new
+  section is a short move. At rest it drifts a hand's width over half a
+  minute; under a mouse it leans toward the pointer (two fifths of the way
+  in the opening and the last section, a few pixels elsewhere) instead of
+  chasing it.
 
 **The motion**, in the order a visitor meets it on the home page:
 
@@ -124,7 +141,7 @@ question lists whose heading stays while the questions pass.
 | `partials/prism-chrome.html` | The lens canvas, its fallback, the nav and the phone menu. |
 | `partials/prism-window.html`, `prism-tools.html`, `prism-final.html`, `prism-foot.html` | The work window, the integrations, the closing section and the footer. |
 | `src/prism/prism.css` | Tokens, the pane, type, every section. Loaded only by Prism pages. |
-| `src/prism/lens.js` | The lens: shader, text texture, spring, adaptive resolution. |
+| `src/prism/lens.js` | The lens: shader, text texture, the glide, adaptive resolution. |
 | `src/prism/main.js` | Everything that moves, plus the shared pricing and contact scripts. |
 
 What keeps it safe to have on the live site:
@@ -141,7 +158,7 @@ What keeps it safe to have on the live site:
 - **Preferences.** With reduced motion nothing is pinned, scrubbed or
   animated and the lens stands still. With *reduce transparency* or *more
   contrast* the panes are solid. Without WebGL the headline is ordinary text
-  and the lens is a still circle of light. The lens lowers its own resolution
+  and the lens is a still disc of glass drawn in CSS. The lens lowers its own resolution
   on a device that cannot keep up.
 - **One rule for panes.** A pane never sits inside another pane, and nothing
   that contains a pane is ever faded or filtered: either would leave the pane
