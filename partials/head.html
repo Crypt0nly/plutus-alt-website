@@ -7,50 +7,29 @@
       if (document.documentElement.dataset.motion !== 'reduced' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('motion');
       }
-      // Design preview (docs/glass-designs.md): the current design, or one of
-      // the two glass studies drawn on it. Resolved before first paint, like
-      // the theme. The switcher bar shows on previews and local builds; on
-      // ocur.ai it stays away until someone opens a page with
-      // ?design=aurora|obsidian (or ?design=prism, which leads to /prism).
-      var design = 'current';
+      // Design preview (docs/glass-designs.md). The glass designs are drawn on
+      // pages of their own (/prism, /flute): asking for one with ?design=…
+      // goes there. The switcher bar shows on previews and local builds; on
+      // ocur.ai it stays away until someone has asked for it, with
+      // ?design=current or by coming back from a glass design.
       try {
-        var studies = { current: 1, aurora: 1, obsidian: 1 };
         var asked = new URLSearchParams(location.search).get('design');
-        // Prism is drawn on pages of its own (/prism): asking for it goes there
-        if (asked === 'prism') {
+        if (asked === 'prism' || asked === 'flute') {
           var at = location.pathname.replace(/\/+$/, '').replace(/^\/de(?=\/|$)/, '');
-          location.replace('/prism' + (/^\/(product|pricing|faq|contact)$/.test(at) ? at : ''));
+          location.replace('/' + asked + (/^\/(product|pricing|faq|contact)$/.test(at) ? at : ''));
         }
-        if (studies[asked]) localStorage.setItem('ocur-design', asked);
+        if (asked === 'current') localStorage.setItem('ocur-design', 'current');
         var kept = localStorage.getItem('ocur-design');
-        if (studies[kept]) design = kept;
         // closed a moment ago (src/designs/switch.js): no bar on this page
         var closed = sessionStorage.getItem('ocur-design-closed') === '1';
-        if (!closed && (studies[kept] || !/(^|\.)ocur\.ai$/.test(location.hostname))) {
+        if (!closed && (kept || !/(^|\.)ocur\.ai$/.test(location.hostname))) {
           document.documentElement.dataset.designBar = '';
         }
       } catch (e) {}
-      if (design !== 'current') {
-        document.documentElement.dataset.design = design;
-        // a study brings its own display type; nobody else downloads it
-        var type = document.createElement('link');
-        type.rel = 'stylesheet';
-        type.href =
-          'https://fonts.googleapis.com/css2?family=' +
-          (design === 'aurora' ? 'Plus+Jakarta+Sans:wght@500;600;700;800' : 'Geist:wght@300..700&family=Instrument+Serif:ital@0;1') +
-          '&display=swap';
-        document.head.appendChild(type);
-      }
-      // resolve the theme before first paint: stored choice, then OS preference.
-      // Each glass study remembers its own theme and opens in the one it was
-      // drawn for (Aurora light, Obsidian dark).
+      // resolve the theme before first paint: stored choice, then OS preference
       try {
-        var t = localStorage.getItem(design === 'current' ? 'ocur-theme' : 'ocur-theme-' + design);
-        if (t !== 'light' && t !== 'dark') {
-          if (design === 'aurora') t = 'light';
-          else if (design === 'obsidian') t = 'dark';
-          else t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
+        var t = localStorage.getItem('ocur-theme');
+        if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
       } catch (e) {
         document.documentElement.dataset.theme = 'dark';

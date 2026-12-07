@@ -541,7 +541,7 @@ way, which is how `/be-ai` already works in production.
 ```
 index.html         # home (ocur.ai/)
 product/, pricing/, faq/, contact/   # the other marketing pages
-prism/             # the same five pages in the Prism glass design: a preview, not indexed (docs/glass-designs.md)
+prism/, flute/     # the same five pages in the two glass designs, Prism and Flute: previews, not indexed (docs/glass-designs.md)
 partials/          # head bits, icon sprite, closing card, design preview — shared by those pages
 be-ai/index.html   # the reverse Turing test game (ocur.ai/be-ai)
 privacy/index.html # the privacy policy (ocur.ai/privacy)
@@ -580,7 +580,7 @@ scripts/
 docs/
   site-design.md                 # the design rules and the structure of the site
   hero.md                        # the opening
-  glass-designs.md               # the design preview: Aurora, Obsidian and Prism, and the bar
+  glass-designs.md               # the design preview: the two glass designs, Prism and Flute, and the bar
   google-oauth-verification.md   # what verification needs, and what's left to set
 ```
 

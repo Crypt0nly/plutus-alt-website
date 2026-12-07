@@ -127,12 +127,11 @@ blur for reduced-transparency preferences.
 
 ## The glass preview
 
-Two glass studies, Aurora and Obsidian, can be switched on from a bar at the
-top of the marketing pages, and the same bar leads to Prism, a glass design
-built from scratch on pages of its own under `/prism`. They are a preview for
-a design decision, not part of this design: nothing in `src/style.css` knows
-about them, the Prism pages are not indexed, and the bar stays hidden on
-ocur.ai unless a page is opened with `?design=…`. See
+A bar at the top of the marketing pages leads to two glass designs built
+from scratch on pages of their own: Prism under `/prism` and Flute under
+`/flute`. They are a preview for a design decision, not part of this design:
+nothing in `src/style.css` knows about them, their pages are not indexed, and
+the bar stays hidden on ocur.ai unless a page is opened with `?design=…`. See
 [glass-designs.md](glass-designs.md).
 
 ## Checking a change

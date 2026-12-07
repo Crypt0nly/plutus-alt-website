@@ -10,8 +10,6 @@
 import './style.css';
 import './discovery.css';
 import './designs/designs.css';
-import './designs/aurora.css';
-import './designs/obsidian.css';
 import { initHero } from './hero.js';
 import { initProductShowcase } from './product-showcase.js';
 import { initLangRouting, applyLang, initLangToggle, currentLang } from './i18n.js';
@@ -23,7 +21,7 @@ import { initAnalytics, track } from './analytics.js';
 import { initXAds } from './xads.js';
 import { initAttribution } from './attribution.js';
 import { initContactForm } from './contact-form.js';
-import { activeDesign, initDesignSwitch } from './designs/switch.js';
+import { initDesignSwitch } from './designs/switch.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -220,12 +218,7 @@ function animatePage() {
   const hero = document.querySelector('.hx');
   if (hero) {
     const under = () => ({ trigger: '.o-sheet', start: 'top bottom', end: 'top 10%', scrub: true });
-    // A glass study has no opaque sheet to hide the opening under: there it
-    // scrolls away with the page, undimmed (src/designs/designs.css). A
-    // dimmed opening would also stop its panes frosting what is behind them.
-    if (activeDesign() === 'current') {
-      gsap.to(hero.querySelector('.hx-inner'), { scale: 0.92, yPercent: -4, opacity: 0.12, ease: 'none', scrollTrigger: under() });
-    }
+    gsap.to(hero.querySelector('.hx-inner'), { scale: 0.92, yPercent: -4, opacity: 0.12, ease: 'none', scrollTrigger: under() });
     gsap.to(hero, { '--hero-p': 1, ease: 'none', scrollTrigger: under() });
     ScrollTrigger.create({ trigger: '.o-sheet', start: 'top 20%', onToggle: (self) => opening?.cover(self.isActive) });
   }

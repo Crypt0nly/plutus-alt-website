@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-study="flute">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ocur pricing — plans for you and your company</title>
+    <meta
+      name="description"
+      content="Start free on your own, or put the whole company on one Ocur: unlimited human members, a shared credit pool and AI workers. Solo plans from $0, company plans from $399 a month."
+    />
+    <!-- A design study (docs/glass-designs.md): this page previews the
+         pricing page in the Flute design. The public page is the canonical. -->
+    <link rel="canonical" href="https://ocur.ai/pricing" />
+    <!-- @include partials/flute-head.html -->
+  </head>
+  <body class="fl fl-inner">
+    <!-- @include partials/sprite.html -->
+    <!-- @include partials/design-bar.html -->
+    <!-- @include partials/flute-chrome.html -->
+
+    <main>
+      <header class="fl-page-head" data-flute="page">
+        <p class="fl-label">Pricing</p>
+        <h1 class="fl-page-title">Pilot it free. <span class="fl-dim">Scale when it proves itself.</span></h1>
+        <p class="fl-lede">Two ladders, one Ocur. On your own, you pay for your own Ocur. As a company, every human joins for free — you pay for the AI workers and the work they do.</p>
+        <div class="fl-seg fl-seg-lg fl-rise" role="group" aria-label="Who is this for?">
+          <button type="button" data-ladder-pick="solo" aria-pressed="true">Just me</button>
+          <button type="button" data-ladder-pick="company" aria-pressed="false">My company</button>
+        </div>
+      </header>
+
+      <!-- The prices, the billing switches and the buy links are driven by
+           src/pricing.js through the same hooks the classic page uses. -->
+      <section class="fl-sec fl-sec-first" id="pricing" data-flute="rest" aria-label="Plans">
+        <div class="fl-ladder" data-ladder="solo">
+          <div class="fl-ladder-head">
+            <p class="fl-ladder-text"><strong>Solo.</strong> Ocur Desktop, oDrops and oWorlds — one subscription and one monthly credit allowance. Open to everyone.</p>
+            <div class="fl-seg" role="group" aria-label="Solo billing interval">
+              <button type="button" data-solo-interval="month" aria-pressed="true">Monthly</button>
+              <button type="button" data-solo-interval="year" aria-pressed="false">Annually</button>
+            </div>
+          </div>
+          <div class="fl-plans fl-plans-4">
+            <article class="fl-plan fl-glass fl-pane">
+              <p class="fl-plan-for">A little more taken care of</p>
+              <h3>Free</h3>
+              <p class="g-price">$0<span>/month</span></p>
+              <p class="g-price-alt">No credit card. No trial clock.</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn fl-btn-glass" href="https://app.ocur.ai/?auth=sign-up"><span>Start free</span></a>
+              <ul class="fl-plan-list">
+                <li>Ocur Desktop, in your browser or as an app</li>
+                <li>Connect Gmail, Calendar, Drive, Notion and GitHub</li>
+                <li>oDrops · create 2 Drops with the models you choose</li>
+              </ul>
+              <p class="fl-plan-credits">1.5M credits every month</p>
+            </article>
+            <article class="fl-plan fl-glass fl-pane" data-solo-plan="starter">
+              <p class="fl-plan-for">Ocur, every day</p>
+              <h3>Starter</h3>
+              <p class="g-price">$29<span>/month</span></p>
+              <p class="g-price-alt">or $290 a year — 2 months free</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn fl-btn-glass" href="https://app.ocur.ai/?auth=sign-up&amp;plan=starter&amp;checkout=1"><span>Get Starter</span></a>
+              <ul class="fl-plan-list">
+                <li>Ocur's own WhatsApp and iMessage lines, call number and email</li>
+                <li>Ocur on WhatsApp, iMessage, Telegram, Slack, Teams and email</li>
+                <li>Background autopilot: dashboards and widgets stay fresh</li>
+                <li>Your social and ad accounts, connected</li>
+                <li>oDrops · create 10 Drops</li>
+              </ul>
+              <p class="fl-plan-credits">3M credits every month — 2× Free</p>
+            </article>
+            <article class="fl-plan fl-glass fl-pane" data-popular data-solo-plan="pro">
+              <p class="fl-plan-for">Ocur as your right hand <span class="fl-plan-tag">Most popular</span></p>
+              <h3>Pro</h3>
+              <p class="g-price">$149<span>/month</span></p>
+              <p class="g-price-alt">or $1,490 a year — 2 months free</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn" href="https://app.ocur.ai/?auth=sign-up&amp;plan=pro&amp;checkout=1"><span>Get Pro</span></a>
+              <ul class="fl-plan-list">
+                <li>Everything in Starter</li>
+                <li>Room for scheduled jobs, briefs and long working sessions all month</li>
+                <li>Live apps and workflows that run while you're away</li>
+                <li>oDrops · create 50 Drops</li>
+              </ul>
+              <p class="fl-plan-credits">16M credits every month</p>
+            </article>
+            <article class="fl-plan fl-glass fl-pane" data-solo-plan="pro-plus">
+              <p class="fl-plan-for">Ocur running your whole day</p>
+              <h3>Pro Plus</h3>
+              <p class="g-price">$299<span>/month</span></p>
+              <p class="g-price-alt">or $2,990 a year — 2 months free</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn fl-btn-glass" href="https://app.ocur.ai/?auth=sign-up&amp;plan=pro-plus&amp;checkout=1"><span>Get Pro Plus</span></a>
+              <ul class="fl-plan-list">
+                <li>Everything in Pro</li>
+                <li>For power users with workflows, teammates and live apps around the clock</li>
+                <li>Priority support</li>
+                <li>oDrops · create 100 Drops</li>
+              </ul>
+              <p class="fl-plan-credits">32M credits every month — 2× Pro</p>
+            </article>
+          </div>
+          <p class="fl-fine">Every paid plan includes the full Ocur OS, every connected channel, and Ocur's own number and email. Prices in USD — EU customers pay the same number in euro. Annual billing gives you two months free. Cancel or switch plans any time from your billing settings. Choosing a plan signs you up (or in) and takes you straight to secure checkout with Stripe.</p>
+        </div>
+
+        <div class="fl-ladder" data-ladder="company" hidden>
+          <div class="fl-ladder-head">
+            <p class="fl-ladder-text"><strong>Business.</strong> The whole company on one Ocur: one shared pool, one shared memory — and unlimited human members, always free. An AI worker is a teammate Ocur runs for you: it has a name, a job and a schedule, and it works in parallel while you're doing something else.</p>
+            <div class="fl-seg" role="group" aria-label="Business billing interval">
+              <button type="button" data-billing-interval="month" aria-pressed="true">Monthly</button>
+              <button type="button" data-billing-interval="semiannual" aria-pressed="false">Every 6 months</button>
+              <button type="button" data-billing-interval="year" aria-pressed="false">Annually</button>
+            </div>
+          </div>
+          <div class="fl-plans fl-plans-3">
+            <article class="fl-plan fl-glass fl-pane" data-company-plan="team">
+              <p class="fl-plan-for">Your first shared brain</p>
+              <h3>Team</h3>
+              <p class="g-price">$399<span>/month</span></p>
+              <p class="g-price-alt">6 months: $2,300 · Year: $4,389</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn fl-btn-glass" href="https://app.ocur.ai/?auth=sign-up&amp;plan=team&amp;checkout=1"><span>Get Team</span></a>
+              <a class="fl-plan-talk" href="/flute/contact?plan=team#talk">or talk to us first →</a>
+              <ul class="fl-plan-list">
+                <li>Unlimited human members — invites are free</li>
+                <li>2 AI workers with real jobs and schedules</li>
+                <li>Ocur on WhatsApp, iMessage, Telegram, Slack, Teams &amp; email</li>
+                <li>Hire more AI workers any time — $199/mo each</li>
+                <li>Top up any time — $100 per +10M credits</li>
+                <li>oDrops access</li>
+              </ul>
+              <p class="fl-plan-credits">48M pooled credits every month</p>
+            </article>
+            <article class="fl-plan fl-glass fl-pane" data-popular data-company-plan="growth">
+              <p class="fl-plan-for">For companies getting serious <span class="fl-plan-tag">Most popular</span></p>
+              <h3>Growth</h3>
+              <p class="g-price">$1,500<span>/month</span></p>
+              <p class="g-price-alt">6 months: $8,500 · Year: $16,500</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn" href="https://app.ocur.ai/?auth=sign-up&amp;plan=growth&amp;checkout=1"><span>Get Growth</span></a>
+              <a class="fl-plan-talk" href="/flute/contact?plan=growth#talk">or talk to us first →</a>
+              <ul class="fl-plan-list">
+                <li>Unlimited human members — invites are free</li>
+                <li>5 AI workers with real jobs and schedules</li>
+                <li>Org-wide memory, guardrails &amp; governance</li>
+                <li>Hire more AI workers any time — $199/mo each</li>
+                <li>Top up any time — $100 per +10M credits</li>
+                <li>oDrops access</li>
+              </ul>
+              <p class="fl-plan-credits">180M pooled credits every month</p>
+            </article>
+            <article class="fl-plan fl-glass fl-pane" data-company-plan="scale">
+              <p class="fl-plan-for">For companies &amp; agencies</p>
+              <h3>Scale</h3>
+              <p class="g-price">$5,000<span>/month</span></p>
+              <p class="g-price-alt">6 months: $28,500 · Year: $55,000</p>
+              <p class="g-price-saving"></p>
+              <a class="fl-btn fl-btn-glass" href="https://app.ocur.ai/?auth=sign-up&amp;plan=scale&amp;checkout=1"><span>Get Scale</span></a>
+              <a class="fl-plan-talk" href="/flute/contact?plan=scale#talk">or talk to us first →</a>
+              <ul class="fl-plan-list">
+                <li>Unlimited human members — invites are free</li>
+                <li>15 AI workers across teams and departments</li>
+                <li>Org intelligence digest for leadership</li>
+                <li>Priority support and onboarding</li>
+                <li>Custom pool sizing on request</li>
+                <li>oDrops access</li>
+              </ul>
+              <p class="fl-plan-credits">600M pooled credits every month</p>
+            </article>
+          </div>
+          <ul class="fl-extras">
+            <li><strong>+1 AI worker</strong><span>Hire more AI workers any time — $199 a month each</span></li>
+            <li><strong>Top-up</strong><span>$100 adds 10M credits to the shared pool; expires at your next monthly reset</span></li>
+            <li><strong>Enterprise</strong><span>Explore a pilot, custom pool sizing, or an Enterprise setup with our team</span><a class="fl-link" href="/flute/contact?plan=enterprise#talk">Talk to us <span aria-hidden="true">→</span></a></li>
+          </ul>
+          <p class="fl-fine">Not ready for a company plan? <a href="https://app.ocur.ai/?auth=sign-up">Start free on your own account</a> and switch when your team joins — or <a href="/flute/contact#talk">talk to us about a pilot</a>. Prices in USD — EU customers pay the same number in euro. Choose monthly, every six months, or annually. The price shown is the full charge for that billing period. Annual billing gives you a month free. Credit top-ups expire at your next monthly reset. Cancel or switch plans any time. Choosing a plan signs you up (or in), lets you name your company and takes you to secure checkout with Stripe.</p>
+        </div>
+
+        <p class="fl-fine">Your credit allowance is shared across Ocur, oDrops and oWorlds. More expensive models, output and media use more credits; cached input uses fewer. Your allowance renews monthly, including on six-month and annual plans.</p>
+      </section>
+
+      <section class="fl-sec fl-split" id="pricing-faq" data-flute="rest" aria-labelledby="fl-pfaq-title">
+        <header class="fl-split-head">
+          <h2 class="fl-h2" id="fl-pfaq-title">Before you choose. <span class="fl-dim">Straight answers.</span></h2>
+          <p class="fl-split-more">More questions? <a class="fl-link" href="/flute/faq">Read the FAQ</a> or <a class="fl-link" href="/flute/contact#talk">talk to us</a>.</p>
+        </header>
+        <div class="fl-qs">
+          <details class="fl-q">
+            <summary><span>What is a credit?</span><i aria-hidden="true"></i></summary>
+            <div class="fl-q-a"><p>Credits measure the AI work Ocur does for you — reading, writing, working in your tools, making images. Bigger models, long outputs and media use more; cached input uses fewer. Your allowance is shared across Ocur, oDrops and oWorlds, renews every month, and the app shows how much you've used.</p></div>
+          </details>
+          <details class="fl-q">
+            <summary><span>What happens if I run out?</span><i aria-hidden="true"></i></summary>
+            <div class="fl-q-a"><p>Ocur stops and tells you — there are no surprise overage charges. Upgrade, add a top-up on a company plan, or wait for your allowance to renew next month.</p></div>
+          </details>
+          <details class="fl-q">
+            <summary><span>Can I cancel any time?</span><i aria-hidden="true"></i></summary>
+            <div class="fl-q-a"><p>Yes. Switch plans or cancel any time from your billing settings — no call, no form.</p></div>
+          </details>
+          <details class="fl-q">
+            <summary><span>Can my company try Ocur before paying?</span><i aria-hidden="true"></i></summary>
+            <div class="fl-q-a"><p>Yes. <a href="https://app.ocur.ai/?auth=sign-up">Start on a free account</a> and hand Ocur real work. When your team joins, pick a company plan — every human member is free. Prefer a guided pilot? <a href="/flute/contact#talk">Talk to us</a>.</p></div>
+          </details>
+          <details class="fl-q">
+            <summary><span>Do we pay per person?</span><i aria-hidden="true"></i></summary>
+            <div class="fl-q-a"><p>No. Every company plan includes unlimited human members — inviting a colleague costs nothing. You pay for a shared monthly credit pool and the AI workers, with extra AI workers at $199 a month each.</p></div>
+          </details>
+        </div>
+      </section>
+
+<!-- @include partials/flute-final.html -->
+    </main>
+
+<!-- @include partials/flute-foot.html -->
+
+    <script type="module" src="/src/flute/main.js"></script>
+  </body>
+</html>
