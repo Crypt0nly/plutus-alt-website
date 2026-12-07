@@ -121,6 +121,15 @@ redirect to the public pages (`vercel.json`).
   and dates in Geist Mono, small and spaced.
 - **Geometry.** A pill for the nav, capsule buttons, 28px panes, a 1180px
   measure; reading prose is bounded to 44rem.
+- **Focus keeps the shape.** Keyboard focus is a 2px ink ring, 3px out,
+  that follows the control's own radius: a capsule round a capsule, a
+  circle round a disc. A field shows it as an inset ink ring on a chip fill instead, and
+  makes the outer ring transparent, not absent, so forced colours still
+  paint one. The general rule sits in `:where()` (`prism.css`) so that it
+  never outweighs a component; the 6px radius beside it weighs nothing and
+  only rounds the ring of an element with no radius of its own, a bare text
+  link. A component never removes an outline. `tests/site.test.mjs` holds
+  the rule to this.
 - **Everything is named `.pz-*`** (and `.l-*` for the parts of a reading
   page). The few `.g-*` names left in the pages are hooks the shared scripts
   write into: prices (`src/pricing.js`) and the contact form's state
@@ -214,8 +223,9 @@ page is opened with `?design=current`. See
 The phone menu closes on Escape and gives focus back to the burger. The work
 window's tabs are a real tab list with one stop in the tab order. Language
 links only appear when a translation exists. Focus is always visible, in
-ink. With *reduce transparency* or *more contrast* the panes are solid, and
-with reduced motion nothing moves on its own.
+ink, as one ring in the control's own shape (see *Rules*). With *reduce
+transparency* or *more contrast* the panes are solid, and with reduced
+motion nothing moves on its own.
 
 ## Checking a change
 
