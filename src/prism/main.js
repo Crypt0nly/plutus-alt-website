@@ -39,7 +39,7 @@ for (const node of $$('[data-year]')) node.textContent = String(new Date().getFu
 
 const canvas = $('#pz-gl');
 const lens = canvas ? createLens(canvas) : null;
-const pointer = { x: 0, y: 0, at: -1e9, inside: false };
+const pointer = { x: 0, y: 0, inside: false };
 // what the opening contributes to the frame (set by initHero)
 const opening = { intro: motion ? 0 : 1, progress: 0, stage: null };
 
@@ -49,7 +49,6 @@ if (finePointer) {
     (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
-      pointer.at = performance.now();
       pointer.inside = true;
     },
     { passive: true },
@@ -62,7 +61,13 @@ if (finePointer) {
 // The lens has a place in every section it passes: a station. A section
 // names its station with data-lens; the last one whose top has come into the
 // window is where the lens goes. Stations that name an element follow it, so
-// the lens keeps its place behind a pane while the page scrolls.
+// the lens keeps its place behind a pane while the page scrolls (`top` is
+// what it rides on).
+//
+// The lens is the calm thing on the page, so the stations of one page keep to
+// one side of it where they can: a change of section is a short glide, not a
+// flight across the window. At rest it drifts a hand's width, over half a
+// minute.
 const stops = $$('[data-lens]').map((element) => ({ element, name: element.dataset.lens }));
 const anchors = {
   work: $('.pz-window'),
@@ -76,49 +81,57 @@ const anchors = {
 function station(name, w, h, time) {
   const m = Math.min(w, h);
   const wide = w > 860;
-  const follow = finePointer && pointer.inside && performance.now() - pointer.at < 5000;
+  const follow = motion && finePointer && pointer.inside; // a still lens does not lean
   const rect = anchors[name]?.getBoundingClientRect();
+  const driftX = Math.sin(time * 0.21) * m * 0.022;
+  const driftY = Math.cos(time * 0.17) * m * 0.022;
+  // Under a mouse the glass leans toward the pointer: far enough to be drawn
+  // over a word, never so far that it chases the pointer around the window.
+  // `carry` is how much of the page's scrolling the place still takes part in.
+  const lean = (x, y, share) =>
+    follow ? { x: x + (pointer.x - x) * share, y: y + (pointer.y - y) * share, carry: 1 - share } : { x, y, carry: 1 };
   switch (name) {
     case 'hero': {
       const stage = opening.stage?.getBoundingClientRect();
       const top = stage ? stage.top : 0;
       const tall = stage ? stage.height : h;
       const r = clamp(m * (wide ? 0.2 : 0.19), 64, 210);
-      if (follow && opening.progress < 0.5) return { x: pointer.x, y: pointer.y, r };
-      return {
-        x: w * (wide ? 0.66 : 0.74) + Math.sin(time * 0.5) * m * 0.03,
-        y: top + tall * (wide ? 0.4 : 0.27) + Math.cos(time * 0.4) * m * 0.03,
-        r,
-      };
+      const share = 0.4 * (1 - smooth(0.15, 0.55, opening.progress));
+      return { ...lean(w * (wide ? 0.66 : 0.74) + driftX, top + tall * (wide ? 0.4 : 0.27) + driftY, share), r, top };
     }
     case 'say':
-      return { x: w * (wide ? 0.9 : 0.86), y: h * 0.52 + Math.sin(time * 0.4) * m * 0.03, r: m * (wide ? 0.27 : 0.24) };
+      return { x: w * (wide ? 0.9 : 0.86) + driftX * 0.5, y: h * 0.52 + driftY, r: m * (wide ? 0.27 : 0.24) };
     case 'work':
-      return rect ? { x: rect.left + (wide ? 20 : 44), y: rect.top + 56, r: m * 0.2 } : null;
+      return rect ? { x: rect.right - (wide ? 20 : 44), y: rect.top + 56, r: m * 0.2, top: rect.top } : null;
     case 'control':
-      return rect ? { x: rect.right - (wide ? 70 : 60), y: rect.bottom - 80, r: m * 0.21 } : null;
+      return rect ? { x: rect.right - (wide ? 70 : 60), y: rect.bottom - 80, r: m * 0.21, top: rect.top } : null;
     case 'tools':
-      return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: clamp(Math.min(rect.height * 0.27, m * 0.17), 56, 150) } : null;
+      return rect
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: clamp(Math.min(rect.height * 0.27, m * 0.17), 56, 150), top: rect.top }
+        : null;
     case 'family':
-      return rect ? { x: rect.left + rect.width * (wide ? 0.5 : 0.78), y: rect.top + 26, r: m * 0.19 } : null;
+      return rect ? { x: rect.left + rect.width * (wide ? 0.5 : 0.78), y: rect.top + 26, r: m * 0.19, top: rect.top } : null;
     case 'final': {
       const r = clamp(m * 0.26, 80, 260);
-      if (follow) return { x: pointer.x, y: pointer.y, r };
-      return rect ? { x: rect.left + rect.width / 2 + Math.sin(time * 0.45) * m * 0.06, y: rect.top + rect.height * 0.5 + Math.cos(time * 0.38) * m * 0.03, r } : null;
+      return rect ? { ...lean(rect.left + rect.width / 2 + driftX * 1.4, rect.top + rect.height * 0.5 + driftY, 0.4), r, top: rect.top } : null;
     }
     // the inner pages: the lens waits at one edge of the window, behind
     // whatever pane passes in front of it
     case 'left':
-      return { x: w * (wide ? 0.02 : 0.04), y: h * 0.56 + Math.sin(time * 0.4) * m * 0.03, r: m * (wide ? 0.24 : 0.2) };
+      return { x: w * (wide ? 0.02 : 0.04) + driftX * 0.5, y: h * 0.56 + driftY, r: m * (wide ? 0.24 : 0.2) };
     case 'right':
-      return { x: w * (wide ? 0.98 : 0.96), y: h * 0.5 + Math.cos(time * 0.4) * m * 0.03, r: m * (wide ? 0.24 : 0.2) };
+      return { x: w * (wide ? 0.98 : 0.96) + driftX * 0.5, y: h * 0.5 + driftY, r: m * (wide ? 0.24 : 0.2) };
     case 'page':
       // the head of an inner page: the lens rests beside the title
-      return rect ? { x: w * (wide ? 0.82 : 0.84), y: rect.top + rect.height * (wide ? 0.42 : 0.2), r: m * (wide ? 0.2 : 0.17) } : null;
+      return rect
+        ? { x: w * (wide ? 0.82 : 0.84) + driftX, y: rect.top + rect.height * (wide ? 0.42 : 0.2) + driftY, r: m * (wide ? 0.2 : 0.17), top: rect.top }
+        : null;
     default:
       return null;
   }
 }
+
+const riding = { name: '', top: null }; // what the lens stood on last frame
 
 function aimLens(time) {
   const { width: w, height: h } = lens.size();
@@ -126,16 +139,34 @@ function aimLens(time) {
   for (const stop of stops) {
     if (stop.element.getBoundingClientRect().top < h * 0.66) name = stop.name;
   }
-  const place = station(name, w, h, time) || station('say', w, h, time);
+  let place = station(name, w, h, time);
+  if (!place) {
+    name = 'say';
+    place = station(name, w, h, time);
+  }
   // away from the opening and the last word the lens still leans toward the
   // pointer a little: it is glass on a table, not a picture of glass
-  if (finePointer && pointer.inside && name !== 'hero' && name !== 'final') {
-    place.x += (pointer.x - w / 2) * 0.035;
-    place.y += (pointer.y - h / 2) * 0.035;
+  if (motion && finePointer && pointer.inside && name !== 'hero' && name !== 'final') {
+    place.x += (pointer.x - w / 2) * 0.03;
+    place.y += (pointer.y - h / 2) * 0.03;
   }
+  // A station that belongs to the page moves with the page, and the glass is
+  // carried along with it exactly: scrolling is never a reason for it to
+  // trail behind and catch up. Only a change of place is a glide.
+  const top = place.top ?? null;
+  if (top !== null && riding.top !== null && riding.name === name) lens.pos.y += (top - riding.top) * (place.carry ?? 1);
+  riding.name = name;
+  riding.top = top;
+  // a station far above or below waits just out of sight, so the way back
+  // into the window is always short
+  const out = Math.min(w, h) * 1.2;
   lens.target.x = place.x;
-  lens.target.y = place.y;
+  lens.target.y = clamp(place.y, -out, h + out);
   lens.target.r = place.r;
+  if (lens.pos.y < -out || lens.pos.y > h + out) {
+    lens.pos.y = clamp(lens.pos.y, -out, h + out);
+    lens.vel.y = 0;
+  }
 
   // the opening's text: it gathers out of its colours on arrival and comes
   // apart into them again as the page leaves
@@ -491,15 +522,16 @@ function initTools() {
     // the nearest disc and its name stay clear of the line under the ring
     const ry = Math.max(40, Math.min(rect.height / 2 - 64, rx * 0.4));
     const turn = time * 0.11 + state.progress * Math.PI * 2.4;
-    const glass = lens ? lens.pos.r : 0;
+    const middle = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     tools.forEach((tool, i) => {
       const angle = turn + (i / tools.length) * Math.PI * 2;
       const x = Math.cos(angle) * rx;
       const y = Math.sin(angle) * ry;
       const near = (Math.sin(angle) + 1) / 2; // 0 far … 1 near
       const scale = 0.58 + 0.42 * near;
-      // behind the glass: seen through it
-      const through = near < 0.5 && Math.hypot(x, y) < glass + 20 ? 0.32 : 1;
+      // behind the glass, wherever the glass is just now: seen through it
+      const apart = lens ? Math.hypot(middle.x + x - lens.pos.x, middle.y + y - lens.pos.y) - lens.pos.r : 1e3;
+      const through = near < 0.5 ? 0.32 + 0.68 * smooth(-6, 30, apart) : 1;
       tool.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
       tool.style.opacity = ((0.22 + 0.78 * near) * through * state.shown).toFixed(3);
       tool.style.zIndex = String(Math.round(near * 100));

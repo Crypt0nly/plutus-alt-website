@@ -1,5 +1,7 @@
-// Prism's lens: one piece of liquid glass, drawn in WebGL on a canvas that
-// is fixed behind the whole page (docs/glass-designs.md).
+// Prism's lens: one polished disc of clear glass, drawn in WebGL on a canvas
+// that is fixed behind the whole page (docs/glass-designs.md). It is meant to
+// be the calm thing on the page: a true circle that never wobbles, and that
+// glides to its place without ever overshooting it.
 //
 // The canvas paints three things, back to front:
 //
@@ -11,8 +13,9 @@
 //     channel). The real text stays in the page, transparent;
 //   3 the lens: a disc that samples 1 and 2 through a magnifying, bending
 //     map, once per colour channel with a slightly different strength, which
-//     is what puts the spectrum on the edges of the letters. A lit rim, a
-//     highlight and the light it throws on the canvas make it a solid thing.
+//     is what puts the spectrum on the edges of the letters. A bevelled
+//     edge, a polished rim, its shadow and the light it lets out on the far
+//     side make it a solid thing. Every value has a light and a dark side.
 //
 // The module knows nothing about the page: main.js tells it where the lens
 // should be (`target`), how present the text is (`text`), and when to draw.
@@ -30,7 +33,6 @@ uniform vec2 uRes;       // canvas size, device px
 uniform float uTime;
 uniform vec2 uOrb;       // lens centre, device px from the top left
 uniform float uRad;      // lens radius, device px
-uniform vec2 uVel;       // lens velocity, for the stretch
 uniform float uTheme;    // 0 light canvas … 1 dark canvas
 uniform sampler2D uText; // r: ink voice, g: lit voice, b: soft voice
 uniform float uTextOn;   // 0 … 1
@@ -38,13 +40,12 @@ uniform float uSplit;    // how far the colours of the text stand apart, px
 uniform float uZoom;     // text scale about uTextC
 uniform vec2 uTextC;
 uniform float uGlow;     // strength of the carried light
-uniform float uLive;     // 1 while the lens may wobble, 0 for a still frame
 
 const float TAU = 6.2831853;
 
 vec3 pick(vec3 light, vec3 dark) { return mix(light, dark, uTheme); }
 
-// the spectrum as a loop (rim, thrown light)
+// the spectrum as a loop (the hair of colour on the rim, the thrown light)
 vec3 spectrum(float t) {
   t = fract(t) * 4.0;
   vec3 a = pick(vec3(0.33, 0.52, 1.0), vec3(0.52, 0.68, 1.0));
@@ -75,7 +76,7 @@ float lobe(vec2 q, float s) { return exp(-dot(q, q) * s); }
 vec3 field(vec2 p) {
   vec3 base = pick(vec3(0.957, 0.957, 0.965), vec3(0.024, 0.024, 0.031));
   vec2 q = (p - uOrb) / (uRad * 2.0 + 0.07 * min(uRes.x, uRes.y));
-  float t = uTime * 0.14;
+  float t = uTime * 0.06; // the light turns once in a couple of minutes
   float a1 = lobe(q - vec2(0.55 * cos(t), 0.42 * sin(t * 1.2)), 1.6);
   float a2 = lobe(q - vec2(-0.5 * cos(t * 0.8), -0.46 * sin(t)), 1.8);
   float a3 = lobe(q - vec2(0.3 * sin(t * 0.6), 0.62 * cos(t * 0.9)), 2.1);
@@ -108,18 +109,13 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 d = p - uOrb;
-
-  // the lens is liquid: it stretches along its motion and its edge breathes
-  float speed = length(uVel);
-  vec2 dir = speed > 0.001 ? uVel / speed : vec2(1.0, 0.0);
-  float k = min(speed * 0.0042, 0.26) * uLive;
-  vec2 dl = vec2(dot(d, dir), dot(d, vec2(-dir.y, dir.x)));
-  dl = vec2(dl.x / (1.0 + k), dl.y * (1.0 + 0.5 * k));
-  float ang = atan(dl.y, dl.x);
-  float wob = 1.0 + uLive * (0.016 * sin(3.0 * ang + uTime * 0.9) + 0.011 * sin(5.0 * ang - uTime * 1.25) + 0.008 * sin(2.0 * ang + uTime * 0.6));
-  float R = uRad * wob;
-  float r = length(dl) / R;
+  float R = max(uRad, 1.0);
+  float r = length(d) / R;
   float px = 1.5 / R; // one and a half pixels, in lens units
+  vec2 e = d / max(length(d), 0.0001);
+  // light falls from the upper left
+  float lit = dot(e, normalize(vec2(-0.6, -0.8)));
+  float ang = atan(d.y, d.x);
 
   vec3 col;
   vec3 inside = vec3(0.0);
@@ -127,36 +123,38 @@ void main() {
 
   if (r < 1.0 && uRad > 1.0) {
     cover = 1.0 - smoothstep(1.0 - px, 1.0, r);
-    float r2 = r * r;
-    float z = sqrt(1.0 - r2);
-    // 3 — magnified in the middle, bent hard toward the rim; each colour
-    // takes a slightly different path, more so toward the rim
-    float s = 1.0 - (0.24 + 0.2 * r2 * r);
-    float disp = 0.012 + pick(vec3(0.058), vec3(0.07)).x * r2;
+    // 3 — a polished disc: all but flat across the middle, rounded over at
+    // the edge. bev is that rounding, 0 on the flat face … 1 at the rim.
+    float bev = smoothstep(0.76, 1.0, r);
+    bev *= bev;
+    // through the face the page is a little larger; over the bevel it eases
+    // back to its own size, so a word runs into the glass and out again in
+    // one piece. Each colour takes a slightly different path there, which is
+    // the hair of spectrum on the edges of the letters.
+    float s = 0.87 + 0.09 * bev;
+    float disp = 0.002 + pick(vec3(0.011), vec3(0.013)).x * bev;
     inside = vec3(scene(uOrb + d * (s + disp)).r, scene(uOrb + d * s).g, scene(uOrb + d * (s - disp)).b);
 
-    // light falls from the upper left, whichever way the lens is moving
-    vec2 e = d / max(length(d), 0.0001);
-    vec3 N = normalize(vec3(e * r, z * 0.9 + 0.25));
-    vec3 L = normalize(vec3(-0.5, -0.72, 0.5));
-    float nl = dot(N, L);
-    float rim = r2 * r2 * r;
-    // a breath of milk, so the glass reads on an empty canvas
-    inside = mix(inside, vec3(1.0), pick(vec3(0.055), vec3(0.035)).x);
-    // the thick edge: lit toward the light, shaded away from it
-    inside += rim * max(nl, 0.0) * pick(vec3(0.5), vec3(0.4)).x;
-    inside *= 1.0 - rim * max(-nl, 0.0) * pick(vec3(0.26), vec3(0.5)).x;
-    // the window in the glass: a crescent just inside the rim, a point of
-    // light beside it, and a faint answer on the far side
-    float toward = max(dot(e, normalize(vec2(-0.6, -0.8))), 0.0);
-    float band = smoothstep(0.7, 0.82, r) * (1.0 - smoothstep(0.86, 0.95, r));
-    inside += band * pow(toward, 7.0) * pick(vec3(0.75), vec3(0.5)).x;
-    inside += pow(max(dot(N, normalize(vec3(-0.42, -0.56, 0.72))), 0.0), 220.0) * pick(vec3(0.9), vec3(0.8)).x;
-    float away = max(dot(e, normalize(vec2(0.62, 0.78))), 0.0);
-    inside += smoothstep(0.8, 0.9, r) * (1.0 - smoothstep(0.9, 0.97, r)) * pow(away, 10.0) * pick(vec3(0.3), vec3(0.2)).x;
-    // the spectrum along the rim
-    float ring = smoothstep(0.86, 0.965, r) * (1.0 - smoothstep(0.965, 1.0, r));
-    inside = mix(inside, spectrum(ang / TAU + uTime * 0.04), ring * pick(vec3(0.5), vec3(0.6)).x);
+    // the body: clear, a shade cooler and denser toward the edge
+    inside = mix(inside, pick(vec3(1.0), vec3(0.62, 0.66, 0.78)), pick(vec3(0.025), vec3(0.02)).x);
+    inside *= mix(vec3(1.0), pick(vec3(0.9, 0.925, 0.96), vec3(0.84, 0.88, 0.96)), bev * (0.55 + 0.45 * max(-lit, 0.0)));
+    // a soft reflection of the sky across the face
+    float sky = smoothstep(-0.5, 0.95, dot(d / R, normalize(vec2(-0.6, -0.8)))) * (1.0 - bev);
+    inside += sky * pick(vec3(0.024), vec3(0.022)).x;
+    // the bevel catches the light on the near side …
+    inside += bev * pow(max(lit, 0.0), 1.5) * pick(vec3(0.3), vec3(0.2)).x;
+    // … and lets it out again on the far side: the bright arc inside the
+    // rim that only solid glass has
+    float arc = smoothstep(0.8, 0.93, r) * (1.0 - smoothstep(0.93, 0.992, r)) * pow(max(-lit, 0.0), 2.4);
+    inside += arc * mix(vec3(1.0), spectrum(0.62 + ang / TAU * 0.5), 0.3) * pick(vec3(0.3), vec3(0.34)).x;
+    // the edge itself: a dark hairline where the glass turns away, and the
+    // polished rim over it, brightest toward the light
+    float w = max(0.012, 1.6 / R);
+    float line = smoothstep(1.0 - 2.6 * w, 1.0 - 0.9 * w, r);
+    float inner = smoothstep(1.0 - 7.0 * w, 1.0 - 2.6 * w, r) * (1.0 - line);
+    inside *= 1.0 - inner * (pick(vec3(0.5), vec3(0.3)).x + 0.6 * max(-lit, 0.0)) * pick(vec3(0.17), vec3(0.3)).x;
+    float shine = 0.16 + 0.84 * pow(max(lit, 0.0), 1.4) + 0.42 * pow(max(-lit, 0.0), 5.0);
+    inside = mix(inside, mix(vec3(1.0), spectrum(0.1 + ang / TAU), 0.22), line * shine * pick(vec3(0.95), vec3(0.8)).x);
   }
 
   if (cover < 1.0) {
@@ -164,15 +162,16 @@ void main() {
       ? vec3(scene(p - vec2(uSplit, 0.0)).r, scene(p).g, scene(p + vec2(uSplit, 0.0)).b)
       : scene(p);
     if (uRad > 1.0) {
-      // what the lens does to the canvas around it: a soft shadow beneath,
-      // and the light it gathers, thrown down and to the right
-      vec2 sd = (d - vec2(0.05, 0.14) * uRad) / uRad;
-      float shade = smoothstep(1.5, 0.92, length(sd));
-      col *= 1.0 - shade * shade * pick(vec3(0.09), vec3(0.22)).x;
-      vec2 cd = (d - vec2(0.44, 0.94) * uRad) / uRad;
-      cd *= vec2(0.9, 1.7);
-      float thrown = exp(-dot(cd, cd) * 2.2);
-      col = mix(col, spectrum(0.12 + cd.x * 0.3 + uTime * 0.03), thrown * pick(vec3(0.2), vec3(0.3)).x);
+      // what the glass does to the canvas around it: a close shadow where it
+      // rests, a wide soft one beneath, and the light it gathers, let out
+      // down and to the right
+      float near = smoothstep(1.14, 0.98, length((d - vec2(0.02, 0.045) * R) / R));
+      float wide = smoothstep(1.62, 0.9, length((d - vec2(0.06, 0.17) * R) / R));
+      col *= 1.0 - near * pick(vec3(0.09), vec3(0.14)).x - wide * wide * pick(vec3(0.075), vec3(0.18)).x;
+      vec2 cd = (d - vec2(0.42, 0.9) * R) / R;
+      cd *= vec2(1.0, 1.9);
+      float thrown = exp(-dot(cd, cd) * 2.6);
+      col = mix(col, mix(vec3(1.0), spectrum(0.14 + cd.x * 0.26), pick(vec3(0.5), vec3(0.62)).x), thrown * pick(vec3(0.3), vec3(0.2)).x);
     }
     col = mix(col, inside, cover);
   } else {
@@ -183,6 +182,12 @@ void main() {
   col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 150.0;
   gl_FragColor = vec4(col, 1.0);
 }`;
+
+
+// How long the lens takes over a move, in seconds: about a third of the way
+// there after one such time, and at rest after three.
+const TRAVEL = 0.95;
+const GROW = 1.1;
 
 function compile(gl, type, source) {
   const shader = gl.createShader(type);
@@ -228,7 +233,7 @@ export function createLens(canvas) {
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
   const U = {};
-  for (const name of ['uRes', 'uTime', 'uOrb', 'uRad', 'uVel', 'uTheme', 'uText', 'uTextOn', 'uSplit', 'uZoom', 'uTextC', 'uGlow', 'uLive']) {
+  for (const name of ['uRes', 'uTime', 'uOrb', 'uRad', 'uTheme', 'uText', 'uTextOn', 'uSplit', 'uZoom', 'uTextC', 'uGlow']) {
     U[name] = gl.getUniformLocation(program, name);
   }
 
@@ -250,11 +255,10 @@ export function createLens(canvas) {
     // where the lens should be, in CSS px of the window; main.js writes it
     target: { x: 0, y: 0, r: 0 },
     pos: { x: 0, y: 0, r: 0 },
-    vel: { x: 0, y: 0 },
+    vel: { x: 0, y: 0, r: 0 },
     // how the text is shown; main.js writes it
     text: { on: 0, split: 0, zoom: 1 },
     glow: 1,
-    live: true,
     hasText: false,
     lost: false,
   };
@@ -360,22 +364,34 @@ export function createLens(canvas) {
     lens.pos.r = lens.target.r;
     lens.vel.x = 0;
     lens.vel.y = 0;
+    lens.vel.r = 0;
+  };
+
+  // The glass is heavy. It follows its target the way a critically damped
+  // spring does: it gathers speed gently, arrives gently and never overshoots.
+  // `time` is roughly how long it trails a moving target, in seconds.
+  const glide = (axis, time, dt) => {
+    const omega = 2 / time;
+    const x = omega * dt;
+    const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    const away = lens.pos[axis] - lens.target[axis];
+    const push = (lens.vel[axis] + omega * away) * dt;
+    lens.vel[axis] = (lens.vel[axis] - omega * push) * decay;
+    lens.pos[axis] = lens.target[axis] + (away + push) * decay;
   };
 
   // One frame. `dt` in seconds; `still` draws the lens where it is told to
-  // be, without spring or wobble (reduced motion).
+  // be, without the glide there (reduced motion).
   let slow = 0;
   lens.draw = (time, dt, still = false) => {
     if (lens.lost) return;
     const n = Math.min(dt * 60, 3); // frames at 60 Hz
     if (still) lens.snap();
-    else {
-      // a soft spring: the lens trails its target and overshoots a little
-      lens.vel.x = (lens.vel.x + (lens.target.x - lens.pos.x) * 0.052 * n) * 0.84 ** n;
-      lens.vel.y = (lens.vel.y + (lens.target.y - lens.pos.y) * 0.052 * n) * 0.84 ** n;
-      lens.pos.x += lens.vel.x * n;
-      lens.pos.y += lens.vel.y * n;
-      lens.pos.r += (lens.target.r - lens.pos.r) * (1 - 0.9 ** n);
+    else if (dt > 0) {
+      const step = Math.min(dt, 0.05);
+      glide('x', TRAVEL, step);
+      glide('y', TRAVEL, step);
+      glide('r', GROW, step);
     }
     theme += (themeTo - theme) * (still ? 1 : 1 - 0.9 ** n);
 
@@ -383,14 +399,12 @@ export function createLens(canvas) {
     gl.uniform1f(U.uTime, time);
     gl.uniform2f(U.uOrb, lens.pos.x * ratio, lens.pos.y * ratio);
     gl.uniform1f(U.uRad, lens.pos.r * ratio);
-    gl.uniform2f(U.uVel, lens.vel.x * ratio, lens.vel.y * ratio);
     gl.uniform1f(U.uTheme, theme);
     gl.uniform1f(U.uTextOn, lens.hasText ? lens.text.on : 0);
     gl.uniform1f(U.uSplit, lens.text.split * ratio);
     gl.uniform1f(U.uZoom, lens.text.zoom);
     gl.uniform2f(U.uTextC, textCentre.x * ratio, textCentre.y * ratio);
     gl.uniform1f(U.uGlow, lens.glow);
-    gl.uniform1f(U.uLive, still || !lens.live ? 0 : 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     if (!started) {
