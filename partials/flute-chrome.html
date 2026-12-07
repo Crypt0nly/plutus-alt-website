@@ -1,0 +1,49 @@
+    <!-- Flute's own chrome: the mark, the light and the fluted glass behind
+         everything, and the nav. The canvas is drawn by src/flute/sheet.js;
+         the element after it is what shows when WebGL is not available. -->
+    <svg class="fl-defs" aria-hidden="true" width="0" height="0">
+      <symbol id="fl-mark" viewBox="1088.7 900.6 822.6 698.8"><path d="M1794.42,1331.64c-21.619-26.497-19.012-48.249,0.209-77.807c63.9-98.279,142.451-330.969,108.449-352.047  c-7.186-4.452-22.26,4.341-29.537,11.457c-66.975,65.529-133.088,131.948-199.34,198.214  c-33.447,33.453-72.611,50.322-120.957,49.696c-20.16-0.257-37.654-0.243-53.243-0.194c-15.59-0.049-33.085-0.063-53.244,0.194  c-48.347,0.626-87.511-16.243-120.957-49.696c-66.252-66.266-132.365-132.685-199.341-198.214  c-7.276-7.116-22.351-15.909-29.537-11.457c-34.002,21.078,44.549,253.768,108.45,352.047c19.22,29.558,21.828,51.31,0.208,77.807  c-7.388,9.05-12.925,19.985-17.593,30.796c-11.45,26.489-1.203,49.8,25.537,60.354c1.092,0.424,2.281,0.723,3.45,0.82  c111.295,9.962,186.451,78.495,254.248,158.063c10.288,12.076,19.512,18.344,28.778,17.703c9.265,0.641,18.489-5.627,28.778-17.703  c67.795-79.567,142.951-148.101,254.246-158.063c1.17-0.098,2.359-0.396,3.451-0.82c26.74-10.554,36.986-33.864,25.537-60.354  C1807.346,1351.625,1801.809,1340.689,1794.42,1331.64z M1393.151,1381.628l-29.829-49.418l50.754,23.596l2.226,35.172  L1393.151,1381.628z M1606.85,1381.628l-23.15,9.35l2.227-35.172l50.752-23.596L1606.85,1381.628z"/></symbol>
+      <!-- Fluted glass for the plate over the tools (.fl-belt-glass): a map
+           that shifts what is behind each 22px flute sideways, more towards
+           its edges, as a cylinder lens would. Used where the browser can
+           bend a backdrop (html.fl-reed, set by src/flute/main.js). -->
+      <filter id="fl-reed" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='8'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='rgb(0,128,0)'/%3E%3Cstop offset='1' stop-color='rgb(255,128,0)'/%3E%3C/linearGradient%3E%3Crect width='22' height='8' fill='url(%23g)'/%3E%3C/svg%3E" x="0" y="0" width="22" height="8" preserveAspectRatio="none" result="flute" />
+        <feTile in="flute" result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="16" xChannelSelector="R" yChannelSelector="G" result="bent" />
+        <feGaussianBlur in="bent" stdDeviation="0.6" />
+      </filter>
+    </svg>
+    <canvas class="fl-gl" id="fl-gl" aria-hidden="true"></canvas>
+    <div class="fl-still" aria-hidden="true"><i></i></div>
+
+    <header class="fl-nav" id="fl-nav">
+      <div class="fl-nav-in">
+        <a class="fl-brand" href="/flute" aria-label="Ocur — home"><svg aria-hidden="true"><use href="#fl-mark" /></svg><span>Ocur</span></a>
+        <nav class="fl-links" aria-label="Primary">
+          <a href="/flute/product">Product</a>
+          <a href="/flute/pricing">Pricing</a>
+          <a href="/flute/faq">FAQ</a>
+          <a href="/flute/contact">Contact</a>
+        </nav>
+        <div class="fl-nav-end">
+          <button class="fl-theme" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fl-theme-sun" cx="12" cy="12" r="4.2" /><path class="fl-theme-rays" d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6m12 12 1.4 1.4M2.5 12h2m15 0h2M4.6 19.4 6 18M18 6l1.4-1.4" /><path class="fl-theme-moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg></button>
+          <a class="fl-login" href="https://app.ocur.ai/?auth=sign-in">Log in</a>
+          <a class="fl-btn fl-btn-sm" href="https://app.ocur.ai/?auth=sign-up"><span>Start free</span></a>
+          <button class="fl-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="fl-menu"><i></i><i></i></button>
+        </div>
+      </div>
+    </header>
+    <div class="fl-menu" id="fl-menu" hidden>
+      <nav aria-label="Menu">
+        <a href="/flute">Home</a>
+        <a href="/flute/product">Product</a>
+        <a href="/flute/pricing">Pricing</a>
+        <a href="/flute/faq">FAQ</a>
+        <a href="/flute/contact">Contact</a>
+      </nav>
+      <div class="fl-menu-cta">
+        <a class="fl-btn" href="https://app.ocur.ai/?auth=sign-up"><span>Start free</span></a>
+        <a class="fl-btn fl-btn-glass" href="https://app.ocur.ai/?auth=sign-in"><span>Log in</span></a>
+      </div>
+    </div>

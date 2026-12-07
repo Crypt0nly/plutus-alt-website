@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-study="flute">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ocur — The AI Operating System for Companies</title>
+    <meta
+      name="description"
+      content="The AI operating system for companies: Ocur answers your email and phone, does the work inside the tools you already run on, and keeps your promises, money and pipeline on live ledgers. You set the limits. Start free."
+    />
+    <!-- A design study (docs/glass-designs.md): this page previews the home
+         page in the Flute design. The public page is the canonical one. -->
+    <link rel="canonical" href="https://ocur.ai/" />
+    <!-- @include partials/flute-head.html -->
+  </head>
+  <body class="fl fl-home">
+    <!-- @include partials/sprite.html -->
+    <!-- @include partials/design-bar.html -->
+    <!-- @include partials/flute-chrome.html -->
+
+    <main>
+      <!-- The opening holds still while the page scrolls under it. The
+           headline is drawn by the canvas (src/flute/sheet.js), so the fluted
+           glass can stand in front of it: the page opens with the glass
+           sliding off the headline, and the first scroll slides it back. The
+           text below stays the real heading. -->
+      <section class="fl-hero" id="top" data-flute="hero" aria-labelledby="fl-hero-title">
+        <div class="fl-hero-stage">
+          <p class="fl-label fl-hero-label">The AI operating system for companies</p>
+          <h1 class="fl-hero-title" id="fl-hero-title" data-sheet-text>
+            <span class="fl-hero-line">Less busywork.</span>
+            <span class="fl-hero-line fl-dim">More business.</span>
+          </h1>
+          <div class="fl-hero-foot">
+            <p class="fl-hero-sub">Ocur answers your email and phone, works inside the tools you already use — and asks before anything important.</p>
+            <div class="fl-cta">
+              <a class="fl-btn fl-btn-lg" href="https://app.ocur.ai/?auth=sign-up"><span>Start free</span></a>
+              <a class="fl-btn fl-btn-lg fl-btn-glass" href="https://api.ocur.ai/api/book/gJM0Hx8-5SY" target="_blank" rel="noopener"><span>Book a demo</span></a>
+            </div>
+            <p class="fl-micro">Free plan · No credit card</p>
+          </div>
+          <p class="fl-hero-cue" aria-hidden="true">Scroll<i></i></p>
+        </div>
+      </section>
+
+      <!-- One sentence, read at the pace of the scroll. -->
+      <section class="fl-say" data-flute="rest" aria-label="What Ocur does">
+        <p class="fl-label">What it does</p>
+        <p class="fl-say-text" data-read>Ocur answers your email and phone, does the work inside the tools you already run on, and keeps your promises, money and pipeline on live ledgers. <span class="fl-dim">You set the limits.</span></p>
+      </section>
+
+      <!-- Ocur at work: the four jobs of the classic home page, told as one
+           working day. -->
+      <section class="fl-sec fl-day" id="work" data-flute="rest" aria-labelledby="fl-work-title">
+        <header class="fl-head">
+          <p class="fl-label">Ocur at work</p>
+          <h2 class="fl-h2" id="fl-work-title">One day. <span class="fl-dim">Four jobs you didn’t do.</span></h2>
+          <p class="fl-lede">Say it once, in plain language. No prompts to engineer.</p>
+        </header>
+<!-- @include partials/flute-day.html -->
+        <p class="fl-note">Illustrative product views.</p>
+      </section>
+
+      <!-- The first worry about an AI that emails and calls for you is
+           control. Every claim here is spelled out in the FAQ, the privacy
+           policy and /data. -->
+      <section class="fl-sec fl-control" id="control" data-flute="rest" aria-labelledby="fl-control-title">
+        <header class="fl-head">
+          <p class="fl-label">Control</p>
+          <h2 class="fl-h2" id="fl-control-title">It does the work. <span class="fl-dim">You keep the say.</span></h2>
+          <p class="fl-lede">Ocur sends emails and makes calls for your company, so you decide what it may do on its own — and everything else waits for your OK.</p>
+        </header>
+        <div class="fl-fins">
+          <article class="fl-fin fl-glass fl-pane">
+            <span class="fl-fin-n">01</span>
+            <svg class="fl-i" aria-hidden="true"><use href="#i-user-check" /></svg>
+            <h3>Asks before anything important</h3>
+            <p>Out of the box, anything important waits for your sign-off. You choose what runs alone, and you can narrow it again at any time.</p>
+          </article>
+          <article class="fl-fin fl-glass fl-pane">
+            <span class="fl-fin-n">02</span>
+            <svg class="fl-i" aria-hidden="true"><use href="#i-list-checks" /></svg>
+            <h3>Every action on the record</h3>
+            <p>What Ocur did, when and why — down to the call transcript. Correct it in plain language and it remembers.</p>
+          </article>
+          <article class="fl-fin fl-glass fl-pane">
+            <span class="fl-fin-n">03</span>
+            <svg class="fl-i" aria-hidden="true"><use href="#i-blocks" /></svg>
+            <h3>Only what you connect</h3>
+            <p>Ocur reaches only the accounts you choose to connect. Take any of them away again in one click.</p>
+          </article>
+          <article class="fl-fin fl-glass fl-pane">
+            <span class="fl-fin-n">04</span>
+            <svg class="fl-i" aria-hidden="true"><use href="#i-shield" /></svg>
+            <h3>Your data stays yours</h3>
+            <p>Your workspace is sealed off from every other customer. We never sell your data and never train models on it.</p>
+          </article>
+        </div>
+        <p class="fl-after"><a class="fl-link" href="/data">See where your data goes <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <!-- The tools pass behind a plate of fluted glass. -->
+      <section class="fl-sec fl-tools" id="tools" data-flute="rest" aria-labelledby="fl-tools-title">
+        <header class="fl-head">
+          <p class="fl-label">Integrations</p>
+          <h2 class="fl-h2" id="fl-tools-title">Works inside the tools <span class="fl-dim">your company already runs on.</span></h2>
+          <p class="fl-lede">…and anything with an API. No API? Ocur can drive the app on your computer like a person would.</p>
+        </header>
+        <div class="fl-belt" data-belt>
+          <ul class="fl-belt-row" aria-label="Gmail, Google Calendar, Google Drive, Notion, GitHub, Telegram, WhatsApp, Slack, Discord, email, your computer, the web — and connectors you build yourself">
+<!-- @include partials/flute-tools.html -->
+          </ul>
+          <div class="fl-belt-glass" aria-hidden="true"></div>
+        </div>
+        <p class="fl-after"><a class="fl-link" href="/integrations">Explore integrations <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <!-- The three products. -->
+      <section class="fl-sec fl-family" id="family" data-flute="rest" aria-labelledby="fl-family-title">
+        <header class="fl-head">
+          <p class="fl-label">The Ocur family</p>
+          <h2 class="fl-h2" id="fl-family-title">Your work. <span class="fl-dim">Your way.</span></h2>
+        </header>
+        <div class="fl-products">
+          <article class="fl-product fl-product-main fl-glass fl-pane">
+            <div class="fl-product-art fl-art-ocur" aria-hidden="true">
+              <p class="fl-art-clock">09:41</p>
+              <p class="fl-art-line">A little more space to think.</p>
+              <p class="fl-art-ask"><svg><use href="#fl-mark" /></svg><span>What would you like to move forward?</span><i><svg class="fl-i"><use href="#i-arrow-up" /></svg></i></p>
+            </div>
+            <div class="fl-product-copy">
+              <h3>Ocur</h3>
+              <p>Your work, connected. Your whole day, in one place.</p>
+              <a class="fl-link" href="https://app.ocur.ai/?auth=sign-up">Try Ocur free <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="fl-product fl-glass fl-pane">
+            <div class="fl-product-art fl-art-drops" aria-hidden="true">
+              <img src="/product/drop-lilac.svg" alt="" width="150" height="150" loading="lazy" />
+              <img src="/product/drop-mint.svg" alt="" width="150" height="150" loading="lazy" />
+              <img src="/product/drop-peach.svg" alt="" width="150" height="150" loading="lazy" />
+            </div>
+            <div class="fl-product-copy">
+              <h3>oDrops</h3>
+              <p>AI teammates with their own personality. Made yours.</p>
+              <a class="fl-link" href="https://odrops.ai">Meet your Drops <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="fl-product fl-glass fl-pane">
+            <div class="fl-product-art fl-art-world" aria-hidden="true">
+              <img src="/product/oworld-office-3d-1200.webp" alt="" width="1200" height="682" loading="lazy" decoding="async" />
+            </div>
+            <div class="fl-product-copy">
+              <h3>oWorlds</h3>
+              <p>A living headquarters for your Drops and everything they do.</p>
+              <a class="fl-link" href="https://oworlds.ai/?demo=1">Walk through the demo world <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+        <p class="fl-note">Illustrative product views.</p>
+      </section>
+
+<!-- @include partials/flute-final.html -->
+    </main>
+
+<!-- @include partials/flute-foot.html -->
+
+    <script type="module" src="/src/flute/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+<!-- A working day with Ocur: the four jobs the classic home page shows, in
+     the order of the clock (src/flute/main.js, initDay). Each job is one
+     pane; its steps are ticked off as it comes into view. -->
+<ol class="fl-jobs" data-day>
+  <li class="fl-job fl-glass fl-pane">
+    <p class="fl-job-time"><time>06:00</time><span>Autopilot</span></p>
+    <div class="fl-job-say">
+      <p class="fl-job-ask">“Every weekday at 6: clear the inbox, send the invoices, brief me on WhatsApp.”</p>
+      <p class="fl-job-reply"><svg aria-hidden="true"><use href="#fl-mark" /></svg>Running every weekday at 06:00.</p>
+    </div>
+    <ol class="fl-job-steps">
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-mail" /></svg></span><strong>Inbox: 38 handled · 3 need you</strong><span>06:02</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-banknote" /></svg></span><strong>7 invoices sent · €12,640</strong><span>06:09</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg aria-hidden="true"><use href="#l-whatsapp" /></svg></span><strong>Morning brief sent</strong><span>06:12</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+    </ol>
+    <div class="fl-job-result">
+      <p class="fl-result-k">Before you were up</p>
+      <p class="fl-result-v"><span>06:12</span></p>
+      <p class="fl-result-l">Done — every weekday, on autopilot</p>
+    </div>
+  </li>
+  <li class="fl-job fl-glass fl-pane">
+    <p class="fl-job-time"><time>09:20</time><span>Leads</span></p>
+    <div class="fl-job-say">
+      <p class="fl-job-ask">“Answer new leads within five minutes — and book the good ones.”</p>
+      <p class="fl-job-reply"><svg aria-hidden="true"><use href="#fl-mark" /></svg>On it — replying as they come in.</p>
+    </div>
+    <ol class="fl-job-steps">
+      <li><span class="fl-step-ico"><svg aria-hidden="true"><use href="#l-gmail" /></svg></span><strong>3 new leads from your website</strong><span>Inbox</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-user-check" /></svg></span><strong>Qualified · 2 are a fit</strong><span>Pipeline updated</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg aria-hidden="true"><use href="#l-gcal" /></svg></span><strong>Demo booked · Nordwerk GmbH</strong><span>Tue 14:00</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+    </ol>
+    <div class="fl-job-result">
+      <p class="fl-result-k">First reply in</p>
+      <p class="fl-result-v"><span>4 min</span></p>
+      <p class="fl-result-l">3 leads answered · 1 demo booked</p>
+    </div>
+  </li>
+  <li class="fl-job fl-glass fl-pane">
+    <p class="fl-job-time"><time>11:05</time><span>Invoices</span></p>
+    <div class="fl-job-say">
+      <p class="fl-job-ask">“Chase every invoice that's more than 30 days overdue.”</p>
+      <p class="fl-job-reply"><svg aria-hidden="true"><use href="#fl-mark" /></svg>On it — the numbers first, then the reminders.</p>
+    </div>
+    <ol class="fl-job-steps">
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-banknote" /></svg></span><strong>4 overdue invoices · €9,850</strong><span>From your ledger</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg aria-hidden="true"><use href="#l-gmail" /></svg></span><strong>Reminders sent in your voice</strong><span>4 emails · Gmail</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-phone" /></svg></span><strong>Calling Weber &amp; Co. about #1043</strong><span>45 days overdue</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+    </ol>
+    <div class="fl-job-result">
+      <p class="fl-result-k">Collected today</p>
+      <p class="fl-result-v"><span data-count="3200" data-prefix="€">€3,200</span></p>
+      <p class="fl-result-l">Weber pays Friday — reminder on your calendar</p>
+    </div>
+  </li>
+  <li class="fl-job fl-glass fl-pane">
+    <p class="fl-job-time"><time>14:30</time><span>Calls</span></p>
+    <div class="fl-job-say">
+      <p class="fl-job-ask">“Take my calls this afternoon — I'm on the shop floor.”</p>
+      <p class="fl-job-reply"><svg aria-hidden="true"><use href="#fl-mark" /></svg>Got it — I'll pick up.</p>
+    </div>
+    <ol class="fl-job-steps">
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-phone" /></svg></span><strong>Bäckerei Schmidt · order for Saturday</strong><span>Answered · 01:42</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg class="fl-i" aria-hidden="true"><use href="#i-package" /></svg></span><strong>200 rolls checked against stock</strong><span>In stock · reserved</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+      <li><span class="fl-step-ico"><svg aria-hidden="true"><use href="#l-whatsapp" /></svg></span><strong>Summary sent to you</strong><span>WhatsApp</span><svg class="fl-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="m7.6 12.4 3 3 5.8-6.2" /></svg></li>
+    </ol>
+    <div class="fl-job-result">
+      <p class="fl-result-k">This afternoon</p>
+      <p class="fl-result-v"><span>4 calls</span></p>
+      <p class="fl-result-l">1 order booked · 3 messages taken</p>
+    </div>
+  </li>
+</ol>

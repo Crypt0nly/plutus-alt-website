@@ -102,13 +102,19 @@ export default defineConfig({
         impressumDe: resolve(__dirname, 'de/impressum/index.html'),
         data: resolve(__dirname, 'data/index.html'),
         dataDe: resolve(__dirname, 'de/data/index.html'),
-        // Prism: the glass design built from scratch, as a preview on pages
-        // of its own (docs/glass-designs.md). Not indexed, not in the sitemap.
+        // Prism: a glass design built from scratch, as a preview on pages of
+        // its own (docs/glass-designs.md). Not indexed, not in the sitemap.
         prism: resolve(__dirname, 'prism/index.html'),
         prismProduct: resolve(__dirname, 'prism/product/index.html'),
         prismPricing: resolve(__dirname, 'prism/pricing/index.html'),
         prismFaq: resolve(__dirname, 'prism/faq/index.html'),
         prismContact: resolve(__dirname, 'prism/contact/index.html'),
+        // Flute: the second glass design, on pages of its own in the same way.
+        flute: resolve(__dirname, 'flute/index.html'),
+        fluteProduct: resolve(__dirname, 'flute/product/index.html'),
+        flutePricing: resolve(__dirname, 'flute/pricing/index.html'),
+        fluteFaq: resolve(__dirname, 'flute/faq/index.html'),
+        fluteContact: resolve(__dirname, 'flute/contact/index.html'),
       },
     },
   },

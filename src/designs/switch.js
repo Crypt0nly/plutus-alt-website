@@ -1,24 +1,17 @@
 // Design preview: the bar at the very top of a marketing page that switches
-// between the current design, the two glass studies drawn on it (Aurora,
-// Obsidian) and Prism, the glass design built from scratch.
-// See docs/glass-designs.md.
+// between the current design and the glass designs built from scratch, Prism
+// and Flute. See docs/glass-designs.md.
 //
-// Two kinds of design sit behind the same bar:
-//
-// - Aurora and Obsidian restyle the page they are on. The head script
-//   (partials/head.html) has already resolved the stored choice and decided
-//   whether the bar shows, before first paint. A choice is stored and the
-//   page reloads into it: every measurement the scroll choreography took
-//   (pins, split headlines, the opening's height) is then taken again in the
-//   new design, instead of being patched in place.
-// - Prism has markup of its own, so it lives on pages of its own under
-//   /prism. Choosing it is a navigation to the same page there, and choosing
-//   anything else from a Prism page is a navigation back.
+// A glass design has markup of its own, so it lives on pages of its own
+// (/prism, /flute). Choosing one is a navigation to the same page there, and
+// choosing "Current" from one is a navigation back. Nothing restyles a page
+// in place, so there is no design to store: the one thing kept is that the
+// visitor has seen the bar, so that it is still there after the way back.
 
 const KEY = 'ocur-design';
-export const DESIGNS = ['current', 'aurora', 'obsidian', 'prism'];
-const PRISM = '/prism';
-const PRISM_PAGES = ['/', '/product', '/pricing', '/faq', '/contact'];
+export const STUDIES = ['prism', 'flute'];
+export const DESIGNS = ['current', ...STUDIES];
+const STUDY_PAGES = ['/', '/product', '/pricing', '/faq', '/contact'];
 
 export const activeDesign = () => {
   const design = document.documentElement.dataset.design;
@@ -26,26 +19,28 @@ export const activeDesign = () => {
 };
 
 const bare = (path) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
-
-// /pricing → /prism/pricing. Prism is English only, so a German page goes to
-// its English twin; a page Prism does not draw goes to its home page.
-export function prismPath(pathname) {
-  let path = bare(pathname);
-  if (path === '/de') path = '/';
-  else if (path.startsWith('/de/')) path = path.slice(3);
-  if (!PRISM_PAGES.includes(path)) path = '/';
-  return path === '/' ? PRISM : PRISM + path;
-}
+const studyOf = (path) => STUDIES.find((study) => path === `/${study}` || path.startsWith(`/${study}/`));
 
 // /prism/pricing → /pricing
 export function classicPath(pathname) {
   const path = bare(pathname);
-  if (path === PRISM) return '/';
-  return path.startsWith(`${PRISM}/`) ? path.slice(PRISM.length) : path;
+  const study = studyOf(path);
+  if (!study) return path;
+  return path === `/${study}` ? '/' : path.slice(study.length + 1);
 }
 
-// The address without ?design=…: the parameter would otherwise win over the
-// choice just made on the next load.
+// /pricing → /prism/pricing, and /prism/pricing → /flute/pricing. A glass
+// design is English only, so a German page goes to its English twin; a page
+// the design does not draw goes to its home page.
+export function studyPath(study, pathname) {
+  let path = classicPath(pathname);
+  if (path === '/de') path = '/';
+  else if (path.startsWith('/de/')) path = path.slice(3);
+  if (!STUDY_PAGES.includes(path)) path = '/';
+  return path === '/' ? `/${study}` : `/${study}${path}`;
+}
+
+// The address without ?design=…: the bar has been asked for, once is enough.
 function cleanUrl() {
   const url = new URL(location.href);
   if (!url.searchParams.has('design')) return;
@@ -53,49 +48,40 @@ function cleanUrl() {
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
 }
 
-function store(design) {
+function remember(seen) {
   try {
-    if (design) localStorage.setItem(KEY, design);
+    if (seen) localStorage.setItem(KEY, 'current');
     else localStorage.removeItem(KEY);
   } catch {
-    /* private mode: the choice lasts for this page only */
+    /* private mode: the bar lasts for this page only */
   }
 }
 
 function choose(design) {
   const from = activeDesign();
   if (design === from) return;
-  if (design === 'prism') {
-    // the classic page keeps whatever design it had; Prism is an address
-    location.assign(prismPath(location.pathname));
+  if (STUDIES.includes(design)) {
+    location.assign(studyPath(design, location.pathname));
     return;
   }
-  store(design);
-  if (from === 'prism') {
-    location.assign(classicPath(location.pathname));
-    return;
-  }
-  cleanUrl();
-  location.reload();
+  // back to the current design, with the bar still there
+  remember(true);
+  location.assign(classicPath(location.pathname));
 }
 
-// Closing puts the current design back and takes the bar away. On ocur.ai it
-// stays away until a page is opened with ?design=… again; on a preview or a
-// local build it returns with the next page, since that is what it is for.
+// Closing takes the bar away and, from a glass design, goes back to the
+// current one. On ocur.ai the bar stays away until a page is opened with
+// ?design=… again; on a preview or a local build it returns with the next
+// page, since that is what it is for.
 function close(bar) {
-  const from = activeDesign();
-  store(null);
-  if (from !== 'current') {
+  remember(false);
+  if (activeDesign() !== 'current') {
     try {
       sessionStorage.setItem('ocur-design-closed', '1');
     } catch {
       /* ignore */
     }
-    if (from === 'prism') location.assign(classicPath(location.pathname));
-    else {
-      cleanUrl();
-      location.reload();
-    }
+    location.assign(classicPath(location.pathname));
     return;
   }
   cleanUrl();
@@ -107,7 +93,7 @@ export function initDesignSwitch({ onPick } = {}) {
   const root = document.documentElement;
   const bar = document.getElementById('dz-bar');
   if (!bar) return;
-  // closed a moment ago from another design: stay closed for this page
+  // closed a moment ago from a glass design: stay closed for this page
   let closed = false;
   try {
     closed = sessionStorage.getItem('ocur-design-closed') === '1';
@@ -120,6 +106,7 @@ export function initDesignSwitch({ onPick } = {}) {
     return;
   }
   bar.hidden = false;
+  cleanUrl();
   const current = activeDesign();
   bar.querySelectorAll('[data-design-pick]').forEach((button) => {
     const design = button.dataset.designPick;

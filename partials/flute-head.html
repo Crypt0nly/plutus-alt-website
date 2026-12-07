@@ -1,0 +1,59 @@
+<!-- Shared by every Flute page's <head> (docs/glass-designs.md). Flute is a
+     preview of a design, drawn on pages of its own: it asks not to be
+     indexed, loads its own typefaces and resolves its theme before first
+     paint. No tracking pixel: a preview is not a campaign page. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f3f0e9" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        if (root.dataset.motion !== 'reduced' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('motion');
+        }
+        // the design bar (src/designs/switch.js) marks Flute as the one shown
+        root.dataset.design = 'flute';
+        root.dataset.designBar = '';
+        var theme = 'light';
+        try {
+          var kept = localStorage.getItem('ocur-theme-flute');
+          theme = kept === 'light' || kept === 'dark' ? kept : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        } catch (e) {}
+        root.dataset.theme = theme;
+        // Page transitions run between Flute pages. A move to or from another
+        // design is a different page altogether: it is cut, not dissolved.
+        // Heard here, not in the module: the page is revealed before it runs.
+        var inFlute = function (url) {
+          try {
+            return /^\/flute(\/|$)/.test(new URL(url, location.href).pathname);
+          } catch (e) {
+            return false;
+          }
+        };
+        var settle = function (event, other) {
+          var t = event.viewTransition;
+          if (!t) return;
+          // a dropped transition rejects promises nobody is waiting for
+          [t.ready, t.finished, t.updateCallbackDone].forEach(function (promise) {
+            if (promise) promise.catch(function () {});
+          });
+          if (!other || !inFlute(other)) t.skipTransition();
+        };
+        window.addEventListener('pagereveal', function (event) {
+          var from = window.navigation && navigation.activation && navigation.activation.from;
+          settle(event, from && from.url);
+        });
+        window.addEventListener('pageswap', function (event) {
+          settle(event, event.activation && event.activation.entry && event.activation.entry.url);
+        });
+      })();
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />

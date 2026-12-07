@@ -1,0 +1,2785 @@
+/* Flute — the second glass design for Ocur, built from scratch
+   (docs/glass-designs.md).
+
+   One idea: the page is warm paper with serif type, and one sheet of fluted
+   glass hangs from the right edge of the window with a single light behind
+   it. The sheet is drawn in WebGL behind everything (src/flute/sheet.js): it
+   stands over the end of the headline, slides shut and open as the page
+   moves, and breaks the light into soft vertical bars. Every surface on top
+   of it is a pane that frosts whatever the sheet puts behind it, with a band
+   of the same flutes down its right edge.
+
+   This stylesheet is loaded by the Flute pages only (/flute…). Nothing here
+   reaches the classic pages or Prism, and nothing of theirs is loaded here.
+
+     1  tokens            6  the opening
+     2  base              7  the sections of the home page
+     3  glass             8  the other pages
+     4  type, buttons     9  the footer
+     5  the nav          10  preferences and small screens */
+
+/* ------------------------------------------------------------ 1 tokens */
+
+:root {
+  color-scheme: light;
+  --fl-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --fl-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --fl-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fl-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --fl-top: var(--dz-bar, 0px);
+  --fl-nav: 68px;
+  --fl-wrap: 1240px;
+  --fl-r: 18px;
+  --fl-r-sm: 12px;
+
+  /* The page's margins. The sheet of glass keeps a fin of the window on the
+     right for itself (src/flute/main.js, station 'rest'); text stays clear
+     of it. */
+  --fl-pad: clamp(20px, 5.2vw, 84px);
+  --fl-fin: 11.5vw;
+  --fl-end: calc(var(--fl-fin) + clamp(24px, 3.2vw, 52px));
+
+  --fl-paper: #f3f0e9;
+  --fl-ink: #17140f;
+  --fl-ink-2: rgba(23, 20, 15, 0.74);
+  --fl-ink-3: rgba(23, 20, 15, 0.6);
+  --fl-line: rgba(23, 20, 15, 0.14);
+  --fl-line-2: rgba(23, 20, 15, 0.08);
+  --fl-well: rgba(23, 20, 15, 0.05);
+  --fl-chip: #fffdf9;
+  --fl-field: rgba(255, 253, 249, 0.7);
+  --fl-solid: #fbf9f4;
+  /* the light behind the glass, and the one colour type may take from it */
+  --fl-sun: #f26a3d;
+  --fl-sun-glow: rgba(242, 106, 61, 0.2);
+  --fl-accent: #b83a14;
+
+  /* the pane */
+  --fl-glass: rgba(255, 253, 249, 0.5);
+  --fl-glass-2: rgba(255, 253, 249, 0.74);
+  --fl-bar: rgba(243, 240, 233, 0.72);
+  --fl-frost: blur(26px) saturate(165%);
+  --fl-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --fl-shadow: var(--fl-rim), 0 30px 60px -34px rgba(70, 45, 20, 0.3), 0 5px 16px -10px rgba(70, 45, 20, 0.12);
+  /* flutes: a lit shoulder and a dark groove, 22px apart */
+  --fl-ribs: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.72) 5px, rgba(255, 255, 255, 0) 11px, rgba(70, 45, 20, 0) 17px, rgba(70, 45, 20, 0.1) 21.5px, rgba(70, 45, 20, 0) 22px);
+  --fl-btn-ribs: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.2) 4px, rgba(255, 255, 255, 0) 9px, rgba(0, 0, 0, 0) 11px, rgba(0, 0, 0, 0.28) 13.5px, rgba(0, 0, 0, 0) 14px);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --fl-paper: #0c0b0a;
+  --fl-ink: #f4efe6;
+  --fl-ink-2: rgba(244, 239, 230, 0.72);
+  --fl-ink-3: rgba(244, 239, 230, 0.56);
+  --fl-line: rgba(255, 244, 228, 0.14);
+  --fl-line-2: rgba(255, 244, 228, 0.08);
+  --fl-well: rgba(255, 244, 228, 0.07);
+  --fl-chip: #1d1a17;
+  --fl-field: rgba(255, 244, 228, 0.05);
+  --fl-solid: #161412;
+  --fl-sun: #ff7d4d;
+  --fl-sun-glow: rgba(255, 125, 77, 0.22);
+  --fl-accent: #ff9a6e;
+
+  --fl-glass: rgba(255, 244, 228, 0.055);
+  --fl-glass-2: rgba(255, 244, 228, 0.1);
+  --fl-bar: rgba(12, 11, 10, 0.66);
+  --fl-frost: blur(26px) saturate(140%);
+  --fl-rim: inset 0 0 0 1px rgba(255, 244, 228, 0.09), inset 0 1px 0 rgba(255, 244, 228, 0.16);
+  --fl-shadow: var(--fl-rim), 0 40px 80px -34px rgba(0, 0, 0, 0.75);
+  --fl-ribs: repeating-linear-gradient(90deg, rgba(255, 244, 228, 0) 0, rgba(255, 244, 228, 0.075) 5px, rgba(255, 244, 228, 0) 11px, rgba(0, 0, 0, 0) 17px, rgba(0, 0, 0, 0.36) 21.5px, rgba(0, 0, 0, 0) 22px);
+  --fl-btn-ribs: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.5) 4px, rgba(255, 255, 255, 0) 9px, rgba(0, 0, 0, 0) 11px, rgba(0, 0, 0, 0.14) 13.5px, rgba(0, 0, 0, 0) 14px);
+}
+
+/* -------------------------------------------------------------- 2 base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--fl-nav) + 28px + var(--fl-top));
+}
+
+body.fl {
+  margin: 0;
+  padding-top: var(--fl-top);
+  overflow-x: clip;
+  background: var(--fl-paper);
+  color: var(--fl-ink);
+  font: 400 1.0625rem/1.55 var(--fl-sans);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 0.7s var(--fl-ease),
+    color 0.7s var(--fl-ease);
+}
+
+/* resets carry no weight, so any class below can overrule them */
+:where(.fl) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.fl) :is(img, svg) {
+  display: block;
+}
+
+:where(.fl) :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+}
+
+:where(.fl) :is(h1, h2, h3) {
+  font-weight: 400;
+}
+
+.fl :focus-visible {
+  outline: 2px solid var(--fl-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.fl ::selection {
+  background: rgba(242, 106, 61, 0.3);
+}
+
+.fl-defs,
+.fl .g-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* the line icons of the shared sprite */
+.fl-i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The sheet of glass and its light. Until WebGL has drawn its first frame
+   the still picture below stands in for it; with WebGL on, that goes away. */
+.fl-gl {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+html.fl-gl-on .fl-gl {
+  opacity: 1;
+}
+
+.fl-still {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html.fl-gl-on .fl-still {
+  display: none;
+}
+
+/* The still picture: the light, and a fin of fluted glass over it. Kept in
+   step with what sheet.js draws at rest. */
+.fl-still::before {
+  content: '';
+  position: absolute;
+  right: -22vmin;
+  top: 50%;
+  width: min(120vmin, 1300px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 219, 143, 0.85), transparent 22%),
+    radial-gradient(circle, rgba(255, 143, 92, 0.6), transparent 42%),
+    radial-gradient(circle, rgba(245, 178, 189, 0.5), transparent 68%);
+}
+
+.fl-still i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--fl-fin);
+  background: var(--fl-ribs), rgba(255, 255, 255, 0.1);
+  background-size: 26px 100%, auto;
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.9),
+    -22px 0 40px -18px rgba(70, 45, 20, 0.22);
+}
+
+html[data-theme='dark'] .fl-still::before {
+  background:
+    radial-gradient(circle, rgba(255, 168, 77, 0.7), transparent 22%),
+    radial-gradient(circle, rgba(219, 69, 41, 0.5), transparent 42%),
+    radial-gradient(circle, rgba(107, 33, 77, 0.45), transparent 68%);
+}
+
+html[data-theme='dark'] .fl-still i {
+  background: var(--fl-ribs), rgba(255, 244, 228, 0.02);
+  background-size: 26px 100%, auto;
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 244, 228, 0.5),
+    -22px 0 40px -14px rgba(0, 0, 0, 0.6);
+}
+
+.fl main,
+.fl-foot {
+  position: relative;
+  z-index: 1;
+}
+
+/* a page that does not end on the last word still ends with room */
+.fl main > :last-child:not(.fl-final) {
+  margin-bottom: clamp(90px, 12vw, 170px);
+}
+
+/* ------------------------------------------------------------- 3 glass */
+
+/* The pane: a clear fill, a strong frost of what is behind it, a rim of
+   light and a soft shadow. A pane never sits inside another pane: the inner
+   one would have nothing to frost. */
+.fl-glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--fl-r);
+  background: var(--fl-glass);
+  -webkit-backdrop-filter: var(--fl-frost);
+  backdrop-filter: var(--fl-frost);
+  box-shadow: var(--fl-shadow);
+}
+
+/* …and a band of flutes down its right edge, fading into plain glass: every
+   pane is cut from the same sheet as the one behind the page. */
+.fl-pane::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(34%, 220px);
+  border-radius: 0 var(--fl-r) var(--fl-r) 0;
+  background: var(--fl-ribs);
+  -webkit-mask: linear-gradient(to left, #000, transparent);
+  mask: linear-gradient(to left, #000, transparent);
+  pointer-events: none;
+  transition: opacity 0.7s var(--fl-ease);
+}
+
+/* -------------------------------------------------- 4 type and buttons */
+
+/* a small line of monospace over a heading, with the light as its mark */
+.fl-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fl-ink-2);
+  font: 500 0.75rem/1.2 var(--fl-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.fl-label::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fl-sun);
+  box-shadow: 0 0 0 4px var(--fl-sun-glow);
+}
+
+.fl-h2 {
+  max-width: 14em;
+  font: 400 clamp(2.5rem, 5.5vw, 5rem) / 1 var(--fl-serif);
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+
+.fl-h3 {
+  font: 400 clamp(1.8rem, 2.9vw, 2.5rem) / 1.06 var(--fl-serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Headings rise line by line out of a mask (src/flute/main.js). The mask is
+   a little larger than its line, or it would cut the tails off the letters. */
+.fl-l-mask {
+  margin: -0.06em -0.1em -0.2em;
+  padding: 0.06em 0.1em 0.2em;
+}
+
+/* the second half of a heading: the same words, said more quietly */
+.fl-dim {
+  color: var(--fl-ink-2);
+  font-style: italic;
+}
+
+.fl-lede {
+  max-width: 34rem;
+  color: var(--fl-ink-2);
+  font-size: clamp(1.0625rem, 1.35vw, 1.1875rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.fl-note {
+  margin-top: 22px;
+  color: var(--fl-ink-3);
+  font: 400 0.75rem/1.5 var(--fl-mono);
+}
+
+.fl-note-wide {
+  max-width: 46rem;
+  margin-top: clamp(32px, 4vw, 52px);
+  padding-left: 18px;
+  border-left: 1px solid var(--fl-ink);
+  color: var(--fl-ink-2);
+  font: 400 1.0625rem/1.55 var(--fl-sans);
+}
+
+.fl-micro {
+  color: var(--fl-ink-3);
+  font: 400 0.75rem/1.4 var(--fl-mono);
+}
+
+.fl-after {
+  margin-top: clamp(28px, 3.4vw, 44px);
+}
+
+/* a link in running text: a hairline that is redrawn under the pointer */
+.fl-link {
+  position: relative;
+  display: inline-block;
+  color: var(--fl-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fl-link::before,
+.fl-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+}
+
+.fl-link::before {
+  opacity: 0.28;
+}
+
+.fl-link::after {
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--fl-ease);
+}
+
+.fl-link:hover::after {
+  transform: none;
+  transform-origin: left;
+}
+
+.fl-link span {
+  display: inline-block;
+  transition: transform 0.5s var(--fl-ease);
+}
+
+.fl-link:hover span {
+  transform: translateX(3px);
+}
+
+/* A button is a small block of ink. Under the pointer a sheet of flutes
+   slides across it. */
+.fl-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--fl-r-sm);
+  background: var(--fl-ink);
+  color: var(--fl-paper);
+  font: 500 0.9375rem/1 var(--fl-sans);
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* no transition on transform or opacity: the script moves buttons in */
+  transition:
+    background-color 0.7s var(--fl-ease),
+    color 0.7s var(--fl-ease);
+}
+
+.fl-btn > span {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.3s var(--fl-ease);
+}
+
+.fl-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--fl-btn-ribs);
+  transform: translateX(-101%);
+  transition: transform 0.8s var(--fl-ease);
+  pointer-events: none;
+}
+
+.fl-btn:hover::after {
+  transform: none;
+}
+
+.fl-btn:active > span {
+  transform: translateY(1px);
+}
+
+.fl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fl-btn:disabled::after {
+  display: none;
+}
+
+.fl-btn-lg {
+  min-height: 54px;
+  padding: 0 26px;
+  font-size: 1rem;
+}
+
+.fl-btn-sm {
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+
+.fl-btn-glass {
+  background: var(--fl-glass-2);
+  -webkit-backdrop-filter: var(--fl-frost);
+  backdrop-filter: var(--fl-frost);
+  box-shadow: var(--fl-rim), 0 10px 24px -16px rgba(70, 45, 20, 0.3);
+  color: var(--fl-ink);
+}
+
+.fl-btn-glass::after {
+  background: var(--fl-ribs);
+}
+
+/* inside a pane there is nothing left to frost: a plain well instead */
+.fl-glass .fl-btn-glass {
+  background: var(--fl-well);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--fl-line);
+}
+
+.fl-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ------------------------------------------------------------ 5 the nav */
+
+/* A bar across the whole window. It is clear at the top of the page and
+   frosts over once the page has moved under it. */
+.fl-nav {
+  position: fixed;
+  top: var(--fl-top);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--fl-nav);
+  transition:
+    background-color 0.6s var(--fl-ease),
+    box-shadow 0.6s var(--fl-ease);
+}
+
+.fl-nav[data-stuck],
+.fl-nav:has(.fl-burger[aria-expanded='true']) {
+  background: var(--fl-bar);
+  -webkit-backdrop-filter: var(--fl-frost);
+  backdrop-filter: var(--fl-frost);
+  box-shadow: 0 1px 0 var(--fl-line);
+}
+
+.fl-nav-in {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3.4vw, 52px);
+  height: 100%;
+  padding: 0 var(--fl-pad);
+}
+
+.fl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 1.625rem/1 var(--fl-serif);
+  letter-spacing: -0.01em;
+}
+
+.fl-brand svg {
+  width: 27px;
+  height: 23px;
+  fill: currentColor;
+}
+
+.fl-links {
+  display: flex;
+  gap: 4px;
+}
+
+.fl-links a,
+.fl-login {
+  position: relative;
+  padding: 9px 12px;
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  transition: color 0.4s ease;
+}
+
+.fl-links a:hover,
+.fl-login:hover,
+.fl-links a[aria-current='page'] {
+  color: var(--fl-ink);
+}
+
+/* the page you are on is underlined */
+.fl-links a::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--fl-ease);
+}
+
+.fl-links a:hover::after,
+.fl-links a[aria-current='page']::after {
+  transform: none;
+}
+
+.fl-nav-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.fl-theme,
+.fl-x {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--fl-ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.fl-theme:hover,
+.fl-x:hover {
+  background: var(--fl-well);
+  color: var(--fl-ink);
+}
+
+.fl-theme svg {
+  width: 19px;
+  height: 19px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the moon by day, the sun by night: what the button would switch to */
+.fl-theme-sun,
+.fl-theme-rays,
+.fl-theme-moon {
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--fl-ease);
+}
+
+.fl-theme-sun,
+.fl-theme-rays {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+}
+
+html[data-theme='dark'] .fl-theme-sun,
+html[data-theme='dark'] .fl-theme-rays {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-theme='dark'] .fl-theme-moon {
+  opacity: 0;
+  transform: rotate(60deg) scale(0.6);
+}
+
+.fl-x svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.fl-burger {
+  position: relative;
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--fl-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fl-burger i {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+  transition: transform 0.6s var(--fl-ease);
+}
+
+.fl-burger i:first-child {
+  transform: translateY(-4px);
+}
+
+.fl-burger i:last-child {
+  transform: translateY(4px);
+}
+
+.fl-burger[aria-expanded='true'] i:first-child {
+  transform: rotate(45deg);
+}
+
+.fl-burger[aria-expanded='true'] i:last-child {
+  transform: rotate(-45deg);
+}
+
+/* the menu of a small screen: one frosted sheet under the bar */
+.fl-menu {
+  position: fixed;
+  inset: calc(var(--fl-top) + var(--fl-nav)) 0 0;
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 20px var(--fl-pad) max(28px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: var(--fl-bar);
+  -webkit-backdrop-filter: blur(34px) saturate(160%);
+  backdrop-filter: blur(34px) saturate(160%);
+}
+
+.fl-menu[hidden] {
+  display: none;
+}
+
+.fl-menu nav {
+  display: grid;
+}
+
+.fl-menu nav a {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--fl-line);
+  font: 400 2.5rem/1.1 var(--fl-serif);
+  letter-spacing: -0.015em;
+}
+
+.fl-menu nav a[aria-current='page'] {
+  font-style: italic;
+}
+
+.fl-menu-cta {
+  display: grid;
+  gap: 10px;
+}
+
+.fl-menu-cta .fl-btn {
+  min-height: 54px;
+  font-size: 1rem;
+}
+
+/* -------------------------------------------------------- 6 the opening */
+
+/* The stage holds still while the track scrolls under it, and that scroll
+   slides the glass shut across the headline (src/flute/main.js). Without
+   motion there is no track: the opening is one window tall. */
+.fl-hero {
+  position: relative;
+}
+
+html.motion .fl-hero {
+  height: 185svh;
+}
+
+.fl-hero-stage {
+  position: sticky;
+  top: var(--fl-top);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: calc(100svh - var(--fl-top));
+  padding: calc(var(--fl-nav) + clamp(14px, 4vh, 40px)) var(--fl-pad) clamp(24px, 5.5vh, 56px);
+}
+
+.fl-hero-title {
+  align-self: center;
+  justify-self: start;
+  margin: 0;
+  font: 400 clamp(2.8rem, min(12vw, 19.5svh), 11.5rem) / 0.9 var(--fl-serif);
+  letter-spacing: -0.022em;
+}
+
+.fl-hero-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* the opening says both halves at full strength */
+.fl-hero-title .fl-dim {
+  color: inherit;
+}
+
+/* The canvas draws the headline; the real one keeps its place, unseen. */
+html.fl-gl-text .fl-hero-title,
+html.fl-gl-text .fl-hero-title .fl-dim {
+  color: transparent;
+}
+
+.fl-hero-foot {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.fl-hero-sub {
+  max-width: min(29rem, 35vw);
+  color: var(--fl-ink-2);
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* "Scroll", and a line a light runs down */
+.fl-hero-cue {
+  position: absolute;
+  right: var(--fl-pad);
+  bottom: clamp(24px, 5.5vh, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--fl-ink);
+  font: 500 0.6875rem/1 var(--fl-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.fl-hero-cue i {
+  position: relative;
+  width: 1px;
+  height: 56px;
+  overflow: hidden;
+  background: var(--fl-line);
+}
+
+.fl-hero-cue i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: translateY(-101%);
+}
+
+html.motion .fl-hero-cue i::after {
+  animation: fl-cue 2.6s var(--fl-ease) infinite;
+}
+
+@keyframes fl-cue {
+  55% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateY(101%);
+  }
+}
+
+/* ------------------------------------------ 7 the home page's sections */
+
+.fl-sec {
+  padding: clamp(110px, 15vw, 210px) var(--fl-end) 0 var(--fl-pad);
+}
+
+.fl-sec > * {
+  max-width: var(--fl-wrap);
+}
+
+.fl-sec-first {
+  padding-top: clamp(48px, 6.5vw, 90px);
+}
+
+.fl-sec-tight {
+  padding-top: clamp(64px, 8vw, 110px);
+}
+
+/* A section's head: the label over the heading, and what there is to add
+   set beside the heading's last line. */
+.fl-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 22px clamp(32px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+.fl-head > .fl-label {
+  grid-column: 1 / -1;
+}
+
+.fl-head > .fl-lede {
+  padding-bottom: 0.4em;
+}
+
+/* One sentence, read at the pace of the scroll: each word is lit as the
+   page reaches it. */
+.fl-say {
+  padding: clamp(110px, 18vh, 220px) var(--fl-end) 0 var(--fl-pad);
+}
+
+.fl-say-text {
+  max-width: 21em;
+  margin-top: 28px;
+  font: 400 clamp(1.9rem, 4.2vw, 3.9rem) / 1.1 var(--fl-serif);
+  letter-spacing: -0.014em;
+}
+
+html.motion .fl-say-text .fl-w {
+  opacity: 0.16;
+}
+
+/* The working day: four jobs down a line that fills as the page passes.
+   Each job is one strip of glass, ruled into what was said, what was done
+   and what came of it. */
+.fl-jobs {
+  --p: 1;
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 0 44px;
+  list-style: none;
+}
+
+html.motion .fl-jobs {
+  --p: 0;
+}
+
+.fl-jobs::before,
+.fl-jobs::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 34px;
+  bottom: 34px;
+  width: 1px;
+  background: var(--fl-line);
+}
+
+.fl-jobs::after {
+  background: var(--fl-ink);
+  transform: scaleY(var(--p));
+  transform-origin: top;
+}
+
+.fl-job {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1.05fr) minmax(0, 1.35fr) minmax(0, 0.85fr);
+  grid-template-areas: 'time say steps result';
+}
+
+/* the job's mark on the line */
+.fl-job::before {
+  content: '';
+  position: absolute;
+  left: -38.5px;
+  top: 29px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--fl-sun);
+  box-shadow: 0 0 0 5px var(--fl-sun-glow);
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+html.motion .fl-job:not([data-on])::before {
+  background: var(--fl-paper);
+  box-shadow: inset 0 0 0 1px var(--fl-ink-3);
+}
+
+.fl-job > * {
+  padding: 26px;
+}
+
+.fl-job > * + * {
+  border-left: 1px solid var(--fl-line-2);
+}
+
+.fl-job-time {
+  grid-area: time;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.fl-job-time time {
+  font: 400 2.5rem/0.9 var(--fl-serif);
+  letter-spacing: -0.02em;
+}
+
+.fl-job-time span {
+  color: var(--fl-ink-3);
+  font: 500 0.6875rem/1.2 var(--fl-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fl-job-say {
+  grid-area: say;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.fl-job-ask {
+  font: italic 400 1.4375rem/1.18 var(--fl-serif);
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+.fl-job-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--fl-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.fl-job-reply svg {
+  flex: none;
+  width: 17px;
+  height: 15px;
+  margin-top: 2px;
+  fill: var(--fl-ink);
+}
+
+.fl-job-steps {
+  grid-area: steps;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  list-style: none;
+}
+
+.fl-job-steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 20px;
+  grid-template-areas: 'ico what tick' 'ico where tick';
+  gap: 1px 12px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.fl-job-steps li + li {
+  border-top: 1px solid var(--fl-line-2);
+}
+
+.fl-job-steps li:first-child {
+  padding-top: 0;
+}
+
+.fl-job-steps li:last-child {
+  padding-bottom: 0;
+}
+
+.fl-step-ico {
+  grid-area: ico;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--fl-chip);
+  box-shadow: 0 0 0 1px var(--fl-line-2);
+}
+
+.fl-step-ico svg {
+  width: 15px;
+  height: 15px;
+}
+
+.fl-job-steps strong {
+  grid-area: what;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.fl-job-steps li > span:not(.fl-step-ico) {
+  grid-area: where;
+  color: var(--fl-ink-3);
+  font: 400 0.6875rem/1.3 var(--fl-mono);
+}
+
+.fl-tick {
+  grid-area: tick;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--fl-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fl-job-result {
+  grid-area: result;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.fl-result-k {
+  color: var(--fl-ink-3);
+  font: 500 0.6875rem/1.2 var(--fl-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fl-result-v {
+  font: 400 clamp(2.4rem, 3.4vw, 3.2rem) / 0.95 var(--fl-serif);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-result-l {
+  color: var(--fl-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* Control: four tall fins of glass. Each stands fluted, and relaxes into
+   plain glass under the pointer. */
+.fl-fins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fl-fin {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(340px, 33vw, 460px);
+  padding: 24px;
+  /* `translate`, not `transform`: the script moves panes in with transform */
+  transition: translate 0.9s var(--fl-ease);
+}
+
+.fl-fin::after {
+  inset: 0;
+  width: auto;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(to top, transparent 34%, #000);
+  mask: linear-gradient(to top, transparent 34%, #000);
+}
+
+.fl-fin:hover {
+  translate: 0 -6px;
+}
+
+.fl-fin:hover::after {
+  opacity: 0;
+}
+
+.fl-fin-n {
+  color: var(--fl-ink-3);
+  font: 500 0.75rem/1 var(--fl-mono);
+  letter-spacing: 0.06em;
+}
+
+.fl-fin .fl-i {
+  width: 26px;
+  height: 26px;
+  margin-top: auto;
+  color: var(--fl-accent);
+}
+
+.fl-fin h3 {
+  margin-top: 18px;
+  font: 400 1.75rem/1.05 var(--fl-serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.fl-fin p {
+  margin-top: 10px;
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* The tools pass behind a plate of fluted glass (src/flute/main.js runs the
+   belt). Without motion they are simply set out in rows. */
+.fl-belt {
+  position: relative;
+}
+
+.fl-belt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 36px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fl-tool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+/* the marks are drawn for a light ground, so their discs stay light at night */
+.fl-tool-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: #fffdf9;
+  color: #17140f;
+  box-shadow:
+    0 0 0 1px var(--fl-line-2),
+    0 12px 22px -14px rgba(70, 45, 20, 0.4);
+}
+
+.fl-tool-disc svg {
+  width: 26px;
+  height: 26px;
+}
+
+.fl-tool[data-mono] .fl-tool-disc svg:not(.fl-i) {
+  fill: currentColor;
+}
+
+.fl-tool-name {
+  font: 400 clamp(1.5rem, 2.3vw, 2rem) / 1 var(--fl-serif);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.fl-belt-glass {
+  display: none;
+}
+
+html.motion .fl-belt {
+  padding: 34px 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+html.motion .fl-belt-row {
+  flex-wrap: nowrap;
+  gap: 0;
+  width: max-content;
+}
+
+html.motion .fl-tool {
+  margin-right: clamp(36px, 4.4vw, 64px);
+}
+
+html.motion .fl-belt[data-running] .fl-belt-row {
+  animation: fl-belt 64s linear infinite;
+}
+
+html.motion .fl-belt:hover .fl-belt-row {
+  animation-play-state: paused;
+}
+
+@keyframes fl-belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* the plate: what passes behind it is frosted and ruled into flutes */
+html.motion .fl-belt-glass {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 54%;
+  display: block;
+  width: clamp(154px, 24%, 286px);
+  border-radius: 14px;
+  background: var(--fl-ribs), var(--fl-glass);
+  -webkit-backdrop-filter: blur(9px) saturate(150%);
+  backdrop-filter: blur(9px) saturate(150%);
+  box-shadow:
+    var(--fl-rim),
+    0 14px 26px -18px rgba(70, 45, 20, 0.45);
+}
+
+/* Where the browser can bend what is behind an element (#fl-reed, in
+   partials/flute-chrome.html), the plate is real fluted glass: every flute
+   shows its own slice of the tools passing behind it. */
+html.motion.fl-reed .fl-belt-glass {
+  -webkit-backdrop-filter: url(#fl-reed) saturate(140%);
+  backdrop-filter: url(#fl-reed) saturate(140%);
+}
+
+/* The three products, as a bento of panes. */
+.fl-products {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.fl-product {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fl-product-main {
+  grid-row: 1 / span 2;
+}
+
+.fl-product-art {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 210px;
+  padding: 28px;
+}
+
+.fl-product-copy {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 22px 24px 24px;
+  border-top: 1px solid var(--fl-line-2);
+}
+
+.fl-product-copy h3 {
+  font: 400 2.1rem/1 var(--fl-serif);
+  letter-spacing: -0.014em;
+}
+
+.fl-product-copy p {
+  margin-bottom: 8px;
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+}
+
+/* Ocur: the desk it opens on */
+.fl-art-ocur {
+  align-content: center;
+  gap: 10px;
+  min-height: 340px;
+  text-align: center;
+}
+
+.fl-art-clock {
+  font: 400 clamp(4.4rem, 8.6vw, 7.6rem) / 0.9 var(--fl-serif);
+  letter-spacing: -0.03em;
+}
+
+.fl-art-line {
+  color: var(--fl-ink-2);
+  font: italic 400 1.4rem/1.2 var(--fl-serif);
+}
+
+.fl-art-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 25rem);
+  margin-top: 18px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 13px;
+  background: var(--fl-chip);
+  box-shadow:
+    0 0 0 1px var(--fl-line-2),
+    0 18px 34px -22px rgba(70, 45, 20, 0.45);
+  color: var(--fl-ink-3);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.fl-art-ask > svg {
+  flex: none;
+  width: 19px;
+  height: 16px;
+  fill: var(--fl-ink);
+}
+
+.fl-art-ask span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fl-art-ask i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--fl-ink);
+  color: var(--fl-paper);
+}
+
+.fl-art-ask i svg {
+  width: 15px;
+  height: 15px;
+}
+
+.fl-art-drops {
+  grid-auto-flow: column;
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.fl-art-drops img {
+  width: clamp(64px, 8vw, 104px);
+  height: auto;
+}
+
+html.motion .fl-art-drops img {
+  animation: fl-bob 7s ease-in-out infinite;
+}
+
+html.motion .fl-art-drops img:nth-child(2) {
+  animation-delay: -2.3s;
+}
+
+html.motion .fl-art-drops img:nth-child(3) {
+  animation-delay: -4.6s;
+}
+
+@keyframes fl-bob {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.fl-art-world {
+  padding: 0;
+}
+
+.fl-art-world img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The last word, the same on every page. The glass has slid shut across the
+   whole window, so what is said here is printed on it. */
+.fl-final {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 26px;
+  min-height: 100svh;
+  padding: clamp(120px, 18vh, 200px) var(--fl-pad);
+}
+
+.fl-final-title {
+  margin: 4px 0 10px;
+  font: 400 clamp(3rem, min(9.6vw, 20svh), 9.4rem) / 0.92 var(--fl-serif);
+  letter-spacing: -0.022em;
+}
+
+.fl-final-title .fl-dim {
+  display: block;
+  color: inherit;
+}
+
+.fl-final :is(.fl-label, .fl-micro, .fl-final-alt) {
+  color: var(--fl-ink);
+}
+
+.fl-final-alt {
+  font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------- 8 the other pages' parts */
+
+/* The head of a page. The glass stands over the right of it (station
+   'page'), so the words keep to the left. */
+.fl-page-head {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+  padding: calc(var(--fl-nav) + clamp(64px, 13vh, 150px)) var(--fl-pad) 0;
+}
+
+.fl-page-head > * {
+  max-width: min(36rem, calc(72vw - var(--fl-pad) - 44px));
+}
+
+.fl-page-head > .fl-page-title {
+  max-width: calc(72vw - var(--fl-pad) - 44px);
+  font: 400 clamp(2.8rem, 7vw, 6.4rem) / 0.96 var(--fl-serif);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.fl-page-head > .fl-seg {
+  margin-top: 8px;
+}
+
+/* A switch between a few choices: the ink slides to the chosen one
+   (--x and --w, set by src/flute/main.js). */
+.fl-seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--fl-glass);
+  -webkit-backdrop-filter: var(--fl-frost);
+  backdrop-filter: var(--fl-frost);
+  box-shadow: var(--fl-rim), 0 10px 24px -18px rgba(70, 45, 20, 0.35);
+}
+
+.fl-seg::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: -1;
+  width: var(--w, 0);
+  border-radius: 9px;
+  background: var(--fl-ink);
+  transform: translateX(var(--x, 0));
+  transition:
+    transform 0.7s var(--fl-ease),
+    width 0.7s var(--fl-ease);
+}
+
+.fl-seg button {
+  min-height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--fl-ink-2);
+  font: 500 0.875rem/1 var(--fl-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.5s ease;
+}
+
+.fl-seg button[aria-pressed='true'] {
+  color: var(--fl-paper);
+}
+
+/* before the script has measured the switch, the choice carries its own ink */
+.fl-seg:not([style]) button[aria-pressed='true'] {
+  background: var(--fl-ink);
+}
+
+.fl-seg-lg button {
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 1rem;
+}
+
+/* A plain list of things, ruled: number, name, what it is. The rule under a
+   row is redrawn in ink while the pointer is on it. */
+.fl-rows {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--fl-line);
+  list-style: none;
+}
+
+.fl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 0.9fr) minmax(0, 1.25fr) 1.75rem;
+  gap: 8px clamp(18px, 2.6vw, 40px);
+  align-items: start;
+  padding: clamp(24px, 2.6vw, 34px) 0;
+  border-bottom: 1px solid var(--fl-line);
+}
+
+.fl-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--fl-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--fl-ease);
+}
+
+.fl-row:hover::after {
+  transform: none;
+}
+
+.fl-row-n {
+  padding-top: 0.35em;
+  color: var(--fl-ink-3);
+  font: 500 0.75rem/1 var(--fl-mono);
+  letter-spacing: 0.06em;
+}
+
+.fl-row-k {
+  color: var(--fl-accent);
+  font: 500 0.6875rem/1.2 var(--fl-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fl-row-t h3 {
+  margin-top: 8px;
+  font: 400 clamp(1.6rem, 2.3vw, 2.1rem) / 1.05 var(--fl-serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.fl-row-p {
+  color: var(--fl-ink-2);
+  text-wrap: pretty;
+}
+
+.fl-row-i {
+  justify-self: end;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--fl-ink-3);
+  transition: color 0.5s ease;
+}
+
+.fl-row:hover .fl-row-i {
+  color: var(--fl-accent);
+}
+
+/* Everything it can do: one sheet of glass, ruled into cells. */
+.fl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+}
+
+.fl-cell {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 28px 26px 30px;
+  box-shadow:
+    1px 0 0 var(--fl-line-2),
+    0 1px 0 var(--fl-line-2);
+  transition: background-color 0.6s ease;
+}
+
+.fl-cell:hover {
+  background: var(--fl-glass);
+}
+
+.fl-cell .fl-i {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 16px;
+  color: var(--fl-accent);
+}
+
+.fl-cell h3 {
+  font: 500 1.0625rem/1.3 var(--fl-sans);
+  letter-spacing: -0.01em;
+}
+
+.fl-cell p {
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.fl-cell-go {
+  gap: 14px;
+  align-content: end;
+  justify-items: start;
+}
+
+.fl-cell-go p {
+  color: var(--fl-ink);
+  font: italic 400 1.75rem/1.05 var(--fl-serif);
+  letter-spacing: -0.012em;
+}
+
+/* The first ten minutes: four stops on a line that fills as the page passes
+   (--p and data-on, set by src/flute/main.js). */
+.fl-path {
+  --p: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px clamp(20px, 2.6vw, 40px);
+  margin: 0;
+  padding: 40px 0 0;
+  list-style: none;
+}
+
+html.motion .fl-path {
+  --p: 0;
+}
+
+.fl-path::before,
+.fl-path::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--fl-line);
+}
+
+.fl-path::after {
+  background: var(--fl-ink);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+
+.fl-stop {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  transition: opacity 0.7s ease;
+}
+
+html.motion .fl-stop:not([data-on]) {
+  opacity: 0.4;
+}
+
+.fl-stop::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 0;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fl-sun);
+  box-shadow: 0 0 0 5px var(--fl-sun-glow);
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+html.motion .fl-stop:not([data-on])::before {
+  background: var(--fl-paper);
+  box-shadow: inset 0 0 0 1px var(--fl-ink);
+}
+
+.fl-stop-n {
+  font: 400 3.4rem/0.9 var(--fl-serif);
+  letter-spacing: -0.02em;
+}
+
+.fl-stop h3 {
+  margin-top: 6px;
+  font: 500 1.0625rem/1.3 var(--fl-sans);
+  letter-spacing: -0.01em;
+}
+
+.fl-stop p {
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Two columns: what a part is called stays in view while the part itself
+   scrolls past. */
+.fl-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  gap: 32px clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.fl-split-head {
+  position: sticky;
+  top: calc(var(--fl-top) + var(--fl-nav) + 28px);
+  display: grid;
+  gap: 14px;
+}
+
+.fl-split-n {
+  color: var(--fl-ink-3);
+  font: 500 0.75rem/1 var(--fl-mono);
+  letter-spacing: 0.06em;
+}
+
+.fl-split-more {
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+}
+
+/* Questions: ruled lines, the question in serif, a sign that turns. */
+.fl-qs {
+  border-top: 1px solid var(--fl-line);
+}
+
+.fl-q {
+  border-bottom: 1px solid var(--fl-line);
+}
+
+.fl-q summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0;
+  font: 400 clamp(1.35rem, 1.9vw, 1.625rem) / 1.2 var(--fl-serif);
+  letter-spacing: -0.008em;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fl-q summary::-webkit-details-marker {
+  display: none;
+}
+
+.fl-q summary i {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--fl-line);
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease;
+}
+
+.fl-q summary i::before,
+.fl-q summary i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -5.5px;
+  background: currentColor;
+  transition: transform 0.6s var(--fl-ease);
+}
+
+.fl-q summary i::after {
+  transform: rotate(90deg);
+}
+
+.fl-q summary:hover i,
+.fl-q[open]:not([data-shut]) summary i {
+  background: var(--fl-ink);
+  color: var(--fl-paper);
+}
+
+.fl-q[open]:not([data-shut]) summary i::after {
+  transform: none;
+}
+
+.fl-q-a {
+  overflow: hidden;
+}
+
+.fl-q-a p {
+  max-width: 44rem;
+  padding: 0 54px 26px 0;
+  color: var(--fl-ink-2);
+  text-wrap: pretty;
+}
+
+.fl-q-a a,
+.fl-fine a,
+.fl-form-sub a {
+  color: var(--fl-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* the question that is not on the page */
+.fl-ask-pane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding: clamp(26px, 3.4vw, 44px);
+}
+
+.fl-ask-pane p {
+  max-width: 30rem;
+  margin-top: 10px;
+  color: var(--fl-ink-2);
+}
+
+/* Pricing: two ladders of plans, one shown at a time. */
+.fl-ladder[hidden] {
+  display: none;
+}
+
+.fl-ladder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: 26px;
+}
+
+.fl-ladder-text {
+  max-width: 42rem;
+  color: var(--fl-ink-2);
+  text-wrap: pretty;
+}
+
+.fl-ladder-text strong {
+  color: var(--fl-ink);
+  font: 400 1.5rem/1 var(--fl-serif);
+}
+
+.fl-plans {
+  display: grid;
+  gap: 14px;
+}
+
+.fl-plans-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fl-plans-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fl-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px 22px;
+}
+
+/* the plan most people take stands in the light */
+.fl-plan[data-popular] {
+  background: var(--fl-glass-2);
+}
+
+.fl-plan[data-popular]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--fl-r);
+  right: var(--fl-r);
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--fl-sun);
+  box-shadow: 0 0 18px 1px var(--fl-sun-glow);
+}
+
+.fl-plan-for {
+  min-height: 2.9em;
+  color: var(--fl-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* the tag sits on the pane's top edge, so every plan keeps the same lines */
+.fl-plan-tag {
+  position: absolute;
+  top: -10px;
+  right: 18px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--fl-ink);
+  color: var(--fl-paper);
+  font: 500 0.625rem/1.2 var(--fl-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fl-plan h3 {
+  margin-top: 12px;
+  font: italic 400 1.75rem/1 var(--fl-serif);
+  letter-spacing: -0.012em;
+}
+
+.fl-plan .g-price {
+  margin-top: 16px;
+  font: 400 clamp(3rem, 4vw, 3.6rem) / 0.95 var(--fl-serif);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-plan .g-price span {
+  margin-left: 5px;
+  color: var(--fl-ink-3);
+  font: 400 0.8125rem/1 var(--fl-sans);
+  letter-spacing: 0;
+}
+
+.fl-plan .g-price-alt {
+  min-height: 2.9em;
+  margin-top: 10px;
+  color: var(--fl-ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.fl-plan .g-price-saving {
+  min-height: 1.5em;
+  color: var(--fl-accent);
+  font: 500 0.6875rem/1.5 var(--fl-mono);
+}
+
+.fl-plan .fl-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.fl-plan-talk {
+  margin-top: 10px;
+  color: var(--fl-ink-2);
+  font-size: 0.8125rem;
+  text-align: center;
+  transition: color 0.4s ease;
+}
+
+.fl-plan-talk:hover {
+  color: var(--fl-ink);
+}
+
+.fl-plan-list {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--fl-line-2);
+  color: var(--fl-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.fl-plan-list li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.fl-plan-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 10px;
+  height: 1px;
+  background: var(--fl-ink-3);
+}
+
+.fl-plan-credits {
+  margin-top: auto;
+  padding-top: 22px;
+  font: 500 0.6875rem/1.4 var(--fl-mono);
+  letter-spacing: 0.02em;
+}
+
+.fl-fine {
+  max-width: 62rem;
+  margin-top: 24px;
+  color: var(--fl-ink-3);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.fl-extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--fl-line);
+  border-bottom: 1px solid var(--fl-line);
+  list-style: none;
+}
+
+.fl-extras li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+  padding: 22px 24px 24px 0;
+}
+
+.fl-extras li + li {
+  padding-left: 24px;
+  border-left: 1px solid var(--fl-line);
+}
+
+.fl-extras strong {
+  font: 400 1.5rem/1.1 var(--fl-serif);
+}
+
+.fl-extras span {
+  color: var(--fl-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.fl-extras .fl-link {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+.fl-extras .fl-link span {
+  color: inherit;
+}
+
+/* Contact: the form on one pane, the call beside it. */
+.fl-doors {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.fl-form {
+  display: grid;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 40px);
+}
+
+.fl-form-text {
+  max-width: 34rem;
+  color: var(--fl-ink-2);
+}
+
+.fl-form-plan {
+  justify-self: start;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--fl-ink);
+  color: var(--fl-paper);
+  font: 500 0.75rem/1.2 var(--fl-mono);
+}
+
+.fl-form-plan[hidden] {
+  display: none;
+}
+
+.fl-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+  margin-top: 8px;
+}
+
+.fl-field {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+
+.fl-field-wide {
+  grid-column: 1 / -1;
+}
+
+.fl-field > span {
+  color: var(--fl-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.fl-field em {
+  color: var(--fl-ink-3);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.fl-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 11px;
+  outline: none;
+  background: var(--fl-field);
+  box-shadow: inset 0 0 0 1px var(--fl-line);
+  color: var(--fl-ink);
+  font: 400 1rem/1.4 var(--fl-sans);
+  transition:
+    box-shadow 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.fl-field :is(input, select, textarea):hover {
+  box-shadow: inset 0 0 0 1px var(--fl-ink-3);
+}
+
+.fl-field :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-radius: 11px;
+  background: var(--fl-chip);
+  box-shadow: inset 0 0 0 1.5px var(--fl-ink);
+}
+
+.fl-field textarea {
+  min-height: 124px;
+  resize: vertical;
+}
+
+.fl-field select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    calc(100% - 20px) 21px,
+    calc(100% - 15px) 21px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.fl-field ::placeholder {
+  color: var(--fl-ink-3);
+  opacity: 1;
+}
+
+/* the honeypot: on the page for bots, nowhere for people */
+.fl-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.fl-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 6px;
+}
+
+.fl-form-sub {
+  color: var(--fl-ink-3);
+  font-size: 0.8125rem;
+}
+
+.fl-form-status {
+  font-size: 0.9375rem;
+}
+
+.fl-form-status:empty {
+  display: none;
+}
+
+.fl-form.is-sent .fl-fields,
+.fl-form.is-sent .fl-form-foot {
+  display: none;
+}
+
+.fl-form.is-sent .fl-form-status {
+  max-width: 30rem;
+  padding: 18px 0 6px;
+  font: italic 400 1.75rem/1.15 var(--fl-serif);
+}
+
+.fl-side {
+  display: grid;
+  gap: 14px;
+}
+
+.fl-book {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: clamp(24px, 2.6vw, 32px);
+}
+
+.fl-book > p:not(.fl-label, .fl-micro) {
+  color: var(--fl-ink-2);
+}
+
+.fl-next {
+  padding: 22px 4px 0;
+}
+
+.fl-next ol {
+  display: grid;
+  margin: 16px 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--fl-line);
+  list-style: none;
+  counter-reset: fl-next;
+}
+
+.fl-next li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  padding: 14px 0;
+  border-top: 1px solid var(--fl-line);
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+  counter-increment: fl-next;
+}
+
+.fl-next li::before {
+  content: counter(fl-next, decimal-leading-zero);
+  padding-top: 0.3em;
+  color: var(--fl-ink-3);
+  font: 500 0.75rem/1 var(--fl-mono);
+}
+
+.fl-next strong {
+  color: var(--fl-ink);
+  font-weight: 500;
+}
+
+.fl-solo {
+  margin-left: var(--fl-pad);
+  margin-right: var(--fl-end);
+}
+
+/* ------------------------------------------------------ 9 the footer */
+
+/* One slab of frosted glass across the foot of the page. */
+.fl-foot {
+  background: var(--fl-bar);
+  -webkit-backdrop-filter: var(--fl-frost);
+  backdrop-filter: var(--fl-frost);
+  box-shadow: 0 -1px 0 var(--fl-line);
+}
+
+.fl-foot-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  gap: 44px 32px;
+  padding: clamp(48px, 6vw, 76px) var(--fl-pad) 26px;
+}
+
+.fl-foot-top {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  justify-items: start;
+}
+
+.fl-foot-tag {
+  max-width: 13em;
+  font: 400 clamp(1.5rem, 2.2vw, 1.9rem) / 1.08 var(--fl-serif);
+  letter-spacing: -0.012em;
+}
+
+.fl-foot-col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+}
+
+.fl-foot-col p {
+  margin-bottom: 6px;
+  color: var(--fl-ink-3);
+  font: 500 0.6875rem/1.2 var(--fl-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fl-foot-col a {
+  color: var(--fl-ink-2);
+  font-size: 0.9375rem;
+  transition: color 0.4s ease;
+}
+
+.fl-foot-col a:hover {
+  color: var(--fl-ink);
+}
+
+.fl-foot-base {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--fl-line);
+  color: var(--fl-ink-3);
+  font-size: 0.8125rem;
+}
+
+.fl-foot-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ----------------------------------- 10 preferences and small screens */
+
+@media (max-width: 1280px) {
+  /* the job: what was said beside what was done, the result underneath */
+  .fl-job {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      'time steps'
+      'say steps'
+      'result result';
+  }
+
+  .fl-job > * + * {
+    border-left: 0;
+  }
+
+  .fl-job-time {
+    grid-auto-flow: column;
+    align-items: baseline;
+    justify-content: start;
+    gap: 14px;
+    padding-bottom: 0;
+  }
+
+  .fl-job-steps {
+    border-left: 1px solid var(--fl-line-2);
+  }
+
+  .fl-job-result {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'v k' 'v l';
+    gap: 4px 18px;
+    align-items: center;
+    border-top: 1px solid var(--fl-line-2);
+  }
+
+  .fl-result-v {
+    grid-area: v;
+  }
+
+  .fl-result-k {
+    grid-area: k;
+    align-self: end;
+  }
+
+  .fl-result-l {
+    grid-area: l;
+    align-self: start;
+  }
+
+  .fl-plans-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .fl-fins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fl-fin {
+    min-height: 290px;
+  }
+
+  .fl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fl-plans-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 980px) {
+  .fl-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-head > .fl-lede {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --fl-nav: 60px;
+    --fl-fin: 6vw;
+    --fl-end: calc(var(--fl-fin) + 14px);
+  }
+
+  .fl-links,
+  .fl-login {
+    display: none;
+  }
+
+  .fl-burger {
+    display: block;
+  }
+
+  .fl-hero-title {
+    font-size: clamp(2.8rem, min(16.4vw, 17svh), 7rem);
+  }
+
+  .fl-hero-sub {
+    max-width: 58vw;
+  }
+
+  .fl-hero-cue {
+    display: none;
+  }
+
+  .fl-page-head > * {
+    max-width: calc(84vw - var(--fl-pad) - 14px);
+  }
+
+  .fl-page-head > .fl-page-title {
+    max-width: calc(84vw - var(--fl-pad) - 14px);
+  }
+
+  .fl-products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-product-main {
+    grid-row: auto;
+  }
+
+  .fl-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .fl-row-p {
+    grid-column: 2;
+  }
+
+  .fl-row-i {
+    display: none;
+  }
+
+  /* the line of the first ten minutes turns to run down the page */
+  .fl-path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding: 0 0 0 34px;
+  }
+
+  .fl-path::before,
+  .fl-path::after {
+    top: 6px;
+    bottom: 6px;
+    left: 4px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .fl-path::after {
+    transform: scaleY(var(--p));
+    transform-origin: top;
+  }
+
+  .fl-stop::before {
+    top: 16px;
+    left: -34px;
+  }
+
+  .fl-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-split-head {
+    position: static;
+  }
+
+  .fl-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-extras li + li {
+    padding-left: 0;
+    border-top: 1px solid var(--fl-line);
+    border-left: 0;
+  }
+
+  .fl-foot-in {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fl-foot-top {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .fl-jobs {
+    padding-left: 26px;
+  }
+
+  .fl-jobs::before,
+  .fl-jobs::after {
+    left: 5px;
+  }
+
+  .fl-job {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'time' 'say' 'steps' 'result';
+  }
+
+  .fl-job::before {
+    left: -26.5px;
+    top: 26px;
+  }
+
+  .fl-job > * {
+    padding: 20px;
+  }
+
+  .fl-job-time {
+    padding-bottom: 0;
+  }
+
+  .fl-job-steps {
+    border-top: 1px solid var(--fl-line-2);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .fl-fins,
+  .fl-grid,
+  .fl-plans-4,
+  .fl-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-fin {
+    min-height: 0;
+  }
+
+  .fl-fin .fl-i {
+    margin-top: 44px;
+  }
+
+  .fl-hero-foot .fl-cta,
+  .fl-final .fl-cta {
+    width: 100%;
+  }
+
+  .fl-hero-foot .fl-btn,
+  .fl-final .fl-btn {
+    flex: 1;
+    padding: 0 14px;
+  }
+
+  .fl-plan-for,
+  .fl-plan .g-price-alt {
+    min-height: 0;
+  }
+
+  .fl-q-a p {
+    padding-right: 0;
+  }
+
+  .fl-foot-in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fl-foot-base {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}
+
+/* Solid panes for visitors who ask for less transparency or more contrast:
+   same layout, no frost. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .fl-glass,
+  .fl-btn-glass,
+  .fl-seg,
+  .fl-foot,
+  .fl-menu,
+  .fl-nav[data-stuck],
+  .fl-nav:has(.fl-burger[aria-expanded='true']),
+  html.motion .fl-belt-glass {
+    background: var(--fl-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .fl-pane::after {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --fl-ink-2: rgba(23, 20, 15, 0.9);
+    --fl-ink-3: rgba(23, 20, 15, 0.78);
+    --fl-line: rgba(23, 20, 15, 0.4);
+    --fl-line-2: rgba(23, 20, 15, 0.26);
+  }
+
+  html[data-theme='dark'] {
+    --fl-ink-2: rgba(244, 239, 230, 0.92);
+    --fl-ink-3: rgba(244, 239, 230, 0.8);
+    --fl-line: rgba(255, 244, 228, 0.42);
+    --fl-line-2: rgba(255, 244, 228, 0.28);
+  }
+}
+
+/* Moving from one Flute page to the next: the old page fades to paper and
+   the new one arrives flute by flute, each slat of it opening (browsers
+   with cross-document view transitions). */
+@property --fl-open {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: fl-leave 0.4s ease-out both;
+}
+
+::view-transition-new(root) {
+  -webkit-mask: linear-gradient(90deg, #000 var(--fl-open), transparent var(--fl-open)) 0 0 / 3.4vw 100%;
+  mask: linear-gradient(90deg, #000 var(--fl-open), transparent var(--fl-open)) 0 0 / 3.4vw 100%;
+  animation: fl-arrive 0.9s var(--fl-ease) both;
+}
+
+@keyframes fl-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fl-arrive {
+  from {
+    --fl-open: 0%;
+  }
+
+  to {
+    --fl-open: 100%;
+  }
+}
+
+@media print {
+  .fl-gl,
+  .fl-still,
+  .fl-nav,
+  .fl-hero-cue {
+    display: none;
+  }
+
+  html.motion .fl-hero {
+    height: auto;
+  }
+}
