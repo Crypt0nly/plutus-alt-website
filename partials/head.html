@@ -8,13 +8,19 @@
         document.documentElement.classList.add('motion');
       }
       // Design preview (docs/glass-designs.md): the current design, or one of
-      // the two glass studies. Resolved before first paint, like the theme.
-      // The switcher bar shows on previews and local builds; on ocur.ai it
-      // stays away until someone opens a page with ?design=aurora|obsidian.
+      // the two glass studies drawn on it. Resolved before first paint, like
+      // the theme. The switcher bar shows on previews and local builds; on
+      // ocur.ai it stays away until someone opens a page with
+      // ?design=aurora|obsidian (or ?design=prism, which leads to /prism).
       var design = 'current';
       try {
         var studies = { current: 1, aurora: 1, obsidian: 1 };
         var asked = new URLSearchParams(location.search).get('design');
+        // Prism is drawn on pages of its own (/prism): asking for it goes there
+        if (asked === 'prism') {
+          var at = location.pathname.replace(/\/+$/, '').replace(/^\/de(?=\/|$)/, '');
+          location.replace('/prism' + (/^\/(product|pricing|faq|contact)$/.test(at) ? at : ''));
+        }
         if (studies[asked]) localStorage.setItem('ocur-design', asked);
         var kept = localStorage.getItem('ocur-design');
         if (studies[kept]) design = kept;

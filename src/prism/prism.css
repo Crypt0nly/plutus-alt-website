@@ -1,0 +1,2928 @@
+/* Prism — a glass design for Ocur, built from scratch (docs/glass-designs.md).
+
+   One idea: the page is ink on an empty canvas, and the only colour is the
+   light a single piece of glass splits. That glass is a lens drawn in WebGL
+   behind everything (src/prism/lens.js); it bends the headline, follows the
+   pointer and travels down the page. Every surface on top of it is a clear
+   pane that frosts whatever the lens puts behind it.
+
+   This stylesheet is loaded by the Prism pages only (/prism…). Nothing here
+   reaches the classic pages, and nothing of theirs is loaded here.
+
+     1  tokens            6  the opening
+     2  base              7  the sections of the home page
+     3  glass             8  the other pages
+     4  type, buttons     9  the footer
+     5  the nav          10  preferences and small screens */
+
+/* ------------------------------------------------------------ 1 tokens */
+
+:root {
+  color-scheme: light;
+  --pz-font: 'Host Grotesk', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --pz-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --pz-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --pz-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --pz-top: var(--dz-bar, 0px);
+  --pz-wrap: min(1180px, 100vw - 48px);
+
+  --pz-bg: #f4f4f6;
+  --pz-ink: #0a0a0d;
+  --pz-ink-2: rgba(10, 10, 13, 0.64);
+  --pz-ink-3: rgba(10, 10, 13, 0.4);
+  --pz-ink-4: rgba(10, 10, 13, 0.12);
+  --pz-line: rgba(10, 10, 13, 0.08);
+  --pz-well: rgba(10, 10, 13, 0.045);
+  --pz-chip: rgba(255, 255, 255, 0.9);
+
+  /* the pane */
+  --pz-glass: rgba(255, 255, 255, 0.46);
+  --pz-glass-2: rgba(255, 255, 255, 0.68);
+  --pz-blur: blur(30px) saturate(175%);
+  --pz-rim: linear-gradient(140deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.34) 34%, rgba(255, 255, 255, 0.12) 62%, rgba(255, 255, 255, 0.7));
+  --pz-shadow: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 0 0 1px rgba(10, 10, 13, 0.025), 0 30px 60px -28px rgba(20, 22, 60, 0.22), 0 6px 18px -10px rgba(20, 22, 60, 0.1);
+  --pz-shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 0 0 1px rgba(10, 10, 13, 0.03), 0 10px 24px -14px rgba(20, 22, 60, 0.2);
+  --pz-solid: #ffffff;
+  --pz-spot: rgba(255, 255, 255, 0.75);
+
+  /* the light: the only colour on the page */
+  --pz-spectrum: linear-gradient(100deg, #4f7dff, #8b5cff 30%, #f0489f 62%, #ff9a3d 92%);
+  --pz-spectrum-rim: conic-gradient(from 210deg, #6aa8ff, #a78bff, #ff7ac6, #ffb86b, #7de3c8, #6aa8ff);
+  --pz-btn-glow: rgba(20, 22, 60, 0.35);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --pz-bg: #060608;
+  --pz-ink: #f4f4f6;
+  --pz-ink-2: rgba(244, 244, 246, 0.64);
+  --pz-ink-3: rgba(244, 244, 246, 0.4);
+  --pz-ink-4: rgba(244, 244, 246, 0.13);
+  --pz-line: rgba(255, 255, 255, 0.09);
+  --pz-well: rgba(255, 255, 255, 0.06);
+  --pz-chip: rgba(255, 255, 255, 0.13);
+
+  --pz-glass: rgba(255, 255, 255, 0.055);
+  --pz-glass-2: rgba(255, 255, 255, 0.1);
+  --pz-blur: blur(30px) saturate(135%);
+  --pz-rim: linear-gradient(140deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 34%, rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.24));
+  --pz-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+  --pz-shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 14px 30px -16px rgba(0, 0, 0, 0.7);
+  --pz-solid: #131317;
+  --pz-spot: rgba(255, 255, 255, 0.16);
+
+  --pz-spectrum: linear-gradient(100deg, #8fb4ff, #b79bff 30%, #ff8fc8 62%, #ffc48a 92%);
+  --pz-btn-glow: rgba(140, 150, 255, 0.35);
+}
+
+/* -------------------------------------------------------------- 2 base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(96px + var(--pz-top));
+}
+
+body.pz {
+  margin: 0;
+  padding-top: var(--pz-top);
+  overflow-x: clip;
+  background: var(--pz-bg);
+  color: var(--pz-ink);
+  font: 400 1.0625rem/1.5 var(--pz-font);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color 0.7s var(--pz-ease),
+    color 0.7s var(--pz-ease);
+}
+
+/* resets carry no weight, so any class below can overrule them */
+:where(.pz) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.pz) :is(img, svg) {
+  display: block;
+}
+
+:where(.pz) :is(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+}
+
+.pz :focus-visible {
+  outline: 2px solid var(--pz-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.pz ::selection {
+  background: rgba(124, 108, 255, 0.28);
+}
+
+.pz-defs,
+.pz .g-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* the line icons of the shared sprite */
+.pz-i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The lens. Until WebGL has drawn its first frame the still light below
+   stands in for it; with WebGL on, that element goes away. */
+.pz-gl {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+html.pz-gl-on .pz-gl {
+  opacity: 1;
+}
+
+.pz-still {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html.pz-gl-on .pz-still {
+  display: none;
+}
+
+.pz-still i {
+  position: absolute;
+  left: 58%;
+  top: 34%;
+  width: min(46vmin, 520px);
+  aspect-ratio: 1;
+  margin: calc(min(46vmin, 520px) / -2);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.9), transparent 34%),
+    radial-gradient(circle at 30% 70%, rgba(106, 168, 255, 0.5), transparent 58%),
+    radial-gradient(circle at 76% 34%, rgba(255, 122, 198, 0.42), transparent 56%),
+    radial-gradient(circle at 70% 82%, rgba(255, 184, 107, 0.45), transparent 54%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 120px 40px rgba(150, 140, 255, 0.16);
+  filter: saturate(120%);
+}
+
+html[data-theme='dark'] .pz-still i {
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.34), transparent 30%),
+    radial-gradient(circle at 30% 70%, rgba(60, 110, 255, 0.55), transparent 58%),
+    radial-gradient(circle at 76% 34%, rgba(230, 60, 160, 0.45), transparent 56%),
+    radial-gradient(circle at 70% 82%, rgba(255, 150, 60, 0.42), transparent 54%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 0 140px 50px rgba(110, 90, 255, 0.2);
+}
+
+.pz main,
+.pz-foot {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------- 3 glass */
+
+/* The pane: a clear fill, a strong frost of what is behind it, a rim that
+   catches light on two corners, and a soft shadow. The rim is a gradient
+   border drawn by ::before; ::after is the light that follows the pointer
+   (--mx/--my, set by src/prism/main.js on [data-glow]). A pane never sits
+   inside another pane: the inner one would have nothing to frost. */
+.pz-glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--pz-r, 28px);
+  background: var(--pz-glass);
+  -webkit-backdrop-filter: var(--pz-blur);
+  backdrop-filter: var(--pz-blur);
+  box-shadow: var(--pz-shadow);
+}
+
+.pz-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--pz-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.pz-glass[data-glow]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, -40%), var(--pz-spot), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.pz-glass[data-glow]:hover::after {
+  opacity: 1;
+}
+
+/* under the pointer the rim shows the spectrum */
+.pz-glass[data-glow]:hover::before {
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), #7aa8ff, #b48cff 34%, #ff86c8 58%, transparent 78%),
+    var(--pz-rim);
+}
+
+/* -------------------------------------------------- 4 type and buttons */
+
+.pz-h2 {
+  font-size: clamp(2.25rem, 5.6vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.pz-dim {
+  color: var(--pz-ink-3);
+}
+
+.pz-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pz-ink-3);
+  font: 500 0.72rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pz-label::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+
+.pz-lede {
+  max-width: 34em;
+  color: var(--pz-ink-2);
+  font-size: clamp(1.06rem, 1.5vw, 1.3rem);
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+
+.pz-head {
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 2.4vh, 24px);
+  margin-bottom: clamp(40px, 7vh, 84px);
+  text-align: center;
+}
+
+.pz-micro {
+  color: var(--pz-ink-3);
+  font: 500 0.74rem/1.4 var(--pz-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pz-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 3px;
+  font-weight: 500;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--pz-ease);
+}
+
+.pz-link span {
+  display: inline-block;
+  transition: transform 0.5s var(--pz-ease);
+}
+
+.pz-link:hover {
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+}
+
+.pz-link:hover span {
+  transform: translate(3px, 0);
+}
+
+.pz-after {
+  margin-top: clamp(28px, 5vh, 48px);
+  text-align: center;
+}
+
+.pz-note {
+  margin-top: 20px;
+  color: var(--pz-ink-3);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* The action: an ink capsule on the light canvas, a pearl one on the dark.
+   --tx/--ty are the pull of the pointer ([data-magnet], src/prism/main.js);
+   the label moves a little further than the capsule. */
+.pz-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--pz-ink);
+  color: var(--pz-bg);
+  font: 500 0.95rem/1 var(--pz-font);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(var(--tx, 0px), var(--ty, 0px));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 14px 30px -14px var(--pz-btn-glow);
+  transition:
+    transform 0.6s var(--pz-spring),
+    box-shadow 0.4s ease,
+    background-color 0.7s var(--pz-ease),
+    color 0.7s var(--pz-ease);
+}
+
+.pz-btn > span {
+  display: inline-block;
+  transform: translate(calc(var(--tx, 0px) * 0.35), calc(var(--ty, 0px) * 0.35));
+  transition: transform 0.6s var(--pz-spring);
+}
+
+/* a sheet of light crosses the capsule on hover */
+.pz-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.38) 50%, transparent 68%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+.pz-btn:hover::after {
+  transform: translateX(110%);
+  transition: transform 0.9s var(--pz-ease);
+}
+
+.pz-btn:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 20px 40px -14px var(--pz-btn-glow);
+}
+
+.pz-btn:active {
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.97);
+}
+
+.pz-btn-lg {
+  height: 58px;
+  padding: 0 30px;
+  font-size: 1.06rem;
+}
+
+.pz-btn-sm {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+}
+
+.pz-btn-glass {
+  background: var(--pz-glass-2);
+  color: var(--pz-ink);
+  -webkit-backdrop-filter: var(--pz-blur);
+  backdrop-filter: var(--pz-blur);
+  box-shadow: var(--pz-shadow-sm);
+}
+
+.pz-btn-glass:hover {
+  box-shadow: var(--pz-shadow-sm);
+}
+
+.pz-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ------------------------------------------------------------ 5 the nav */
+
+/* One capsule. At the top of a page it is only its contents, as wide as the
+   page; once the page moves it draws in and turns to glass. */
+.pz-nav {
+  position: fixed;
+  top: calc(var(--pz-top) + 14px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pz-nav-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: var(--pz-wrap);
+  height: 56px;
+  padding: 0 9px 0 20px;
+  border-radius: 999px;
+  pointer-events: auto;
+  /* named on the pane itself: a named ancestor would become the backdrop
+     root and the pane would have nothing behind it to frost */
+  view-transition-name: pz-nav;
+  transition:
+    width 0.9s var(--pz-ease),
+    background-color 0.5s ease,
+    box-shadow 0.5s ease,
+    -webkit-backdrop-filter 0.5s ease,
+    backdrop-filter 0.5s ease;
+}
+
+.pz-nav-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--pz-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.pz-nav[data-stuck] .pz-nav-pill {
+  width: min(760px, 100vw - 32px);
+  background: var(--pz-glass);
+  -webkit-backdrop-filter: var(--pz-blur);
+  backdrop-filter: var(--pz-blur);
+  box-shadow: var(--pz-shadow-sm);
+}
+
+.pz-nav[data-stuck] .pz-nav-pill::before {
+  opacity: 1;
+}
+
+.pz-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.pz-brand svg {
+  width: 22px;
+  height: 19px;
+  fill: currentColor;
+}
+
+.pz-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 auto;
+}
+
+.pz-links a {
+  position: relative;
+  z-index: 1;
+  padding: 9px 15px;
+  border-radius: 999px;
+  color: var(--pz-ink-2);
+  font-size: 0.94rem;
+  transition: color 0.3s ease;
+}
+
+.pz-links a:hover,
+.pz-links a[aria-current='page'] {
+  color: var(--pz-ink);
+}
+
+/* the capsule that slides to the link under the pointer */
+.pz-links-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--w, 0px);
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 999px;
+  background: var(--pz-well);
+  opacity: 0;
+  transform: translateX(var(--x, 0px));
+  transition:
+    transform 0.5s var(--pz-ease),
+    width 0.5s var(--pz-ease),
+    opacity 0.3s ease;
+}
+
+.pz-links[data-on] .pz-links-thumb {
+  opacity: 1;
+}
+
+.pz-login {
+  padding: 9px 14px;
+  color: var(--pz-ink-2);
+  font-size: 0.94rem;
+  transition: color 0.3s ease;
+}
+
+.pz-login:hover {
+  color: var(--pz-ink);
+}
+
+.pz-burger {
+  display: none;
+  position: relative;
+  width: 38px;
+  height: 38px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pz-well);
+  color: inherit;
+  cursor: pointer;
+}
+
+.pz-burger i {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  top: 50%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.5s var(--pz-ease);
+}
+
+.pz-burger i:first-child {
+  transform: translateY(-4px);
+}
+
+.pz-burger i:last-child {
+  transform: translateY(3px);
+}
+
+.pz-burger[aria-expanded='true'] i:first-child {
+  transform: rotate(45deg);
+}
+
+.pz-burger[aria-expanded='true'] i:last-child {
+  transform: rotate(-45deg);
+}
+
+/* The phone menu: one pane over the whole window. */
+.pz-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  align-content: center;
+  gap: 40px;
+  padding: calc(var(--pz-top) + 96px) 28px 40px;
+  background: color-mix(in srgb, var(--pz-bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(170%);
+  backdrop-filter: blur(40px) saturate(170%);
+}
+
+.pz-menu[hidden] {
+  display: none;
+}
+
+.pz-menu nav {
+  display: grid;
+  gap: 4px;
+}
+
+.pz-menu nav a {
+  font-size: clamp(2.2rem, 11vw, 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.pz-menu nav a[aria-current='page'] {
+  color: var(--pz-ink-3);
+}
+
+.pz-menu-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* -------------------------------------------------------- 6 the opening */
+
+/* A tall track with a stage that holds still inside it. While the stage
+   holds, the canvas draws the headline and the paragraph (so the lens can
+   bend them) and the real text is only there to be read by machines and to
+   be selected. Scrolling the track disperses the headline. */
+.pz-hero {
+  position: relative;
+}
+
+html.motion .pz-hero {
+  height: calc(168svh - var(--pz-top));
+}
+
+.pz-hero-stage {
+  position: sticky;
+  top: var(--pz-top);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: calc(100svh - var(--pz-top));
+  min-height: 560px;
+  padding: 88px 24px 56px;
+  text-align: center;
+}
+
+.pz-hero-title {
+  font-size: clamp(2.7rem, min(12.2vw, 19svh), 12rem);
+  font-weight: 400;
+  line-height: 0.94;
+  letter-spacing: -0.052em;
+}
+
+.pz-hero-line {
+  display: block;
+  /* room for descenders: the canvas draws what the DOM measures */
+  padding-bottom: 0.04em;
+}
+
+.pz-hero-line[data-voice='light'] {
+  width: fit-content;
+  margin: 0 auto;
+  background: var(--pz-spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pz-hero-sub {
+  max-width: 35em;
+  margin-top: clamp(20px, 3.6vh, 40px);
+  color: var(--pz-ink-2);
+  font-size: clamp(1.04rem, 1.45vw, 1.3rem);
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+/* drawn by the canvas instead */
+html.pz-gl-text .pz-hero [data-lens-text],
+html.pz-gl-text .pz-hero [data-lens-text] [data-voice] {
+  background: none;
+  color: transparent;
+}
+
+.pz-hero-cta {
+  margin-top: clamp(26px, 4.4vh, 44px);
+}
+
+.pz-hero-micro {
+  margin-top: 26px;
+}
+
+.pz-hero-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--pz-ink-3);
+  font: 500 0.66rem/1 var(--pz-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+
+.pz-hero-cue i {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--pz-ink-3), transparent);
+  transform-origin: top;
+}
+
+html.motion .pz-hero-cue i {
+  animation: pz-cue 2.4s var(--pz-ease) infinite;
+}
+
+@keyframes pz-cue {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+
+  55% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------ 7 the home page's sections */
+
+.pz-say,
+.pz-work,
+.pz-control,
+.pz-family {
+  width: var(--pz-wrap);
+  margin: 0 auto;
+  padding: clamp(88px, 17vh, 210px) 0;
+}
+
+/* -- one sentence */
+
+.pz-say {
+  width: min(1060px, 100vw - 48px);
+  padding-top: clamp(40px, 8vh, 100px);
+}
+
+.pz-say-text {
+  font-size: clamp(1.75rem, 4.5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-wrap: pretty;
+}
+
+/* each word waits dim and is lit as the page reaches it (main.js) */
+.pz-say-text .pz-w {
+  opacity: 0.13;
+}
+
+/* -- the work window */
+
+.pz-window-frame {
+  width: min(940px, 100%);
+  margin: 0 auto;
+}
+
+.pz-window {
+  --pz-r: 34px;
+  padding: 12px;
+}
+
+.pz-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pz-tabs {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pz-well);
+}
+
+.pz-tabs button {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--pz-ink-2);
+  font: 400 0.92rem/1 var(--pz-font);
+  letter-spacing: -0.012em;
+  cursor: pointer;
+  transition: color 0.4s ease;
+}
+
+.pz-tabs button[aria-selected='true'] {
+  color: var(--pz-ink);
+}
+
+.pz-tabs-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: var(--w, 0px);
+  height: 38px;
+  border-radius: 999px;
+  background: var(--pz-chip);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 6px 14px -8px rgba(20, 22, 60, 0.3);
+  transform: translateX(var(--x, 0px));
+  transition:
+    transform 0.6s var(--pz-ease),
+    width 0.6s var(--pz-ease);
+}
+
+/* how far the job has got: a line of light under the chosen tab */
+.pz-tabs-thumb::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--pz-spectrum);
+  transform: scaleX(var(--pz-progress, 0));
+  transform-origin: left;
+}
+
+.pz-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 14px;
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pz-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pz-ink);
+}
+
+.pz-state-run,
+.pz-window[data-state='run'] .pz-state-done {
+  display: none;
+}
+
+.pz-window[data-state='run'] .pz-state-run {
+  display: inline;
+}
+
+html.motion .pz-window[data-state='run'] .pz-state i {
+  animation: pz-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pz-pulse {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+}
+
+.pz-jobs {
+  display: grid;
+}
+
+.pz-job {
+  grid-area: 1 / 1;
+  padding: clamp(30px, 5.4vw, 60px) clamp(14px, 4.2vw, 50px) 0;
+}
+
+/* every job keeps its place in the one cell, so the window is as tall as
+   its longest job and never changes height between them */
+.pz-job:not([data-active]) {
+  visibility: hidden;
+}
+
+.pz-ask {
+  max-width: 21em;
+  font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+.pz-ask::before {
+  content: '“';
+  color: var(--pz-ink-3);
+}
+
+.pz-ask::after {
+  content: '”';
+  color: var(--pz-ink-3);
+}
+
+.pz-reply {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--pz-ink-2);
+}
+
+.pz-reply svg {
+  width: 18px;
+  height: 16px;
+  flex: none;
+  fill: var(--pz-ink);
+}
+
+.pz-steps {
+  display: grid;
+  margin-top: clamp(24px, 4.4vh, 42px);
+  padding: 0;
+  list-style: none;
+}
+
+.pz-steps li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto 22px;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--pz-line);
+}
+
+.pz-steps strong {
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+
+.pz-steps li > span:not(.pz-step-ico) {
+  color: var(--pz-ink-3);
+  font-size: 0.92rem;
+  text-align: right;
+}
+
+.pz-step-ico {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--pz-well);
+}
+
+.pz-step-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pz-tick {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--pz-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pz-tick circle {
+  stroke: var(--pz-ink-4);
+}
+
+.pz-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 24px;
+  padding: clamp(20px, 3.6vh, 32px) 0 clamp(18px, 3.4vh, 30px);
+  border-top: 1px solid var(--pz-line);
+}
+
+.pz-result-k {
+  grid-column: 1 / -1;
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pz-result-v {
+  font-size: clamp(3.2rem, 9vw, 6.6rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-result-l {
+  max-width: 17em;
+  padding-bottom: 0.5em;
+  color: var(--pz-ink-2);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.pz-compose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 9px 0 22px;
+  border-radius: 999px;
+  background: var(--pz-well);
+  color: var(--pz-ink-3);
+}
+
+.pz-compose i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--pz-ink);
+  color: var(--pz-bg);
+}
+
+.pz-compose svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* -- control: four tiles */
+
+.pz-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pz-tile {
+  --pz-r: 30px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 300px;
+  padding: 24px 24px 28px;
+}
+
+.pz-tile-n {
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+}
+
+.pz-tile-i {
+  width: 30px;
+  height: 30px;
+  margin: clamp(28px, 6vh, 64px) 0 6px;
+  stroke-width: 1.25;
+}
+
+.pz-tile h3 {
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.pz-tile p {
+  color: var(--pz-ink-2);
+  font-size: 0.97rem;
+  line-height: 1.45;
+}
+
+/* -- the tools around the lens */
+
+.pz-tools {
+  position: relative;
+}
+
+html.motion .pz-tools {
+  height: calc(230svh - var(--pz-top));
+}
+
+.pz-tools-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: clamp(88px, 15vh, 170px) 24px clamp(30px, 6vh, 64px);
+}
+
+html.motion .pz-tools-stage {
+  position: sticky;
+  top: var(--pz-top);
+  height: calc(100svh - var(--pz-top));
+  min-height: 600px;
+  overflow: clip;
+}
+
+.pz-tools-stage .pz-head {
+  margin-bottom: 0;
+}
+
+.pz-tools-stage .pz-h2 {
+  max-width: 15em;
+  font-size: clamp(1.9rem, 4.3vw, 3.6rem);
+}
+
+.pz-tools-stage .pz-after {
+  margin-top: 0;
+}
+
+/* Without motion the tools are a plain row of discs. With motion each one
+   is placed on a tilted ring around the lens (main.js). */
+.pz-orbit {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 22px 18px;
+  width: 100%;
+  max-width: 760px;
+  margin: 44px 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.motion .pz-orbit {
+  display: block;
+  max-width: none;
+  margin: 0;
+  align-self: stretch;
+}
+
+.pz-tool {
+  position: relative;
+  width: 68px;
+}
+
+html.motion .pz-tool {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -34px 0 0 -34px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pz-tool-disc {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--pz-glass-2);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: var(--pz-shadow-sm);
+}
+
+.pz-tool-disc svg {
+  width: 30px;
+  height: 30px;
+}
+
+.pz-tool[data-mono] .pz-tool-disc {
+  color: var(--pz-ink);
+}
+
+.pz-tool-name {
+  display: block;
+  margin-top: 8px;
+  color: var(--pz-ink-3);
+  font: 500 0.62rem/1.2 var(--pz-mono);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+html.motion .pz-tool-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  opacity: var(--front, 0);
+  transform: translateX(-50%);
+}
+
+/* -- the family: three cards, one open */
+
+.pz-cards {
+  display: flex;
+  gap: 14px;
+  height: clamp(440px, 64vh, 580px);
+}
+
+.pz-card {
+  --pz-r: 34px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: flex-grow 0.9s var(--pz-ease);
+}
+
+.pz-card[data-open] {
+  flex-grow: 2.5;
+  cursor: default;
+}
+
+.pz-card-art {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The copy keeps the width of the open card, so opening a card uncovers
+   its text instead of re-wrapping it. */
+.pz-card-copy {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  width: min(430px, 82vw);
+  padding: 0 28px 28px;
+}
+
+.pz-card-copy h3 {
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.pz-card-copy p,
+.pz-card-copy .pz-link {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.pz-card-copy p {
+  color: var(--pz-ink-2);
+}
+
+.pz-card-copy .pz-link {
+  margin-top: 8px;
+}
+
+.pz-card[data-open] .pz-card-copy p,
+.pz-card[data-open] .pz-card-copy .pz-link {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+
+.pz-art-clock {
+  font-size: clamp(3.4rem, 6.4vw, 5.6rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-art-line,
+.pz-art-ask {
+  width: max-content;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.pz-card[data-open] .pz-art-line,
+.pz-card[data-open] .pz-art-ask {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+
+.pz-art-line {
+  color: var(--pz-ink-2);
+}
+
+.pz-art-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  margin-top: 16px;
+  padding: 0 7px 0 16px;
+  border-radius: 999px;
+  background: var(--pz-well);
+  color: var(--pz-ink-3);
+  font-size: 0.94rem;
+}
+
+.pz-art-ask > svg {
+  width: 17px;
+  height: 15px;
+  fill: var(--pz-ink);
+}
+
+.pz-art-ask i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 18px;
+  border-radius: 50%;
+  background: var(--pz-ink);
+  color: var(--pz-bg);
+}
+
+.pz-art-ask i svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pz-art-drops {
+  grid-auto-flow: column;
+  gap: 0;
+}
+
+.pz-art-drops img {
+  width: clamp(88px, 10vw, 132px);
+  height: auto;
+  margin: 0 -10px;
+}
+
+html.motion .pz-art-drops img {
+  animation: pz-bob 5s ease-in-out infinite;
+}
+
+html.motion .pz-art-drops img:nth-child(2) {
+  animation-delay: -1.7s;
+}
+
+html.motion .pz-art-drops img:nth-child(3) {
+  animation-delay: -3.3s;
+}
+
+@keyframes pz-bob {
+  50% {
+    transform: translateY(-9%);
+  }
+}
+
+.pz-art-world {
+  display: block;
+  margin: 12px 12px 18px;
+  border-radius: 24px;
+}
+
+.pz-art-world img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  transition: transform 1.2s var(--pz-ease);
+}
+
+.pz-card:not([data-open]) .pz-art-world img {
+  transform: scale(1.5);
+}
+
+/* -- the last word */
+
+.pz-final {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: calc(100svh - var(--pz-top));
+  padding: 140px 24px 120px;
+  text-align: center;
+}
+
+.pz-final-title {
+  font-size: clamp(2.6rem, min(10.4vw, 17svh), 9.6rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.052em;
+}
+
+.pz-final-title span {
+  display: block;
+}
+
+/* the second line is lit: the spectrum, drifting */
+.pz-light {
+  width: fit-content;
+  margin: 0 auto;
+  padding-bottom: 0.08em;
+  background: var(--pz-spectrum);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.motion .pz-light {
+  animation: pz-flow 9s ease-in-out infinite alternate;
+}
+
+@keyframes pz-flow {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+.pz-final .pz-cta {
+  margin-top: clamp(30px, 5.4vh, 54px);
+}
+
+.pz-final .pz-micro {
+  margin-top: 22px;
+}
+
+.pz-final-alt {
+  margin-top: 22px;
+  color: var(--pz-ink-2);
+}
+
+/* ---------------------------------------------- 8 the other pages' parts */
+
+/* The head of a page: the title on the left, the lens resting beside it. */
+.pz-page-head {
+  display: grid;
+  justify-items: start;
+  gap: clamp(18px, 2.8vh, 28px);
+  width: var(--pz-wrap);
+  margin: 0 auto;
+  padding: clamp(150px, 25vh, 250px) 0 clamp(48px, 9vh, 104px);
+}
+
+.pz-page-title {
+  max-width: 11.5em;
+  font-size: clamp(2.7rem, 7.6vw, 6.6rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.pz-page-head .pz-lede {
+  max-width: 31em;
+}
+
+.pz-h3 {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.pz-sec {
+  width: var(--pz-wrap);
+  margin: 0 auto;
+  padding: clamp(80px, 15vh, 180px) 0;
+}
+
+.pz-sec-first {
+  padding-top: clamp(8px, 2vh, 24px);
+}
+
+.pz-sec-tight {
+  padding-top: 0;
+  padding-bottom: clamp(64px, 11vh, 130px);
+}
+
+.pz-note-wide {
+  max-width: 44em;
+  margin: clamp(28px, 5vh, 48px) auto 0;
+  color: var(--pz-ink-2);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* links in running text */
+.pz-q-a a,
+.pz-fine a,
+.pz-form-sub a {
+  color: var(--pz-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--pz-ink-4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.3s ease;
+}
+
+.pz-q-a a:hover,
+.pz-fine a:hover,
+.pz-form-sub a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* -- a switch: the thumb slides to the pressed side (--x/--w, main.js) */
+
+.pz-seg {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pz-well);
+  isolation: isolate;
+}
+
+.pz-seg::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: -1;
+  width: var(--w, 0px);
+  border-radius: 999px;
+  background: var(--pz-chip);
+  box-shadow: var(--pz-shadow-sm);
+  transform: translateX(var(--x, 4px));
+  transition:
+    transform 0.6s var(--pz-ease),
+    width 0.6s var(--pz-ease);
+}
+
+.pz-seg button {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--pz-ink-2);
+  font: 500 0.88rem/1 var(--pz-font);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.pz-seg button:hover,
+.pz-seg button[aria-pressed='true'] {
+  color: var(--pz-ink);
+}
+
+.pz-seg-lg button {
+  height: 46px;
+  padding: 0 24px;
+  font-size: 1rem;
+}
+
+/* -- product: the ledgers, a plain list */
+
+.pz-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--pz-line);
+  list-style: none;
+}
+
+.pz-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 0.9fr) minmax(0, 1.15fr) 32px;
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 40px);
+  padding: clamp(22px, 3.6vh, 36px) 6px;
+  border-bottom: 1px solid var(--pz-line);
+}
+
+/* a line of light is drawn under the row the pointer is on */
+.pz-row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--pz-spectrum);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--pz-ease);
+}
+
+.pz-row:hover::after {
+  transform: scaleX(1);
+}
+
+.pz-row-n,
+.pz-row-k,
+.pz-split-n {
+  color: var(--pz-ink-3);
+  font: 500 0.72rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pz-row-t {
+  display: grid;
+  gap: 10px;
+  transition: transform 0.7s var(--pz-ease);
+}
+
+.pz-row:hover .pz-row-t {
+  transform: translateX(10px);
+}
+
+.pz-row h3 {
+  font-size: clamp(1.4rem, 2.5vw, 2.05rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.pz-row-p {
+  color: var(--pz-ink-2);
+  font-size: 0.98rem;
+  line-height: 1.46;
+}
+
+.pz-row-i {
+  width: 26px;
+  height: 26px;
+  justify-self: end;
+  color: var(--pz-ink-3);
+  stroke-width: 1.3;
+  transition:
+    color 0.4s ease,
+    transform 0.7s var(--pz-spring);
+}
+
+.pz-row:hover .pz-row-i {
+  color: var(--pz-ink);
+  transform: scale(1.14);
+}
+
+/* -- product: everything it does, one sheet of glass ruled into cells.
+   Each cell draws the line to its right and below; the sheet clips the
+   outermost ones, so the ruling fits any number of columns. */
+
+.pz-sheet {
+  --pz-r: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+}
+
+.pz-cell {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(24px, 2.8vw, 36px);
+  box-shadow:
+    1px 0 0 var(--pz-line),
+    0 1px 0 var(--pz-line);
+}
+
+.pz-cell .pz-i {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 16px;
+  stroke-width: 1.3;
+  transition: transform 0.7s var(--pz-spring);
+}
+
+.pz-cell:hover .pz-i {
+  transform: translateY(-4px) scale(1.1);
+}
+
+.pz-cell h3 {
+  font-size: 1.16rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.pz-cell p {
+  color: var(--pz-ink-2);
+  font-size: 0.94rem;
+  line-height: 1.46;
+}
+
+.pz-cell-go {
+  align-content: end;
+  justify-items: start;
+  gap: 14px;
+}
+
+.pz-cell-go p {
+  color: var(--pz-ink);
+  font-size: 1.3rem;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+/* -- product: the first ten minutes, a line that fills as the page passes
+   (--p, main.js). Without motion the line is simply whole. */
+
+.pz-path {
+  --p: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 36px 0 0;
+  list-style: none;
+}
+
+html.motion .pz-path {
+  --p: 0;
+}
+
+.pz-path::before,
+.pz-path::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+.pz-path::before {
+  background: var(--pz-line);
+}
+
+.pz-path::after {
+  background: var(--pz-spectrum);
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+}
+
+.pz-stop {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+/* the point on the line */
+.pz-stop::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pz-ink);
+  box-shadow: 0 0 0 6px var(--pz-well);
+  transition:
+    background-color 0.5s ease,
+    box-shadow 0.5s ease,
+    transform 0.7s var(--pz-spring);
+}
+
+.pz-stop-n {
+  color: var(--pz-ink);
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  transition: color 0.8s ease;
+}
+
+html.motion .pz-stop:not([data-on])::before {
+  background: var(--pz-bg);
+  box-shadow: 0 0 0 1px var(--pz-ink-3);
+  transform: scale(0.8);
+}
+
+html.motion .pz-stop:not([data-on]) .pz-stop-n {
+  color: var(--pz-ink-4);
+}
+
+.pz-stop h3 {
+  margin-top: 8px;
+  font-size: 1.22rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.pz-stop p {
+  color: var(--pz-ink-2);
+  font-size: 0.95rem;
+  line-height: 1.46;
+}
+
+/* -- pricing */
+
+.pz-ladder[hidden] {
+  display: none;
+}
+
+.pz-ladder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: 26px;
+}
+
+.pz-ladder-text {
+  max-width: 43em;
+  color: var(--pz-ink-2);
+  font-size: 1rem;
+  line-height: 1.46;
+  text-wrap: pretty;
+}
+
+.pz-ladder-text strong {
+  color: var(--pz-ink);
+  font-weight: 500;
+}
+
+.pz-plans {
+  display: grid;
+  gap: 14px;
+}
+
+.pz-plans-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pz-plans-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pz-plan {
+  --pz-r: 30px;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px;
+}
+
+/* the plan most people take wears the spectrum on its rim */
+.pz-plan[data-popular]::before {
+  background: var(--pz-spectrum-rim);
+  opacity: 0.9;
+}
+
+.pz-plan-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: 8px;
+  min-height: 3.2em;
+  color: var(--pz-ink-2);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.pz-plan-tag {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--pz-ink);
+  color: var(--pz-bg);
+  font: 500 0.6rem/1 var(--pz-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pz-plan h3 {
+  margin-top: 14px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.pz-plan .g-price {
+  margin-top: 6px;
+  font-size: clamp(2.5rem, 3.9vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pz-plan .g-price span {
+  margin-left: 5px;
+  color: var(--pz-ink-3);
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+}
+
+.pz-plan .g-price-alt {
+  min-height: 2.7em;
+  margin-top: 10px;
+  color: var(--pz-ink-3);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+/* what the longer period saves is the one lit line on the card */
+.pz-plan .g-price-saving {
+  width: fit-content;
+  min-height: 1.3em;
+  margin-top: 4px;
+  background: var(--pz-spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.pz-plan .pz-btn {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.pz-plan-talk {
+  margin-top: 12px;
+  color: var(--pz-ink-2);
+  font-size: 0.86rem;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+.pz-plan-talk:hover {
+  color: var(--pz-ink);
+}
+
+.pz-plan-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--pz-line);
+  color: var(--pz-ink-2);
+  font-size: 0.92rem;
+  line-height: 1.36;
+  list-style: none;
+}
+
+.pz-plan-list li {
+  position: relative;
+  padding-left: 22px;
+}
+
+/* a tick */
+.pz-plan-list li::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: 2px;
+  width: 9px;
+  height: 5px;
+  border-bottom: 1.5px solid var(--pz-ink);
+  border-left: 1.5px solid var(--pz-ink);
+  transform: rotate(-45deg);
+}
+
+.pz-plan-credits {
+  margin-top: auto;
+  padding-top: 26px;
+  font: 500 0.7rem/1.4 var(--pz-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pz-extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pz-extras li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 20px 0;
+  border-top: 1px solid var(--pz-line);
+  color: var(--pz-ink-2);
+  font-size: 0.93rem;
+  line-height: 1.4;
+}
+
+.pz-extras strong {
+  color: var(--pz-ink);
+  font-weight: 500;
+}
+
+.pz-extras .pz-link {
+  margin-top: 6px;
+  color: var(--pz-ink);
+  font-size: 0.9rem;
+}
+
+.pz-fine {
+  max-width: 64em;
+  margin-top: 26px;
+  color: var(--pz-ink-3);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* -- questions: the heading stays while its questions pass */
+
+.pz-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: 32px clamp(32px, 6vw, 96px);
+}
+
+.pz-split-head {
+  position: sticky;
+  top: calc(var(--pz-top) + 124px);
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.pz-split .pz-h2 {
+  font-size: clamp(2rem, 3.7vw, 3.3rem);
+}
+
+.pz-split-more {
+  color: var(--pz-ink-2);
+  font-size: 0.96rem;
+}
+
+.pz-split-more .pz-link {
+  color: var(--pz-ink);
+}
+
+.pz-qs {
+  border-top: 1px solid var(--pz-line);
+}
+
+.pz-q {
+  border-bottom: 1px solid var(--pz-line);
+}
+
+.pz-q summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 4px;
+  font-size: clamp(1.12rem, 1.7vw, 1.38rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  list-style: none;
+  cursor: pointer;
+  transition: padding 0.6s var(--pz-ease);
+}
+
+.pz-q summary::-webkit-details-marker {
+  display: none;
+}
+
+.pz-q summary:hover {
+  padding-left: 14px;
+}
+
+/* a plus that closes into a minus */
+.pz-q summary i {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pz-well);
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    transform 0.7s var(--pz-spring);
+}
+
+.pz-q summary i::before,
+.pz-q summary i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -6px;
+  background: currentColor;
+  transition: transform 0.6s var(--pz-ease);
+}
+
+.pz-q summary i::after {
+  transform: rotate(90deg);
+}
+
+.pz-q[open]:not([data-shut]) summary i {
+  background: var(--pz-ink);
+  color: var(--pz-bg);
+  transform: rotate(180deg);
+}
+
+.pz-q[open]:not([data-shut]) summary i::after {
+  transform: rotate(0deg);
+}
+
+.pz-q-a {
+  overflow: hidden;
+}
+
+.pz-q-a p {
+  max-width: 41em;
+  padding: 0 56px 28px 4px;
+  color: var(--pz-ink-2);
+  font-size: 1rem;
+  line-height: 1.56;
+  text-wrap: pretty;
+}
+
+.pz-ask-pane {
+  --pz-r: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 40px;
+  padding: clamp(28px, 4vw, 52px);
+}
+
+.pz-ask-pane p {
+  max-width: 31em;
+  margin-top: 12px;
+  color: var(--pz-ink-2);
+}
+
+/* -- contact: the form in one pane, the demo and what follows beside it */
+
+.pz-doors {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.pz-form {
+  --pz-r: 34px;
+  padding: clamp(24px, 3.4vw, 46px);
+}
+
+.pz-form .pz-h3 {
+  margin-top: 18px;
+}
+
+.pz-form-text {
+  max-width: 34em;
+  margin-top: 10px;
+  color: var(--pz-ink-2);
+  font-size: 0.98rem;
+}
+
+.pz-form-plan {
+  width: fit-content;
+  margin-top: 18px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--pz-ink);
+  color: var(--pz-bg);
+  font: 500 0.66rem/1 var(--pz-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pz-form-plan[hidden] {
+  display: none;
+}
+
+.pz-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin-top: 30px;
+}
+
+.pz-field {
+  display: grid;
+  gap: 8px;
+}
+
+.pz-field-wide {
+  grid-column: 1 / -1;
+}
+
+.pz-field > span {
+  color: var(--pz-ink-2);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.pz-field em {
+  margin-left: 4px;
+  color: var(--pz-ink-3);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pz-field :is(input, select, textarea) {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  outline: none;
+  background-color: var(--pz-well);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--pz-ink);
+  font: 400 1rem/1.3 var(--pz-font);
+  letter-spacing: -0.01em;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.pz-field textarea {
+  height: auto;
+  min-height: 132px;
+  padding: 14px 16px;
+  resize: vertical;
+}
+
+.pz-field select {
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - 22px) 22px,
+    calc(100% - 17px) 22px;
+  background-size: 5px 5px;
+}
+
+.pz-field ::placeholder {
+  color: var(--pz-ink-3);
+}
+
+.pz-field :is(input, select, textarea):hover {
+  box-shadow: inset 0 0 0 1px var(--pz-ink-4);
+}
+
+.pz-field :is(input, select, textarea):focus-visible {
+  background-color: var(--pz-chip);
+  box-shadow: inset 0 0 0 1.5px var(--pz-ink);
+}
+
+.pz-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.pz-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+  margin-top: 28px;
+}
+
+.pz-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pz-form-sub {
+  color: var(--pz-ink-3);
+  font-size: 0.84rem;
+}
+
+.pz-form-status {
+  margin-top: 18px;
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+
+.pz-form-status:empty {
+  display: none;
+}
+
+.pz-form.is-sent .pz-fields,
+.pz-form.is-sent .pz-form-foot {
+  display: none;
+}
+
+.pz-side {
+  display: grid;
+  gap: 14px;
+}
+
+.pz-book {
+  --pz-r: 34px;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 38px);
+}
+
+.pz-book > p:not([class]) {
+  color: var(--pz-ink-2);
+  font-size: 0.98rem;
+}
+
+.pz-book .pz-btn {
+  margin-top: 6px;
+}
+
+.pz-next {
+  padding: clamp(20px, 3vw, 34px) clamp(8px, 2vw, 38px);
+}
+
+.pz-next ol {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: next;
+}
+
+.pz-next li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  padding: 14px 0;
+  border-top: 1px solid var(--pz-line);
+  color: var(--pz-ink-2);
+  font-size: 0.95rem;
+  line-height: 1.42;
+  counter-increment: next;
+}
+
+.pz-next li::before {
+  content: counter(next, decimal-leading-zero);
+  padding-top: 4px;
+  color: var(--pz-ink-3);
+  font: 500 0.68rem/1 var(--pz-mono);
+  letter-spacing: 0.08em;
+}
+
+.pz-next strong {
+  color: var(--pz-ink);
+  font-weight: 500;
+}
+
+.pz-solo {
+  width: var(--pz-wrap);
+  margin: 0 auto;
+  padding-bottom: clamp(80px, 14vh, 170px);
+}
+
+@media (max-width: 1040px) {
+  .pz-plans-4,
+  .pz-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pz-path {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  .pz-page-head {
+    padding-top: clamp(120px, 19vh, 170px);
+  }
+
+  .pz-split,
+  .pz-doors,
+  .pz-plans-3,
+  .pz-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pz-split-head {
+    position: static;
+  }
+
+  .pz-row {
+    grid-template-columns: 34px minmax(0, 1fr) 26px;
+    align-items: start;
+    gap: 10px 14px;
+  }
+
+  .pz-row-n {
+    padding-top: 2px;
+  }
+
+  .pz-row-p {
+    grid-column: 2 / -1;
+  }
+
+  .pz-row-i {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  /* the line runs down the side instead of across the top */
+  .pz-path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding: 0 0 0 34px;
+  }
+
+  .pz-path::before,
+  .pz-path::after {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+  }
+
+  .pz-path::after {
+    transform: scaleY(var(--p));
+    transform-origin: 50% 0;
+  }
+
+  .pz-stop::before {
+    top: 14px;
+    left: -38px;
+  }
+
+  .pz-stop h3 {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .pz-plans-4,
+  .pz-sheet,
+  .pz-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pz-plan-for {
+    min-height: 0;
+  }
+
+  .pz-plan .g-price-alt {
+    min-height: 0;
+  }
+
+  .pz-q-a p {
+    padding-right: 8px;
+  }
+
+  .pz-seg-lg button {
+    padding: 0 18px;
+  }
+
+  .pz-form-foot .pz-btn,
+  .pz-ask-pane .pz-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ------------------------------------------------------ 9 the footer */
+
+.pz-foot {
+  overflow: clip;
+  border-top: 1px solid var(--pz-line);
+}
+
+.pz-foot-in {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(3, 1fr);
+  gap: 44px 32px;
+  width: var(--pz-wrap);
+  margin: 0 auto;
+  padding-top: clamp(52px, 9vh, 92px);
+}
+
+.pz-foot-top {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.pz-foot-tag {
+  max-width: 17em;
+  color: var(--pz-ink-2);
+}
+
+.pz-foot-col {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.pz-foot-col p {
+  margin-bottom: 12px;
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pz-foot-col a {
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--pz-ink-2);
+  font-size: 0.96rem;
+  transition: color 0.3s ease;
+}
+
+.pz-foot-col a:hover {
+  color: var(--pz-ink);
+}
+
+.pz-foot-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  grid-column: 1 / -1;
+  padding: 20px 0;
+  border-top: 1px solid var(--pz-line);
+  color: var(--pz-ink-3);
+  font-size: 0.86rem;
+}
+
+.pz-foot-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pz-theme,
+.pz-x {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pz-ink-2);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.pz-theme:hover,
+.pz-x:hover {
+  background: var(--pz-well);
+  color: var(--pz-ink);
+}
+
+.pz-theme svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pz-x svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* sun on the light canvas, moon on the dark one */
+.pz-theme-moon,
+html[data-theme='dark'] .pz-theme-sun,
+html[data-theme='dark'] .pz-theme-rays {
+  display: none;
+}
+
+html[data-theme='dark'] .pz-theme-moon {
+  display: inline;
+}
+
+/* The name, as wide as the window, sinking into the bottom of the page. */
+.pz-foot-word {
+  height: 0.6em;
+  margin-top: clamp(8px, 2vh, 28px);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--pz-ink-4), transparent 74%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: min(37vw, 34rem);
+  font-weight: 500;
+  line-height: 0.82;
+  letter-spacing: -0.075em;
+  text-align: center;
+  user-select: none;
+}
+
+/* ----------------------------------- 10 preferences and small screens */
+
+@media (max-width: 1040px) {
+  .pz-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pz-tile {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .pz-links,
+  .pz-login {
+    display: none;
+  }
+
+  .pz-burger {
+    display: block;
+  }
+
+  .pz-nav-pill {
+    padding-left: 18px;
+  }
+
+  .pz-nav-pill .pz-btn {
+    margin-left: auto;
+  }
+
+  .pz-cards {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .pz-card,
+  .pz-card[data-open] {
+    flex: none;
+    cursor: default;
+  }
+
+  .pz-card-art {
+    height: 240px;
+  }
+
+  .pz-card-copy {
+    width: auto;
+  }
+
+  .pz-card-copy p,
+  .pz-card-copy .pz-link,
+  .pz-art-line,
+  .pz-art-ask {
+    opacity: 1;
+  }
+
+  .pz-card:not([data-open]) .pz-art-world img {
+    transform: none;
+  }
+
+  .pz-foot-in {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pz-foot-top {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --pz-wrap: calc(100vw - 32px);
+  }
+
+  .pz-hero-stage {
+    padding: 84px 18px 64px;
+  }
+
+  .pz-cta {
+    width: 100%;
+  }
+
+  .pz-hero-cta .pz-btn,
+  .pz-final .pz-btn {
+    flex: 1 1 100%;
+    max-width: 340px;
+  }
+
+  .pz-window {
+    --pz-r: 28px;
+    padding: 8px;
+  }
+
+  .pz-window-bar {
+    justify-content: center;
+  }
+
+  .pz-state {
+    display: none;
+  }
+
+  .pz-tabs button {
+    padding: 0 13px;
+    font-size: 0.86rem;
+  }
+
+  .pz-steps li {
+    grid-template-columns: 38px minmax(0, 1fr) 22px;
+    gap: 2px 12px;
+  }
+
+  .pz-steps li > .pz-step-ico {
+    grid-row: span 2;
+  }
+
+  .pz-steps li > span:not(.pz-step-ico) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .pz-steps li > .pz-tick {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .pz-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pz-result-l {
+    padding-bottom: 0;
+    text-align: left;
+  }
+
+  .pz-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pz-tool,
+  .pz-tool-disc {
+    width: 54px;
+  }
+
+  .pz-tool-disc {
+    height: 54px;
+  }
+
+  html.motion .pz-tool {
+    margin: -27px 0 0 -27px;
+  }
+
+  .pz-tool-disc svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pz-foot-in {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pz-foot-base {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+}
+
+/* Solid panes for visitors who ask for less transparency or more contrast:
+   same layout, no frost. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .pz-glass,
+  .pz-btn-glass,
+  .pz-tool-disc,
+  .pz-nav[data-stuck] .pz-nav-pill {
+    background: var(--pz-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .pz-menu {
+    background: var(--pz-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --pz-ink-2: rgba(10, 10, 13, 0.86);
+    --pz-ink-3: rgba(10, 10, 13, 0.7);
+    --pz-line: rgba(10, 10, 13, 0.3);
+  }
+
+  html[data-theme='dark'] {
+    --pz-ink-2: rgba(244, 244, 246, 0.88);
+    --pz-ink-3: rgba(244, 244, 246, 0.72);
+    --pz-line: rgba(255, 255, 255, 0.34);
+  }
+}
+
+/* Moving from one Prism page to the next: the nav stays where it is and the
+   page dissolves under it (browsers with cross-document view transitions). */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+::view-transition-old(root) {
+  animation: pz-leave 0.35s var(--pz-ease) both;
+}
+
+::view-transition-new(root) {
+  animation: pz-arrive 0.6s var(--pz-ease) both;
+}
+
+@keyframes pz-leave {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@keyframes pz-arrive {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(14px);
+  }
+}
+
+@media print {
+  .pz-gl,
+  .pz-still,
+  .pz-nav,
+  .pz-hero-cue {
+    display: none;
+  }
+
+  html.motion .pz-hero,
+  html.motion .pz-tools {
+    height: auto;
+  }
+}

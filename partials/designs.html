@@ -1,16 +1,6 @@
     <!-- Design preview (docs/glass-designs.md). The ambient light behind the
-         two glass studies, and the bar that switches between the current
-         design and the studies. Both stay out of the page unless the head
-         script asks for them (html[data-design], html[data-design-bar]). -->
+         two glass studies, and the bar that switches designs. Both stay out
+         of the page unless the head script asks for them (html[data-design],
+         html[data-design-bar]). -->
     <div class="dz-ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <aside class="dz-bar" id="dz-bar" aria-label="Design preview" hidden>
-      <span class="dz-bar-label">Design preview</span>
-      <div class="dz-bar-seg" role="group" aria-label="Choose a design">
-        <button type="button" data-design-pick="current">Current</button>
-        <button type="button" data-design-pick="aurora">Aurora <span>glass</span></button>
-        <button type="button" data-design-pick="obsidian">Obsidian <span>glass</span></button>
-      </div>
-      <button type="button" class="dz-bar-close" aria-label="Close the design preview" title="Close the design preview">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-      </button>
-    </aside>
+<!-- @include partials/design-bar.html -->

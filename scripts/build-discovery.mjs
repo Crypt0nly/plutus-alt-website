@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { load } from 'cheerio';
-import { ORIGIN, contentRoutes, renderContentPage, enrichPage, htmlPath, markdownPath, pageMarkdown } from './lib/discovery.mjs';
+import { ORIGIN, contentRoutes, renderContentPage, enrichPage, htmlPath, isStudy, markdownPath, pageMarkdown } from './lib/discovery.mjs';
 import { PAGES } from '../src/site.js';
 
 const dist = 'dist';
@@ -13,6 +13,8 @@ for (const page of contentRoutes) write(join(dist, htmlPath(page.path)), renderC
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith('.html') ? [join(dir, entry.name)] : []);
 const pages = [];
 for (const file of walk(dist).sort()) {
+  // design studies are previews: no Markdown copy, no sitemap entry
+  if (isStudy(load(readFileSync(file, 'utf8')))) continue;
   const html = enrichPage(readFileSync(file, 'utf8'));
   writeFileSync(file, html);
   const $ = load(html);
