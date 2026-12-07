@@ -1,6 +1,7 @@
-// Prism — the glass design built from scratch (docs/glass-designs.md). One
-// entry for its five pages; each part below starts only when its section is
-// on the page.
+// Ocur site — the marketing pages (home, product, pricing, FAQ, contact) in
+// the site's design, Prism (docs/site-design.md). One entry for all five,
+// in English and German; each part below starts only when its section is on
+// the page. The legal and reading pages run the lighter reading.js.
 //
 // Everything that moves hangs off one clock (GSAP's ticker): the lens, the
 // tools around it and the scroll-scrubbed parts are all drawn in the same
@@ -14,9 +15,23 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { initDesignSwitch } from '../designs/switch.js';
+import { initLangRouting, applyLang, currentLang } from '../i18n.js';
+import { initAnalytics, track } from '../analytics.js';
+import { initXAds } from '../xads.js';
+import { initAttribution } from '../attribution.js';
 import { initPricing } from '../pricing.js';
 import { initContactForm } from '../contact-form.js';
+import { initTheme, initNav, initLanguage, initDoors, setYear } from './chrome.js';
 import { createLens } from './lens.js';
+
+// Language first: a German reader is sent to the German page before anything
+// is drawn, and the dev fallback (?lang=de) rewrites the copy before
+// SplitText below caches the markup.
+initLangRouting();
+initAnalytics();
+initXAds();
+initAttribution();
+applyLang();
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -33,7 +48,9 @@ const smooth = (from, to, value) => {
 const barHeight = () => parseFloat(getComputedStyle(root).getPropertyValue('--dz-bar')) || 0;
 
 initDesignSwitch();
-for (const node of $$('[data-year]')) node.textContent = String(new Date().getFullYear());
+initLanguage();
+initDoors();
+setYear();
 
 // ------------------------------------------------------------- the lens
 
@@ -77,6 +94,7 @@ const anchors = {
   final: $('.pz-final-title'),
   page: $('.pz-page-head'),
 };
+const heroSub = $('.pz-hero-sub');
 
 function station(name, w, h, time) {
   const m = Math.min(w, h);
@@ -95,9 +113,15 @@ function station(name, w, h, time) {
       const stage = opening.stage?.getBoundingClientRect();
       const top = stage ? stage.top : 0;
       const tall = stage ? stage.height : h;
-      const r = clamp(m * (wide ? 0.2 : 0.19), 64, 210);
+      const y = top + tall * (wide ? 0.4 : 0.27);
+      // The lens rests on the headline. Where the headline is set smaller
+      // (German: longer words) it is a smaller lens, so that it stays clear
+      // of the sentence below. Measured in the layout, so the sentence
+      // leaving with the scroll does not change it.
+      const room = heroSub && stage ? top + heroSub.offsetTop - 8 - y : Infinity;
+      const r = clamp(Math.min(m * (wide ? 0.2 : 0.19), room), 64, 210);
       const share = 0.4 * (1 - smooth(0.15, 0.55, opening.progress));
-      return { ...lean(w * (wide ? 0.66 : 0.74) + driftX, top + tall * (wide ? 0.4 : 0.27) + driftY, share), r, top };
+      return { ...lean(w * (wide ? 0.66 : 0.74) + driftX, y + driftY, share), r, top };
     }
     case 'say':
       return { x: w * (wide ? 0.9 : 0.86) + driftX * 0.5, y: h * 0.52 + driftY, r: m * (wide ? 0.27 : 0.24) };
@@ -228,77 +252,22 @@ if (lens) {
   });
 }
 
-// ------------------------------------------------------------ the theme
+// ------------------------------------------------- the theme and the nav
+// Both are shared with the reading pages (chrome.js); here the lens follows
+// the theme, and the phone menu opens with a little motion.
 
-function initTheme() {
-  const meta = $('meta[name="theme-color"]');
-  const paint = () => {
-    const dark = root.dataset.theme === 'dark';
-    meta?.setAttribute('content', dark ? '#060608' : '#f4f4f6');
-    for (const button of $$('.pz-theme')) button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    lens?.setTheme(dark, !motion);
-    lens?.redraw?.();
-  };
-  for (const button of $$('.pz-theme')) {
-    button.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem('ocur-theme-prism', root.dataset.theme);
-      } catch {
-        /* private mode: the choice lasts for this page */
-      }
-      paint();
-    });
-  }
-  paint();
-}
+initTheme((dark) => {
+  lens?.setTheme(dark, !motion);
+  lens?.redraw?.();
+});
 
-// -------------------------------------------------------------- the nav
-
-function initNav() {
-  const nav = $('#pz-nav');
-  if (!nav) return;
-  const here = location.pathname.replace(/\/+$/, '') || '/';
-  for (const link of $$('.pz-links a, .pz-menu nav a')) {
-    if (new URL(link.href).pathname.replace(/\/+$/, '') === here) link.setAttribute('aria-current', 'page');
-  }
-  const stick = () => nav.toggleAttribute('data-stuck', window.scrollY > 24);
-  stick();
-  window.addEventListener('scroll', stick, { passive: true });
-
-  // a capsule slides to the link under the pointer, and home to the current page
-  const links = $('.pz-links', nav);
-  const current = $('a[aria-current="page"]', links);
-  const rest = (link) => {
-    if (!link) return delete links.dataset.on;
-    links.style.setProperty('--x', `${link.offsetLeft}px`);
-    links.style.setProperty('--w', `${link.offsetWidth}px`);
-    links.dataset.on = '';
-  };
-  links.addEventListener('pointerover', (event) => rest(event.target.closest('a') || current));
-  links.addEventListener('pointerleave', () => rest(current));
-  links.addEventListener('focusin', (event) => rest(event.target.closest('a')));
-  links.addEventListener('focusout', () => rest(current));
-  document.fonts?.ready.then(() => rest(current));
-  rest(current);
-
-  const burger = $('.pz-burger', nav);
-  const menu = $('#pz-menu');
-  if (!burger || !menu) return;
-  const set = (open) => {
-    burger.setAttribute('aria-expanded', String(open));
-    menu.hidden = !open;
-    root.style.overflow = open ? 'hidden' : '';
-    if (open && motion) {
-      gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
-      gsap.fromTo($$('nav a, .pz-menu-cta a', menu), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05, delay: 0.05 });
-    }
-  };
-  burger.addEventListener('click', () => set(menu.hidden));
-  menu.addEventListener('click', (event) => event.target.closest('a') && set(false));
-  window.addEventListener('keydown', (event) => event.key === 'Escape' && !menu.hidden && (set(false), burger.focus()));
-  window.matchMedia('(min-width: 861px)').addEventListener('change', (event) => event.matches && set(false));
-}
+initNav({
+  onOpen: (menu) => {
+    if (!motion) return;
+    gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+    gsap.fromTo($$('nav a, .pz-menu-cta a, .pz-lang', menu), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05, delay: 0.05 });
+  },
+});
 
 // ---------------------------------------------------------- the opening
 
@@ -432,10 +401,14 @@ function initWork() {
     }
     timeline.from(result, { opacity: 0, y: 18, duration: 0.7, ease: 'power3.out' }, '+=0.15');
     if (counter) {
+      // the amount is written the way the page's language writes it:
+      // $3,200 in English, 3.200 € in German
       const end = Number(counter.dataset.count);
       const prefix = counter.dataset.prefix || '';
+      const suffix = counter.dataset.suffix || '';
+      const locale = root.lang === 'de' ? 'de-DE' : 'en-US';
       const value = { n: 0 };
-      timeline.to(value, { n: end, duration: 1.1, ease: 'power3.out', onUpdate: () => (counter.textContent = prefix + Math.round(value.n).toLocaleString('en-US')) }, '<');
+      timeline.to(value, { n: end, duration: 1.1, ease: 'power3.out', onUpdate: () => (counter.textContent = prefix + Math.round(value.n).toLocaleString(locale) + suffix) }, '<');
     }
   };
 
@@ -629,11 +602,12 @@ function initTouches() {
 
 function initPages() {
   // pricing: the two ladders and their billing switches (src/pricing.js)
-  if ($('[data-solo-plan], [data-company-plan]')) initPricing(document, 'en');
+  if ($('[data-solo-plan], [data-company-plan]')) initPricing(document, currentLang);
   const ladders = $$('[data-ladder-pick]');
   for (const button of ladders) {
     button.addEventListener('click', () => {
       for (const other of ladders) other.setAttribute('aria-pressed', String(other === button));
+      track('pricing_audience', { audience: button.dataset.ladderPick });
       for (const ladder of $$('[data-ladder]')) ladder.hidden = ladder.dataset.ladder !== button.dataset.ladderPick;
       // the other ladder's switch could not be measured while it was hidden
       $$('.pz-seg').forEach(seg);
@@ -718,8 +692,6 @@ function initPages() {
   initContactForm();
 }
 
-initTheme();
-initNav();
 initHero();
 initRead();
 initWork();

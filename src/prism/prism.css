@@ -1,4 +1,4 @@
-/* Prism — a glass design for Ocur, built from scratch (docs/glass-designs.md).
+/* Prism — the site's design (docs/site-design.md).
 
    One idea: the page is ink on an empty canvas, and the only colour is the
    light a single piece of glass splits. That glass is a lens drawn in WebGL
@@ -6,8 +6,10 @@
    pointer and travels down the page. Every surface on top of it is a clear
    pane that frosts whatever the lens puts behind it.
 
-   This stylesheet is loaded by the Prism pages only (/prism…). Nothing here
-   reaches the classic pages, and nothing of theirs is loaded here.
+   Loaded by every page but the game: the marketing pages (main.js, with the
+   lens) and the reading pages (reading.js, which adds reading.css and has no
+   lens). Everything is named .pz-*; the few .g-* hooks inside are the ones
+   the shared scripts write to (prices, the form's state).
 
      1  tokens            6  the opening
      2  base              7  the sections of the home page
@@ -709,6 +711,42 @@ html[data-theme='dark'] .pz-still i {
   gap: 10px;
 }
 
+/* EN | DE: two real links to this page in each language, the one being
+   read marked. In the footer and in the phone menu. */
+.pz-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--pz-well);
+  font: 500 0.72rem/1 var(--pz-mono);
+  letter-spacing: 0.08em;
+}
+
+.pz-lang a {
+  padding: 8px 11px;
+  border-radius: 999px;
+  color: var(--pz-ink-3);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.pz-lang a:hover {
+  color: var(--pz-ink);
+}
+
+.pz-lang a[aria-current='true'] {
+  background: var(--pz-chip);
+  box-shadow: var(--pz-shadow-sm);
+  color: var(--pz-ink);
+}
+
+.pz-menu .pz-lang {
+  justify-self: start;
+}
+
 /* -------------------------------------------------------- 6 the opening */
 
 /* A tall track with a stage that holds still inside it. While the stage
@@ -740,6 +778,12 @@ html.motion .pz-hero {
   font-weight: 400;
   line-height: 0.94;
   letter-spacing: -0.052em;
+}
+
+/* German says it in longer words ("Mehr Unternehmen."): set a little
+   smaller, so each voice still keeps to one line. */
+html[lang='de'] .pz-hero-title {
+  font-size: clamp(2.2rem, min(10vw, 19svh), 12rem);
 }
 
 .pz-hero-line {
@@ -1740,6 +1784,12 @@ html.motion .pz-light {
   transform: scale(1.14);
 }
 
+/* the guides under the product page: the same list, each row a link whose
+   arrow leans the way it leads */
+a.pz-row:hover .pz-row-i {
+  transform: translateX(6px);
+}
+
 /* -- product: everything it does, one sheet of glass ruled into cells.
    Each cell draws the line to its right and below; the sheet clips the
    outermost ones, so the ruling fits any number of columns. */
@@ -2644,6 +2694,10 @@ html.motion .pz-stop:not([data-on]) .pz-stop-n {
   gap: 6px;
 }
 
+.pz-foot-tools .pz-lang {
+  margin-right: 8px;
+}
+
 .pz-theme,
 .pz-x {
   display: grid;
@@ -2923,8 +2977,10 @@ html[data-theme='dark'] .pz-theme-moon {
   }
 }
 
-/* Moving from one Prism page to the next: the nav stays where it is and the
-   page dissolves under it (browsers with cross-document view transitions). */
+/* Moving from one page of the site to the next: the nav stays where it is
+   and the page dissolves under it (browsers with cross-document view
+   transitions; partials/prism-head.html cuts a move to the game or to a
+   design preview instead). */
 @view-transition {
   navigation: auto;
 }
@@ -2962,6 +3018,7 @@ html[data-theme='dark'] .pz-theme-moon {
   .pz-gl,
   .pz-still,
   .pz-nav,
+  .pz-menu,
   .pz-hero-cue {
     display: none;
   }

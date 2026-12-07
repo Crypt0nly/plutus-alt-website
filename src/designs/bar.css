@@ -1,10 +1,10 @@
 /* Design preview — the switcher bar itself (docs/glass-designs.md).
 
    A tool, not part of any design: one slim graphite strip that looks the
-   same over all of them. It only shows under html[data-design-bar], which
-   the head script sets before first paint. The classic pages load this
-   through designs.css; the glass designs (src/prism, src/flute) load it
-   directly. Each page then makes room for the bar in its own stylesheet. */
+   same over both. It only shows under html[data-design-bar], which the head
+   script sets before first paint. The site's marketing pages (src/prism) and
+   the preview (src/flute) both load it; each then makes room for the bar in
+   its own stylesheet. */
 
 .dz-bar {
   display: none;
@@ -87,7 +87,6 @@ html[data-design-bar] .dz-bar {
 /* The chosen design is known before the script runs: the attribute on
    <html> marks it, so the bar never flashes the wrong selection. */
 html:not([data-design]) .dz-bar-seg [data-design-pick='current'],
-html[data-design='prism'] .dz-bar-seg [data-design-pick='prism'],
 html[data-design='flute'] .dz-bar-seg [data-design-pick='flute'] {
   background: #fff;
   color: #111114;
@@ -129,7 +128,7 @@ html[data-design='flute'] .dz-bar-seg [data-design-pick='flute'] {
     display: none;
   }
 
-  /* "Prism glass" → "Prism": the choices and the close button fit 320px */
+  /* "Flute glass" → "Flute": the choices and the close button fit 320px */
   .dz-bar-seg button span {
     display: none;
   }

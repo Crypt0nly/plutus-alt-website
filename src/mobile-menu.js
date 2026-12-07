@@ -1,4 +1,5 @@
-// One keyboard-accessible navigation sheet for the public pages.
+// The game's keyboard-accessible navigation sheet (/be-ai). The rest of the
+// site's menu is in src/prism/chrome.js.
 export function initMobileMenu({ onOpen = () => {} } = {}) {
   const burger = document.querySelector('.g-burger');
   const menu = document.getElementById('g-menu');

@@ -3,7 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#060608" />
     <title>Privacy Policy — Ocur</title>
     <meta
       name="description"
@@ -29,52 +28,14 @@
     <link rel="alternate" hreflang="en" href="https://ocur.ai/privacy" />
     <link rel="alternate" hreflang="de" href="https://ocur.ai/de/privacy" />
     <link rel="alternate" hreflang="x-default" href="https://ocur.ai/privacy" />
-    <script>
-      document.documentElement.classList.add('js');
-      if (document.documentElement.dataset.motion !== 'reduced' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('motion');
-      }
-      // resolve the theme before first paint: stored choice, then OS preference
-      try {
-        var t = localStorage.getItem('ocur-theme');
-        if (t !== 'light' && t !== 'dark') {
-          t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        document.documentElement.dataset.theme = t;
-      } catch (e) {
-        document.documentElement.dataset.theme = 'dark';
-      }
-    </script>
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
-      rel="stylesheet"
-    />
-    <!-- X conversion tracking base code — X Ads pixel "reji3". The base pixel
-         only reports page visits; conversion events are defined on top of it
-         in X Ads Manager. Kept verbatim (no host gating) so X's Pixel Helper
-         and Events Manager can verify the install on any deployment. -->
-    <script>
-      !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
-      },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
-      a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
-      twq('config','reji3');
-    </script>
-    <!-- End X conversion tracking base code -->
+    <!-- @include partials/prism-head.html -->
+    <!-- @include partials/x-pixel.html -->
   </head>
-  <body class="g">
-    <div class="g-grain" aria-hidden="true"></div>
-
-    <!-- The nav, phone menu and footer come from scripts/lib/chrome.mjs. -->
-    <header class="g-nav" id="g-nav"></header>
+  <body class="pz pz-read">
+    <!-- @include partials/prism-read-chrome.html -->
 
     <main class="l-page">
-      <div class="l-glow" aria-hidden="true"></div>
-      <div class="g-wrap">
+      <div class="l-wrap">
         <div class="l-head">
           <p class="l-eyebrow">Legal</p>
           <h1 class="l-h1">Privacy Policy</h1>
@@ -90,7 +51,7 @@
           </p>
         </div>
 
-        <div class="l-key lg glare">
+        <div class="l-key pz-glass">
           <h2>The short version</h2>
           <ul>
             <li>We never sell your data, and we never use it for advertising.</li>
@@ -108,7 +69,7 @@
           </ul>
         </div>
 
-        <details class="l-toc-m lg">
+        <details class="l-toc-m">
           <summary>Contents</summary>
           <nav aria-label="Contents (mobile)">
             <ol>
@@ -133,7 +94,7 @@
         </details>
 
         <div class="l-layout">
-          <nav class="l-toc lg" aria-label="Contents">
+          <nav class="l-toc pz-glass" aria-label="Contents">
             <h2>Contents</h2>
             <ol>
               <li><a href="#who">Who we are</a></li>
@@ -818,7 +779,7 @@
               <p>
                 See also our <a href="/terms">Terms of Service</a>.
               </p>
-              <a class="l-back g-btn-glass lg magnetic" href="/">← Back to ocur.ai</a>
+              <a class="l-back" href="/">← Back to ocur.ai</a>
             </section>
           </article>
         </div>
@@ -826,8 +787,9 @@
       </div>
     </main>
 
-    <footer class="g-foot" data-site-footer></footer>
+    <!-- The footer is drawn from src/site.js by scripts/lib/chrome.mjs. -->
+    <footer class="pz-foot" data-site-footer></footer>
 
-    <script type="module" src="/src/legal.js"></script>
+    <script type="module" src="/src/prism/reading.js"></script>
   </body>
 </html>

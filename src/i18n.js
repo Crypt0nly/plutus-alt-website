@@ -2,9 +2,10 @@
 // twin (/de, /de/pricing …, baked by scripts/prerender-de.mjs from
 // src/strings.de.js), so the URL is the source of truth for content
 // language. This module: sends German-browser visitors to the twin of the
-// page they opened (honouring an explicit choice), enhances the static
-// EN | DE links, and applies the dictionary client-side as a dev fallback
-// (?lang=de, where /de/… doesn't exist yet).
+// page they opened (honouring an explicit choice), and applies the
+// dictionary client-side as a dev fallback (?lang=de, where /de/… doesn't
+// exist yet). The EN | DE links are drawn at build time
+// (scripts/lib/chrome.mjs); src/prism/chrome.js records a choice made there.
 
 import { TITLE_DE, DESC_DE, DE, DE_ATTRS, PAGES_DE } from './strings.de.js';
 import { PAGES, englishPath } from './site.js';
@@ -29,15 +30,6 @@ function readStored() {
     stored = (document.cookie.match(/(?:^|;\s*)ocur-lang=(de|en)/) || [])[1] || null;
   }
   return stored;
-}
-
-function writeStored(lang) {
-  try {
-    localStorage.setItem('ocur-lang', lang);
-  } catch {
-    /* ignore */
-  }
-  document.cookie = `ocur-lang=${lang};path=/;max-age=31536000;SameSite=Lax`;
 }
 
 // Explicit choice first, browser language second; an explicit /de/
@@ -73,45 +65,5 @@ export function applyLang() {
   });
   DE_ATTRS.forEach(([sel, attr, value]) => {
     document.querySelectorAll(sel).forEach((el) => el.setAttribute(attr, value));
-  });
-}
-
-// EN | DE switch — real links (drawn at build time into the footer and the
-// phone menu, scripts/lib/chrome.mjs) so the choice is shareable; clicking
-// also records the choice so it sticks on future visits. Reading pages
-// pass their own pair of URLs; a settings group without a switch gets one.
-export function initLangToggle(paths) {
-  const { en = EN_PATH, de = DE_PATH } = paths || {};
-  const build = () => {
-    const box = document.createElement('div');
-    box.className = 'g-lang';
-    box.setAttribute('role', 'group');
-    [
-      ['en', en],
-      ['de', de],
-    ].forEach(([lang, href]) => {
-      const a = document.createElement('a');
-      a.href = href;
-      a.textContent = lang.toUpperCase();
-      a.setAttribute('lang', lang);
-      a.setAttribute('hreflang', lang);
-      box.appendChild(a);
-    });
-    return box;
-  };
-  if (paths || PAGES.includes(HERE)) {
-    document.querySelectorAll('.g-prefs').forEach((group) => {
-      if (!group.querySelector('.g-lang')) group.prepend(build());
-    });
-  }
-  document.querySelectorAll('.g-lang').forEach((box) => {
-    box.setAttribute('aria-label', currentLang === 'de' ? 'Sprache' : 'Language');
-    box.querySelectorAll('a[lang]').forEach((a) => {
-      const lang = a.getAttribute('lang');
-      a.classList.toggle('on', lang === currentLang);
-      if (lang === currentLang) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-      a.addEventListener('click', () => writeStored(lang));
-    });
   });
 }

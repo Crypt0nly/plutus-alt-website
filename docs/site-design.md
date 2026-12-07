@@ -1,148 +1,225 @@
 # Site design
 
-The public site speaks the Ocur app language: the design approved for
-plutus-cloud's app interiors on 2026-10-16 (Competitors, News, Automation,
-CRM). Source of truth, in the plutus-cloud repository:
+The public site is drawn in **Prism**, a glass design made for it. Prism
+began as one of two previews beside the earlier site (see
+[glass-designs.md](glass-designs.md)) and became the site's design in
+December 2026. Every page wears it except the game (`/be-ai`), which keeps
+the look it was built in.
 
-- `skills/ocur-design-language/agent.md` — the guide (surfaces, type,
-  geometry, navigation, components, motion, accessibility).
-- `skills/ocur-design-language/references/reading-tokens.css` — the exact
-  palette, glass and frost values.
-- `frontend/src/components/competitors/competitors.css` — the reference
-  implementation of the glass capsule, tab lens, buttons and sheets.
+Prism is the site's own design. The Ocur app (plutus-cloud) follows its own
+guide, `skills/ocur-design-language`, which this site no longer mirrors.
 
-The `--cp-*` block at the top of `src/style.css` matches that palette. Keep
-the CSS-only dark fallback in sync too. Follow the app guide when reviewing
-this site; the desktop shell's Prism/Pulse styling is not the public site's
-design authority.
+## The idea
+
+*The only colour is light.* The page is ink on an empty canvas, light or
+dark, in one grotesque (Host Grotesk, headlines at weight 400) with mono
+labels (Geist Mono). The material is clear glass: panes that frost whatever
+passes behind them, with a thin rim that catches light on two corners. All
+colour on a page comes from one object, the lens.
+
+**The lens.** One polished disc of clear glass, drawn in WebGL on a fixed
+canvas behind the content (`src/prism/lens.js`): all but flat across its
+face, rounded over at the edge, with a bright rim, a shadow where it rests
+and the light it lets out on the far side. It carries a small field of
+coloured light with it, and it bends what it lies on: on the home page the
+headline is measured glyph by glyph from the real heading and drawn into the
+canvas, so the lens shows it a little larger and leaves a hair of spectrum
+on the letters at the bevel. Panes passing in front of it frost it. Every
+value in the shader has a light and a dark side, so there is a lens for each
+theme.
+
+The lens is the calm thing on the page, and three rules keep it so:
+
+- **It is a true circle.** It does not wobble, stretch or breathe.
+- **It never overshoots.** It follows its place the way a critically damped
+  spring does (`TRAVEL` and `GROW` in `lens.js`): about two seconds across
+  the window, slowing all the way in. Scrolling carries it along with the
+  page exactly; only a change of place is a glide.
+- **It keeps to one side.** Each section names its place with `data-lens`,
+  and the places of one page stay on one side of it where they can, so a new
+  section is a short move. At rest it drifts a hand's width over half a
+  minute; under a mouse it leans toward the pointer (two fifths of the way
+  in the opening and the last section, a few pixels elsewhere) instead of
+  chasing it.
 
 ## Structure of the site
 
-Five marketing pages, each with one job, instead of one long page:
+Five marketing pages, each with one job:
 
 | Page | Path | What it holds |
 | --- | --- | --- |
-| Home | `/` (`index.html`) | the opening ([hero.md](hero.md)), *You keep the say* (four control and data cards), the product family, the connectors, three cards to the other pages, the closing card |
-| Product | `/product` | a page head, the pinned demo, the ledgers, the features (each of those two ends in *Start free* and *Book a demo*), the first ten minutes, a closer look at the reading pages, the closing card |
-| Pricing | `/pricing` | both plan ladders behind the *Just me / My company* switch, the extras and notes, five pricing questions, the closing card |
-| FAQ | `/faq` | the questions in three groups beside a sticky head with a *Book a demo* card, the closing card |
-| Contact | `/contact` | *Talk to us* (the lead form, `#talk`), what happens next, and the booking page |
+| Home | `/` (`index.html`) | the opening (headline in the lens, *Start free* and *Book a demo*), one statement, the work window playing four jobs, *You keep the say* (four promises about control), the tools circling the lens, the product family, the last word |
+| Product | `/product` | a page head, the work window, the ledgers as a list, the features, the first ten minutes, a closer look (the reading pages), the last word |
+| Pricing | `/pricing` | both plan ladders behind the *Just me / My company* switch, the notes, five pricing questions, the last word |
+| FAQ | `/faq` | the questions in three groups, each beside a heading that stays while they pass, a *Book a demo* card, the last word |
+| Contact | `/contact` | *Talk to us* (the lead form, `#talk`), the booking page, what happens next |
 
-Every page has a German twin under `/de` (prerendered, see the README).
-The pages share their head bits, icon sprite and closing card as partials
-(`partials/`, included by `scripts/lib/partials.mjs`). The nav, the phone
-menu and the footer are drawn at build time from `src/site.js` by
-`scripts/lib/chrome.mjs`, for every page and language — including the
-legal and reading pages — so they never drift apart. The game (`/be-ai`)
-keeps its own nav (`header[data-nav="own"]`).
+Every marketing page has a German twin under `/de`, prerendered from the
+English page and the dictionary in `src/strings.de.js` (see the README).
+Each page's `<body>` names it (`data-page="pricing"`), so a dictionary entry
+can be scoped to one page.
 
-**Navigation.** The nav holds the three destinations (Product, Pricing,
-FAQ), *Log in*, *Book a demo* (quiet) and *Start free* (blue). The current
-page wears the lens; a reading page under Product (integrations, use cases)
-marks Product. Contact is in the phone menu and the footer. Language and
-theme are secondary settings, so they live in the footer and the phone
-menu, not the bar. Below 900px the links move into the phone menu and only
-*Start free* stays beside the burger.
+**Reading pages.** The legal pages (`/privacy`, `/terms`, `/de/impressum`),
+*Where your data goes* (`/data`) and the product guides (`/integrations`,
+the use cases) are for reading, so they have no lens: one still light at the
+head of the page (`.pz-read-light`), the same nav and footer, and the
+stylesheet `src/prism/reading.css` on top of the design's own. A long page
+has its contents on a pane beside the text, marking the chapter on screen;
+on a phone the contents fold into a row above it. These pages run
+`src/prism/reading.js`, which loads no animation library.
+
+**Shared parts.** The pages share their head bits, icon sprite and closing
+section as partials (`partials/`, included by `scripts/lib/partials.mjs`).
+The nav, the phone menu and the footer are drawn at build time from
+`src/site.js` by `scripts/lib/chrome.mjs`, for every page and language, so
+they never drift apart. The game keeps its own nav
+(`header[data-nav="own"]`).
+
+**Navigation.** The nav is a pill that floats at the top: the mark, four
+destinations (Product, Pricing, FAQ, Contact), the theme button, *Log in*
+and *Start free*. The current page is marked at build time; a reading page
+under Product (integrations, use cases) marks Product. At 860px and below
+the links move into the phone menu, and the mark, theme button, *Start free*
+and the burger stay. The menu adds Home, *Book a demo* and the language
+switch. The footer has three columns of links (Product, Get started, Trust),
+the language switch, the theme button and the link to X.
+
+**Language and theme.** The EN | DE switch only appears where a page exists
+in both languages, and picking one is remembered (`ocur-lang`). German says
+the opening in longer words, so its headline is set a little smaller and the
+lens with it, to keep each voice on one line. The theme
+follows the system until the visitor chooses (`ocur-theme`), and is resolved
+before first paint in `partials/prism-head.html`. The game reads the same
+key, so the choice carries across.
 
 **Moving between pages.** Where the browser supports cross-document view
-transitions (and the visitor hasn't asked for reduced motion), pages
-crossfade and the lens slides to the new page's link. Only the lens is
-named: a named nav would become a backdrop root and lose its glass blur.
+transitions (and the visitor hasn't asked for reduced motion), the page
+dissolves under a nav that stays put. A move to or from the game or the
+preview is cut, not dissolved.
 
-**Old anchors.** The site used to be one page, so the home page forwards
+**Old addresses.** The site used to be one page, so the home page forwards
 its old anchors (`/#pricing`, `/#faq`, `/#system` …, and the form's no-JS
 return `/?sent=1#talk`) to the page that has them now, before first paint.
+While Prism was a preview its pages lived under `/prism`; those addresses
+redirect to the public pages (`vercel.json`).
 
-On the home page, the opening uses the current theme's neutral canvas and
-the rest of the page rises over it as one rounded sheet (`.o-sheet`). The
-other pages start with a page head (`.pg-head` / `.pg-top`): a blue kicker,
-the page title in two voices and one sentence. A page never hides what is
-already on screen when it opens; entrance motion is for what you scroll to.
+## Rules
 
-The opening, closing card, autopilot tile and game all follow the selected
-theme. Do not restore forced dark islands, decorative background auras,
-metallic headline gradients or hand-drawn interface fonts. Existing brand
-marks and the game's drawing-paper colours retain their own identity.
-
-## Rules carried over from the app guide
-
-- **Cards for content, glass for controls.** `.lg` is the opaque card (white
-  on `#f2f2f7`, charcoal on black). Glass — fill and blur on `::before`,
-  bright edge on `::after` — is reserved for the floating nav, the phone
-  menu and the segmented controls.
-- **Blue means action and selection.** Filled blue capsules are the primary
-  actions; gray capsules with blue text are the quiet second doors. Orange
-  marks attention and the fox; green marks success
-  and live status; small category symbols carry the other colours.
-- **Sentence case, calm type.** The system stack first (SF Pro on Apple
-  devices), Inter elsewhere. Headlines are 700 with tight tracking; the
-  second voice of a headline uses the secondary label colour. Reading-page
-  headings use the guide's 2.125rem title and prose is bounded to 46rem.
-- **One selection lens.** The nav's lens slides to the chapter on screen
-  (`src/chrome.js`); the segmented controls slide theirs the same way.
-- **Geometry.** 26px cards, 22px tiles, 999px capsules, 18px gaps; the
-  sections breathe at `--g-section`.
+- **One pane rule.** A pane (`.pz-glass`) never sits inside another pane,
+  and nothing that contains a pane is ever faded or filtered: either would
+  leave the pane with nothing behind it to frost. Each pane is animated
+  itself. `tests/site.test.mjs` fails on a pane inside a pane.
+- **Ink, not colour.** Buttons are ink capsules (`.pz-btn`) or glass ones
+  (`.pz-btn-glass`); links are ink with an underline. No coloured fills, no
+  coloured text. The spectrum belongs to the lens, the rim of a pane under
+  the pointer, and the second line of the last word.
+- **Type.** Sentence case. Headlines at weight 400 with tight tracking, the
+  second voice of a headline in the dimmer ink (`.pz-dim`). Labels, numbers
+  and dates in Geist Mono, small and spaced.
+- **Geometry.** A pill for the nav, capsule buttons, 28px panes, a 1180px
+  measure; reading prose is bounded to 44rem.
+- **Everything is named `.pz-*`** (and `.l-*` for the parts of a reading
+  page). The few `.g-*` names left in the pages are hooks the shared scripts
+  write into: prices (`src/pricing.js`) and the contact form's state
+  (`src/contact-form.js`).
 
 ## Motion
 
-Scroll motion lives in a reversible GSAP context in `src/main.js`. It only
-runs without a system reduced-motion preference or `data-motion="reduced"`.
-Changing either preference reverts pins, inline styles and split text. The
-opening's deck is `src/hero.js`, started from the same place. Its copy and
-actions are immediately readable; do not reintroduce a blurred entrance.
+Everything that moves hangs off one clock (GSAP's ticker) in
+`src/prism/main.js`: the lens, the tools around it and the scroll-scrubbed
+parts are drawn in the same frame. Motion gates behind `html.motion`, set in
+the head unless the visitor prefers reduced motion or the page says
+`data-motion="reduced"`.
 
 | Moment | What happens |
 | --- | --- |
-| The opening | the copy and actions are immediately readable; the example deck deals jobs and rests when the sheet covers it |
-| Navigation | the lens marks the current page and slides to the next one between pages (view transitions) |
-| Connectors | the rings expand, the sun pops, the planets swirl out to their orbits |
-| Demo | the window tips up out of the page; the ask types itself; four scenes over one pinned stretch, with the step rail filling toward the next step |
-| Headlines | every section headline below the first screen rises line by line out of its own mask (SplitText, re-split on font load and resize); page titles never wait |
-| The ledgers | the statement lights up word by word, scrubbed to the scroll |
-| Cards | control cards, ledgers, tiles, steps, prices, the contact form and the resources cascade in row by row as you reach them |
-| First ten minutes | the timeline's line draws itself with the scroll |
-| Pricing | the selection slides; prices re-set themselves when the billing interval changes |
-| FAQ | answers unfold to their height where the browser supports `interpolate-size` |
-| Closing card | a neutral card with the same type and material roles as the main content |
+| Arrival | The headline gathers out of its red, green and blue copies; the lens swells in. |
+| First scroll | The opening holds still while the headline comes apart into colour again and the lens leaves for the next section. |
+| The statement | One sentence, lit word by word as it is read. |
+| The work window | One pane that plays four jobs on its own: the request is typed, steps tick, the result counts up. Tabs with a sliding thumb and a line of light for progress. |
+| The tools | The page holds again; thirteen integrations circle the lens on a tilted ring, passing behind and in front of it. |
+| The family | Three panes; the one under the pointer opens. |
+| The last word | The second line is lit with the spectrum; the lens comes to rest behind it. |
+| Pricing | The switch's thumb slides; prices come up out of a blur when the billing period changes. |
+| FAQ | A heading stays while its questions pass; an answer unfolds to its height. |
+| Everywhere | Headings arrive word by word out of a blur, panes rise one after another, buttons pull toward the pointer, a pane's rim shows the spectrum under the pointer. |
 
 Guard rails:
 
-- Hidden starting states are set by GSAP, never by CSS, so the page reads
-  with JavaScript off. Without JavaScript the demo shows its end state. The
-  opening's copy and actions have no entrance delay.
-- Elements GSAP moves have their CSS transitions held off during the reveal
-  and handed back afterwards (`transition: none`, then `clearProps`), so the
-  two never ease the same property.
-- Reveals use opacity, never `visibility`, so keyboard focus can reach
-  content that has not been revealed yet.
+- A hidden starting state only exists under `html.motion`, which a script
+  in the head sets, or is set by the script itself. With JavaScript off a
+  page simply reads. Page titles and the opening's actions never wait for an
+  entrance.
+- A stylesheet never puts a transition on `transform` or `opacity` of
+  something the script moves in, so the two never ease the same property.
+- With reduced motion nothing is pinned, scrubbed or animated and the lens
+  stands still. With *reduce transparency* or *more contrast* the panes are
+  solid. Without WebGL the headline is ordinary text and the lens is a still
+  disc of glass drawn in CSS (`.pz-still`). The canvas lowers its own
+  resolution on a device that cannot keep up; add `?lens=full` to an address
+  to stop that, which a screenshot tool without a GPU otherwise triggers.
 
-## Navigation and accessibility
+## Files
 
-`src/mobile-menu.js` controls the shared narrow-screen menu on the homepage,
-reading pages and game. It moves focus into the dialog, traps Tab/Shift+Tab,
-supports Escape, makes the background inert, and restores focus on close.
-Language links only appear when a translation exists. Touch controls have
-a 44px minimum target. Keep high-contrast glass solid and remove backdrop
-blur for reduced-transparency preferences.
+| File | What it holds |
+| --- | --- |
+| `index.html`, `product/`, `pricing/`, `faq/`, `contact/` | The five marketing pages, in English. |
+| `privacy/`, `terms/`, `data/`, `de/privacy/` … | The hand-written reading pages, in each language. |
+| `content/pages.js` | The product guides; `scripts/lib/discovery.mjs` draws them as reading pages. |
+| `partials/prism-head.html` | Typefaces, icons, and the script that resolves theme and motion before first paint. |
+| `partials/prism-chrome.html`, `prism-read-chrome.html`, `prism-defs.html` | What sits behind a marketing page (the lens canvas and its fallback) and behind a reading page (the still light), and the mark. |
+| `partials/prism-window.html`, `prism-tools.html`, `prism-final.html` | The work window, the integrations and the last word. |
+| `scripts/lib/chrome.mjs` | The nav, the phone menu and the footer, for every page and language. |
+| `src/prism/prism.css` | Tokens, the pane, type, the nav, every section, the footer. |
+| `src/prism/reading.css` | The reading pages: head, contents, prose, tables, notes. |
+| `src/prism/lens.js` | The lens: shader, text texture, the glide, adaptive resolution. |
+| `src/prism/chrome.js` | What every page does: theme, nav and menu, language choice, the counted doors, the contents of a reading page. |
+| `src/prism/main.js` | A marketing page: everything that moves, pricing, the contact form. |
+| `src/prism/reading.js` | A reading page: the chrome and nothing else. |
+| `src/strings.de.js` | The German dictionary for the five marketing pages. |
 
-## The glass preview
+## The game
 
-A bar at the top of the marketing pages leads to two glass designs built
-from scratch on pages of their own: Prism under `/prism` and Flute under
-`/flute`. They are a preview for a design decision, not part of this design:
-nothing in `src/style.css` knows about them, their pages are not indexed, and
-the bar stays hidden on ocur.ai unless a page is opened with `?design=…`. See
+`/be-ai` is a product of its own on this site and keeps the design it was
+built in: `src/style.css` (the earlier site's stylesheet) with
+`src/be-ai.css` on top, its own nav and footer in its own page, and
+`src/chrome.js`, `src/theme.js` and `src/mobile-menu.js` for their
+behaviour. `src/style.css` still holds the earlier marketing pages' rules,
+which no page uses any more.
+
+The earlier design's pages and scripts are in the git history (the last
+commit with them is the parent of the one that made Prism the default).
+
+## The preview
+
+A bar at the top of the marketing pages leads to Flute, the other glass
+design from the same round, on pages of its own under `/flute`. It is a
+preview, not part of the site: its pages are not indexed, nothing of it is
+loaded by the site's pages, and the bar stays hidden on ocur.ai unless a
+page is opened with `?design=current`. See
 [glass-designs.md](glass-designs.md).
+
+## Accessibility
+
+The phone menu closes on Escape and gives focus back to the burger. The work
+window's tabs are a real tab list with one stop in the tab order. Language
+links only appear when a translation exists. Focus is always visible, in
+ink. With *reduce transparency* or *more contrast* the panes are solid, and
+with reduced motion nothing moves on its own.
 
 ## Checking a change
 
 `npm test` and `npm run build` (German prerender, legal and discovery
 checks). In a browser: 320, 390, 768, 1120, 1280 and 1440 wide; light and
 dark; every marketing page in both languages (`/`, `/product`, `/pricing`,
-`/faq`, `/contact` and their `/de` twins); moving between pages; reduced
-motion; JavaScript off; the reading pages (`/privacy`, `/integrations`,
-`/data`) and the game (`/be-ai`). Never send a real message through the
-contact form while testing.
+`/faq`, `/contact` and their `/de` twins); the reading pages (`/privacy`,
+`/integrations`, `/data`, `/de/impressum`); the game (`/be-ai`), which must
+look as it did. Scroll the home page from top to bottom once slowly (the
+opening, the tools ring), switch both pricing ladders and every billing
+period, open a question, open the phone menu, move from one page to another,
+and look at one page with reduced motion on and one with JavaScript off.
+Never send a real message through the contact form while testing.
 
-The link previews (`public/og.jpg`, `og-de.jpg`, `be-ai-og.png`) are drawn in
-the same language by `npm run gen:og`; bump their `?v=` when they change.
+The link previews (`public/og.jpg`, `og-de.jpg`, `be-ai-og.png`) are drawn
+by `npm run gen:og`; bump their `?v=` when they change. The two home cards
+still show the earlier look and have not been redrawn in Prism.

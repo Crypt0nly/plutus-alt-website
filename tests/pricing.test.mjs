@@ -24,7 +24,8 @@ test('English and German static pages expose every six-month total and billing c
   const $ = cheerio.load(readFileSync(new URL('../pricing/index.html', import.meta.url), 'utf8'));
   assert.equal($('[data-company-plan]').length, 3);
   assert.equal($('[data-billing-interval="semiannual"]').text(), 'Every 6 months');
-  assert.equal($('.g-tiers[data-aud="solo"] [data-billing-interval]').length, 0);
+  assert.equal($('[data-ladder="solo"] [data-billing-interval]').length, 0, 'the six-month option is the company ladder’s');
+  assert.equal($('[data-ladder="company"] [data-billing-interval]').length, 3);
   for (const [plan, prices] of Object.entries(COMPANY_PRICES)) {
     assert.ok($(`[data-company-plan="${plan}"] .g-price-alt`).text().includes(`$${prices.semiannual.toLocaleString('en-US')}`));
   }
@@ -68,16 +69,19 @@ test('switching the solo ladder back to monthly restores the page text exactly',
     for (const plan of Object.keys(SOLO_PRICES)) {
       assert.equal($(`[data-solo-plan="${plan}"] .g-price-alt`).text(), soloPrice(plan, 'month', lang).note, `${lang} ${plan}`);
     }
-    assert.deepEqual($('.g-solo-interval button').toArray().map((el) => $(el).attr('data-solo-interval')), ['month', 'year']);
+    assert.deepEqual($('[data-ladder="solo"] [data-solo-interval]').toArray().map((el) => $(el).attr('data-solo-interval')), ['month', 'year']);
+    assert.deepEqual($('[data-solo-interval]').toArray().map((el) => $(el).attr('aria-pressed')), ['true', 'false'], `${lang}: monthly is what the page shows`);
   }
   const de = german('/pricing');
-  assert.deepEqual(de('.g-solo-interval button').toArray().map((el) => de(el).text()), ['Monatlich', 'Jährlich']);
+  assert.deepEqual(de('[data-solo-interval]').toArray().map((el) => de(el).text()), ['Monatlich', 'Jährlich']);
 });
 
 test('every paid plan button buys that plan; Free stays a plain sign-up', () => {
   for (const $ of [english('/pricing'), german('/pricing')]) {
     const buy = (card, plan) => {
-      const url = new URL($(card).find('.g-btn').attr('href'));
+      const door = $(card).find('a.pz-btn');
+      assert.equal(door.length, 1, 'one button a card');
+      const url = new URL(door.attr('href'));
       assert.equal(url.origin, 'https://app.ocur.ai');
       assert.equal(url.searchParams.get('auth'), 'sign-up');
       assert.equal(url.searchParams.get('plan'), plan);
@@ -87,10 +91,17 @@ test('every paid plan button buys that plan; Free stays a plain sign-up', () => 
     assert.deepEqual(solo.map((card) => $(card).attr('data-solo-plan')), ['starter', 'pro', 'pro-plus']);
     solo.forEach((card) => buy(card, $(card).attr('data-solo-plan')));
     $('[data-company-plan]').toArray().forEach((card) => buy(card, $(card).attr('data-company-plan')));
-    const free = $('.g-tiers[data-aud="solo"] .g-card').first().find('.g-btn').attr('href');
-    assert.equal(free, 'https://app.ocur.ai/?auth=sign-up');
-    assert.match($('.g-tiers[data-aud="solo"] > .g-note').text(), /Stripe/);
-    assert.match($('.g-tiers[data-aud="company"] > .g-note').text(), /Stripe/);
+    const free = $('[data-ladder="solo"] .pz-plan').first();
+    assert.equal(free.attr('data-solo-plan'), undefined, 'Free is not a plan to buy');
+    assert.equal(free.find('a.pz-btn').attr('href'), 'https://app.ocur.ai/?auth=sign-up');
+    assert.match($('[data-ladder="solo"] .pz-fine').text(), /Stripe/);
+    assert.match($('[data-ladder="company"] .pz-fine').text(), /Stripe/);
+    // the two ladders: one on screen, the other a press away
+    assert.deepEqual(
+      $('[data-ladder]').toArray().map((ladder) => [$(ladder).attr('data-ladder'), $(ladder).attr('hidden') !== undefined]),
+      [['solo', false], ['company', true]],
+    );
+    assert.deepEqual($('[data-ladder-pick]').toArray().map((pick) => $(pick).attr('data-ladder-pick')), ['solo', 'company']);
   }
 });
 

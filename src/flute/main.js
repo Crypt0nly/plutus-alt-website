@@ -1,4 +1,4 @@
-// Flute — the second glass design built from scratch (docs/glass-designs.md).
+// Flute — the other glass design, kept as a preview (docs/glass-designs.md).
 // One entry for its five pages; each part below starts only when its section
 // is on the page.
 //

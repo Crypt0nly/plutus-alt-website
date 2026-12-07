@@ -1,0 +1,584 @@
+/* Ocur — the reading pages in the site's design (docs/site-design.md): the
+   legal pages (/privacy, /terms, their German twins, the Impressum), "Where
+   your data goes" and the product guides.
+
+   The same ink on the same canvas as the marketing pages, set for reading:
+   prose straight on the canvas, ruled by hairlines; one still light at the
+   head of the page where the lens would be; glass only for the two things
+   that float beside the text, the short version and the contents.
+
+   Loaded after prism.css (src/prism/reading.js), which brings the tokens,
+   the nav and the footer. Everything here is named .l-*. */
+
+body.pz-read {
+  font-size: 1rem;
+}
+
+/* The light the lens would carry, at rest behind the head of the page. */
+.pz-read-light {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: min(920px, 110vh);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 30%, transparent);
+  mask: linear-gradient(#000 30%, transparent);
+}
+
+.pz-read-light::before {
+  content: '';
+  position: absolute;
+  top: -8%;
+  left: 72%;
+  width: min(120vmin, 1250px);
+  aspect-ratio: 1;
+  translate: -50% -34%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 64% 60%, rgba(115, 158, 255, 0.42), transparent 40%),
+    radial-gradient(circle at 37% 39%, rgba(255, 133, 204, 0.38), transparent 38%),
+    radial-gradient(circle at 55% 71%, rgba(255, 189, 107, 0.34), transparent 34%),
+    radial-gradient(circle at 35% 57%, rgba(115, 230, 204, 0.28), transparent 32%);
+}
+
+html[data-theme='dark'] .pz-read-light::before {
+  background:
+    radial-gradient(circle at 64% 60%, rgba(56, 92, 250, 0.3), transparent 40%),
+    radial-gradient(circle at 37% 39%, rgba(219, 36, 153, 0.26), transparent 38%),
+    radial-gradient(circle at 55% 71%, rgba(255, 128, 36, 0.22), transparent 34%),
+    radial-gradient(circle at 35% 57%, rgba(15, 178, 168, 0.18), transparent 32%);
+}
+
+.l-page {
+  padding: clamp(132px, 21vh, 210px) 0 clamp(72px, 12vh, 140px);
+}
+
+.l-wrap {
+  width: var(--pz-wrap);
+  margin: 0 auto;
+}
+
+/* ----------------------------------------------------------- the head */
+
+.l-head {
+  display: grid;
+  justify-items: start;
+  gap: clamp(16px, 2.4vh, 24px);
+  max-width: 54rem;
+  margin-bottom: clamp(40px, 7vh, 72px);
+}
+
+.l-eyebrow,
+.l-crumbs {
+  color: var(--pz-ink-3);
+  font: 500 0.72rem/1.4 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.l-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.l-eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* where a guide sits: Home / Product / this page */
+.l-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: clamp(20px, 3vh, 32px);
+}
+
+.l-crumbs a {
+  transition: color 0.3s ease;
+}
+
+.l-crumbs a:hover,
+.l-crumbs [aria-current] {
+  color: var(--pz-ink);
+}
+
+.l-h1 {
+  max-width: 14em;
+  font-size: clamp(2.3rem, 5.4vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.l-lede {
+  max-width: 36em;
+  color: var(--pz-ink-2);
+  font-size: clamp(1.06rem, 1.5vw, 1.28rem);
+  line-height: 1.46;
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+
+.l-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1.4 var(--pz-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.l-dates span {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--pz-well);
+}
+
+.l-dates strong {
+  color: var(--pz-ink);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------- the short version */
+
+/* A pane of glass over the light: the promises in a few lines. */
+.l-key {
+  --pz-r: 30px;
+  max-width: 54rem;
+  margin-bottom: clamp(32px, 5vh, 56px);
+  padding: clamp(24px, 3.2vw, 38px);
+}
+
+.l-key h2 {
+  margin-bottom: 18px;
+  color: var(--pz-ink-3);
+  font: 500 0.72rem/1.4 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.l-key ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 1.04rem;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+}
+
+.l-key li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* a tick, drawn in ink */
+.l-key li::before {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin: 4px 0 0 7px;
+  border: solid var(--pz-ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* ------------------------------------------------------------- layout */
+
+/* minmax(0, 1fr) rather than the default auto track: the scope and
+   sub-processor tables carry a min-width, and an auto track would let them
+   blow the grid out past the viewport on a phone instead of scrolling
+   inside their own .l-tw wrapper. */
+.l-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 64px);
+  align-items: start;
+}
+
+@media (min-width: 1040px) {
+  .l-layout {
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
+
+  /* short pages (the Impressum) carry no table of contents — without this
+     the prose would land in the sidebar track and get squeezed */
+  .l-layout-solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------- table of contents */
+
+/* It stays beside the text while the page is read, under the nav. */
+.l-toc.pz-glass {
+  --pz-r: 26px;
+  position: sticky;
+  top: calc(var(--pz-top) + 96px);
+  max-height: calc(100vh - var(--pz-top) - 128px);
+  padding: 20px 10px 12px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.l-toc h2 {
+  margin: 0 12px 12px;
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1.4 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.l-toc ol {
+  display: grid;
+  gap: 1px;
+  padding: 0;
+  list-style: none;
+  counter-reset: l-toc;
+}
+
+.l-toc a {
+  display: flex;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  color: var(--pz-ink-2);
+  line-height: 1.32;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.l-toc a::before {
+  counter-increment: l-toc;
+  content: counter(l-toc, decimal-leading-zero);
+  flex: none;
+  padding-top: 0.28em;
+  color: var(--pz-ink-3);
+  font: 500 0.66rem/1 var(--pz-mono);
+  letter-spacing: 0.06em;
+}
+
+.l-toc a:hover {
+  color: var(--pz-ink);
+}
+
+/* the chapter on screen (src/prism/chrome.js) */
+.l-toc a[aria-current='true'] {
+  background: var(--pz-well);
+  color: var(--pz-ink);
+}
+
+/* on phones the contents fold away instead of pushing the text down a screen */
+.l-toc-m {
+  margin-bottom: 24px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--pz-well);
+}
+
+.l-toc-m > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.l-toc-m > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* a chevron, drawn in ink */
+.l-toc-m > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: -4px 6px 0 0;
+  border: solid var(--pz-ink-2);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.5s var(--pz-ease);
+}
+
+.l-toc-m[open] > summary::after {
+  transform: translateY(4px) rotate(225deg);
+}
+
+.l-toc-m ol {
+  display: grid;
+  gap: 6px;
+  padding: 0 0 18px 22px;
+  color: var(--pz-ink-3);
+  font-size: 0.96rem;
+}
+
+.l-toc-m a {
+  color: var(--pz-ink);
+}
+
+@media (min-width: 1040px) {
+  .l-toc-m {
+    display: none;
+  }
+}
+
+@media (max-width: 1039px) {
+  .l-toc.pz-glass {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- prose */
+
+/* Straight on the canvas: a measure made for reading, chapters ruled apart. */
+.l-prose {
+  min-width: 0;
+  max-width: 44rem;
+  color: color-mix(in srgb, var(--pz-ink) 84%, transparent);
+  font-size: 1.02rem;
+  line-height: 1.68;
+  letter-spacing: -0.008em;
+}
+
+.l-prose > section {
+  scroll-margin-top: calc(var(--pz-top) + 96px);
+  padding: clamp(32px, 5vh, 52px) 0 clamp(14px, 2.4vh, 26px);
+  border-top: 1px solid var(--pz-line);
+}
+
+.l-prose > section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.l-prose h2 {
+  margin-bottom: 18px;
+  color: var(--pz-ink);
+  font-size: clamp(1.6rem, 2.9vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* the chapter's number, above its title */
+.l-prose h2 .l-num {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--pz-ink-3);
+  font: 500 0.72rem/1 var(--pz-mono);
+  letter-spacing: 0.1em;
+}
+
+.l-prose h3 {
+  margin: 32px 0 10px;
+  color: var(--pz-ink);
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.l-prose p,
+.l-prose ul,
+.l-prose ol {
+  margin-bottom: 18px;
+}
+
+.l-prose ul,
+.l-prose ol {
+  padding-left: 22px;
+}
+
+.l-prose li {
+  margin-bottom: 8px;
+}
+
+.l-prose li::marker {
+  color: var(--pz-ink-3);
+}
+
+.l-prose strong {
+  color: var(--pz-ink);
+  font-weight: 500;
+}
+
+.l-prose a {
+  color: var(--pz-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--pz-ink-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.3s ease;
+}
+
+.l-prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.l-prose code {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--pz-well);
+  color: var(--pz-ink);
+  font-family: var(--pz-mono);
+  font-size: 0.84em;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ callouts */
+
+/* A note inside the prose: set back into the canvas, not raised off it. */
+.l-note {
+  margin: 26px 0;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--pz-well);
+}
+
+.l-note p:last-child,
+.l-note ul:last-child {
+  margin-bottom: 0;
+}
+
+.l-note-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--pz-ink-3);
+  font: 500 0.7rem/1.4 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------- tables */
+
+.l-tw {
+  margin: 24px 0 28px;
+  overflow-x: auto;
+  border: 1px solid var(--pz-line);
+  border-radius: 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.l-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.l-table th,
+.l-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--pz-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.l-table thead th {
+  background: var(--pz-well);
+  color: var(--pz-ink-3);
+  font: 500 0.68rem/1.4 var(--pz-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.l-table tbody tr:last-child th,
+.l-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.l-table tbody th {
+  color: var(--pz-ink);
+  font-weight: 500;
+}
+
+.l-table code {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------- the way out */
+
+/* back to the home page, under the prose: a quiet capsule */
+.l-prose a.l-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 28px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--pz-well);
+  color: var(--pz-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.l-prose a.l-back:hover {
+  background: var(--pz-ink-4);
+}
+
+/* a guide ends with the door into the product */
+.l-cta {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: clamp(32px, 5vh, 52px);
+  padding-top: clamp(32px, 5vh, 52px);
+  border-top: 1px solid var(--pz-line);
+}
+
+.l-prose .l-cta h2,
+.l-prose .l-cta p {
+  margin: 0;
+}
+
+.l-cta p {
+  color: var(--pz-ink-2);
+}
+
+.l-prose .l-cta .pz-btn {
+  margin-top: 10px;
+  color: var(--pz-bg);
+  text-decoration: none;
+}
+
+@media (max-width: 620px) {
+  .l-key ul {
+    font-size: 1rem;
+  }
+}
+
+@media print {
+  .pz-read-light,
+  .l-toc,
+  .l-toc-m,
+  .l-back {
+    display: none !important;
+  }
+
+  .l-page {
+    padding-top: 0;
+  }
+}

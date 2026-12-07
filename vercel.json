@@ -28,6 +28,31 @@
       "permanent": true
     },
     {
+      "source": "/prism",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/prism/product",
+      "destination": "/product",
+      "permanent": false
+    },
+    {
+      "source": "/prism/pricing",
+      "destination": "/pricing",
+      "permanent": false
+    },
+    {
+      "source": "/prism/faq",
+      "destination": "/faq",
+      "permanent": false
+    },
+    {
+      "source": "/prism/contact",
+      "destination": "/contact",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
