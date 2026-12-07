@@ -181,14 +181,21 @@ Guard rails:
 ## The game
 
 `/be-ai` is a product of its own on this site and keeps the design it was
-built in: `src/style.css` (the earlier site's stylesheet) with
-`src/be-ai.css` on top, its own nav and footer in its own page, and
-`src/chrome.js`, `src/theme.js` and `src/mobile-menu.js` for their
-behaviour. `src/style.css` still holds the earlier marketing pages' rules,
-which no page uses any more.
+built in: `src/style.css` (what the game uses of the earlier site's
+stylesheet) with `src/be-ai.css` on top, its own nav and footer in its own
+page, and `src/chrome.js`, `src/theme.js` and `src/mobile-menu.js` for their
+behaviour. Only the game loads `src/style.css`, and it holds only what the
+game uses: the tokens (`--cp-*`, and the `--g-*` names `src/be-ai.css`
+reads) in both themes, the base, the buttons, the floating nav with its
+phone menu, the headline styles, the hero, the closing and the footer, with
+their rules for narrow windows, reduced motion, reduced transparency and
+more contrast. A rule belongs there only if the game's page
+(`be-ai/index.html`), its scripts, or the burger and menu the build adds to
+its nav use it.
 
 The earlier design's pages and scripts are in the git history (the last
-commit with them is the parent of the one that made Prism the default).
+commit with them is the parent of the one that made Prism the default), and
+so are the rules `src/style.css` had for those pages.
 
 ## The preview
 
