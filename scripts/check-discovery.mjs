@@ -5,13 +5,13 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
 import { ORIGIN, contentRoutes, htmlPath, isStudy, markdownPath } from './lib/discovery.mjs';
-import { NAV, PAGES, localize } from '../src/site.js';
+import { NAV, CONTACT, PAGES, localize } from '../src/site.js';
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? walk(join(dir, entry.name)) : entry.name.endsWith('.html') ? [join(dir, entry.name)] : []);
 const pages = new Map();
-// Design studies (docs/glass-designs.md): previews of public pages. They
-// must stay out of every index, so they are checked for the opposite of what
-// a public page promises, and then left out of everything below.
+// Design previews (docs/glass-designs.md): another look for public pages.
+// They must stay out of every index, so they are checked for the opposite of
+// what a public page promises, and then left out of everything below.
 const studies = [];
 for (const file of walk('dist')) {
   const html = readFileSync(file, 'utf8');
@@ -51,25 +51,27 @@ for (const file of walk('dist')) {
   assert.equal(webpage.url, url.href, `${file}: schema URL matches canonical`);
   assert.equal(webpage.inLanguage, $('html').attr('lang'), `${file}: schema language matches HTML`);
   assert.equal($('meta[property="og:url"]').attr('content'), url.href, `${file}: social URL matches canonical`);
-  for (const language of ['en', 'de']) {
-    const alternate = $(`link[hreflang="${language}"]`).attr('href');
-    if (!alternate) continue;
-    assert.equal($('footer.g-foot .g-lang').length, 1, `${file}: one static language switch in the footer`);
-    assert.equal($(`footer.g-foot .g-lang a[lang="${language}"]`).attr('href'), new URL(alternate).pathname, `${file}: real language link`);
-  }
-  // Every page but the game shares one nav: the same destinations, the
-  // current one marked, and Start free in reach.
+  // Every page but the game shares one chrome (scripts/lib/chrome.mjs): the
+  // same destinations in the page's language, the current one marked, Start
+  // free in reach, one footer, and a real link to the page's other language
+  // wherever it has one.
   if ($('.g-nav').attr('data-nav') !== 'own') {
-    const links = $('.g-nav .g-links a').toArray().map((node) => $(node).attr('href'));
     const de = $('html').attr('lang') === 'de';
-    assert.deepEqual(links, NAV.map((item) => localize(item.path, de ? 'de' : 'en')), `${file}: shared navigation`);
-    assert.ok($('.g-nav .g-links a[aria-current="page"]').length <= 1, `${file}: at most one current page`);
-    assert.equal($('.g-nav .g-nav-free').length, 1, `${file}: Start free in the nav`);
-    assert.equal($('footer.g-foot[data-site-footer] .g-foot-cols').length, 1, `${file}: shared footer`);
-  }
-  if ($('#g-menu').length) {
+    const links = $('header.pz-nav .pz-links a').toArray().map((node) => $(node).attr('href'));
+    assert.deepEqual(links, [...NAV, CONTACT].map((item) => localize(item.path, de ? 'de' : 'en')), `${file}: shared navigation`);
+    assert.ok($('header.pz-nav .pz-links a[aria-current="page"]').length <= 1, `${file}: at most one current page`);
+    assert.equal($('header.pz-nav .pz-nav-free').length, 1, `${file}: Start free in the nav`);
+    assert.equal($('#pz-menu').length, 1, `${file}: one phone menu`);
+    assert.equal($('footer.pz-foot[data-site-footer] .pz-foot-col').length, 3, `${file}: shared footer`);
     const bilingual = Boolean($('link[hreflang="en"]').length && $('link[hreflang="de"]').length);
-    assert.equal($('#g-menu .g-lang').length, bilingual ? 1 : 0, `${file}: mobile languages match available translations`);
+    assert.equal($('footer.pz-foot .pz-lang').length, bilingual ? 1 : 0, `${file}: one static language switch in the footer`);
+    assert.equal($('#pz-menu .pz-lang').length, bilingual ? 1 : 0, `${file}: mobile languages match available translations`);
+    for (const language of bilingual ? ['en', 'de'] : []) {
+      const alternate = new URL($(`link[hreflang="${language}"]`).attr('href')).pathname;
+      for (const place of ['footer.pz-foot', '#pz-menu']) assert.equal($(`${place} .pz-lang a[lang="${language}"]`).attr('href'), alternate, `${file}: real language link`);
+    }
+  } else {
+    assert.equal($('link[rel="alternate"][hreflang]').length, 0, `${file}: a page with its own nav has no language twin to link`);
   }
   const md = `dist${markdownPath(url.pathname)}`;
   assert.ok(existsSync(md), `${file}: Markdown copy`);

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { contentPages } from '../../content/pages.js';
 import { renderNav, renderMenu, renderFooter, languageLinks } from './chrome.mjs';
+import { fillPartials } from './partials.mjs';
+import { SIGN_UP } from '../../src/site.js';
 
 export const ORIGIN = 'https://ocur.ai';
 const sourceHome = load(readFileSync(new URL('../../index.html', import.meta.url), 'utf8'));
@@ -24,7 +26,7 @@ function resourceLinks(lang) {
   return contentRoutes.filter((page) => page.lang === lang).map((page) => `<a href="${page.path}">${escape(page.label)}</a>`).join('');
 }
 
-// A design study (docs/glass-designs.md) is a preview of a public page, not
+// A design preview (docs/glass-designs.md) is a preview of a public page, not
 // a public page: it keeps its own nav and footer, points its canonical URL at
 // the page it previews and asks not to be indexed. Nothing here adds to it.
 export const isStudy = ($) => $('html').attr('data-study') !== undefined;
@@ -55,19 +57,21 @@ export function enrichPage(html) {
   const de = $('link[rel="alternate"][hreflang="de"]').attr('href');
   const alternates = en && de ? { en, de } : null;
   const path = new URL(url).pathname;
-  const nav = $('.g-nav');
-  nav.removeClass('lg glare');
-  if (nav.length && nav.attr('data-nav') !== 'own') {
-    // The shared chrome (scripts/lib/chrome.mjs): one nav, one phone menu and
-    // one footer for every page, in the page's language.
+  // The shared chrome (scripts/lib/chrome.mjs): one nav, one phone menu and
+  // one footer for every page, in the page's language.
+  const nav = $('header.pz-nav');
+  if (nav.length) {
     nav.html(renderNav(lang, path));
-    $('#g-menu').remove();
+    $('#pz-menu').remove();
     nav.after(renderMenu(lang, path, alternates));
     $('footer[data-site-footer]').html(renderFooter(lang, alternates));
-  } else if (nav.length && !$('#g-menu').length) {
-    // A page with its own nav (the game) still gets the phone menu.
-    nav.append(`<button class="g-burger" type="button" aria-label="${lang === 'de' ? 'Menü' : 'Menu'}" aria-expanded="false" aria-controls="g-menu"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>`);
-    nav.after(`<div class="g-menu" id="g-menu" hidden><nav class="g-menu-links" aria-label="${lang === 'de' ? 'Menü' : 'Menu'}">${nav.find('.g-links').html() || ''}</nav><div class="g-menu-foot"></div></div>`);
+  }
+  // The game keeps a nav of its own, and still gets a phone menu.
+  const own = $('.g-nav[data-nav="own"]');
+  own.removeClass('lg glare');
+  if (own.length && !$('#g-menu').length) {
+    own.append(`<button class="g-burger" type="button" aria-label="${lang === 'de' ? 'Menü' : 'Menu'}" aria-expanded="false" aria-controls="g-menu"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>`);
+    own.after(`<div class="g-menu" id="g-menu" hidden><nav class="g-menu-links" aria-label="${lang === 'de' ? 'Menü' : 'Menu'}">${own.find('.g-links').html() || ''}</nav><div class="g-menu-foot"></div></div>`);
   }
 
   const title = $('title').text();
@@ -100,24 +104,37 @@ export function enrichPage(html) {
   // the shared footer lists them in its first column.
   $('.d-resource-links').remove();
   $('.g-foot:not([data-site-footer])').append(`<nav class="d-resource-links" aria-label="${lang === 'de' ? 'Produkt und Anwendungsfälle' : 'Product and use cases'}">${resourceLinks(lang)}</nav>`);
-  // The product page ends with a closer look at specific jobs.
-  $('.d-resources').remove();
+  // The product page ends with a closer look at specific jobs: the guides,
+  // as one more plain list before the last word.
+  $('.pz-guides').remove();
   if (path === productPath(lang)) {
-    const cards = contentRoutes.filter((page) => page.lang === lang).map((page) => `<a class="d-card lg" href="${page.path}"><h3>${escape(page.label)}</h3><p>${escape(page.description)}</p><span>${lang === 'de' ? 'Mehr erfahren' : 'Explore the workflow'} →</span></a>`).join('');
-    $('.g-final').before(`<section class="d-resources" aria-labelledby="d-resources-title"><div class="g-wrap"><h2 id="d-resources-title">${lang === 'de' ? 'Ein genauerer Blick auf die Arbeit.' : 'A closer look at the work.'}</h2><p>${lang === 'de' ? 'Was du verbinden kannst und wie du mit einer konkreten Aufgabe beginnst.' : 'What you can connect, and how to start with a specific job.'}</p><div class="d-grid">${cards}</div></div></section>`);
+    const german = lang === 'de';
+    const rows = contentRoutes.filter((page) => page.lang === lang).map((page, index) => `<li><a class="pz-row" href="${page.path}"><span class="pz-row-n">${String(index + 1).padStart(2, '0')}</span><div class="pz-row-t"><p class="pz-row-k">${german ? 'Leitfaden' : 'Guide'}</p><h3>${escape(page.label)}</h3></div><p class="pz-row-p">${escape(page.description)}</p><svg class="pz-i pz-row-i" aria-hidden="true"><use href="#i-arrow-right" /></svg></a></li>`).join('');
+    $('.pz-final').before(`<section class="pz-sec pz-guides" id="guides" data-lens="right" aria-labelledby="pz-guides-title">
+        <header class="pz-head">
+          <p class="pz-label">${german ? 'Zum Weiterlesen' : 'Read on'}</p>
+          <h2 class="pz-h2" id="pz-guides-title">${german ? 'Ein genauerer Blick <span class="pz-dim">auf die Arbeit.</span>' : 'A closer look <span class="pz-dim">at the work.</span>'}</h2>
+          <p class="pz-lede">${german ? 'Was du verbinden kannst und wie du mit einer konkreten Aufgabe beginnst.' : 'What you can connect, and how to start with a specific job.'}</p>
+        </header>
+        <ul class="pz-rows">${rows}</ul>
+      </section>
+
+      `);
   }
   return $.html();
 }
 
-export function renderContentPage(page, assetTags = '<script type="module" src="/src/legal.js"></script>') {
+// A product guide (content/pages.js), drawn as a reading page: the same
+// head, chrome and stylesheet as the hand-written legal pages
+// (src/prism/reading.css).
+export function renderContentPage(page, assetTags = '<script type="module" src="/src/prism/reading.js"></script>') {
   const { lang, path, sibling, title, description, heading, intro, sections } = page;
   const de = lang === 'de';
   const home = homePath(lang);
   const locale = de ? 'de_DE' : 'en_US';
-  // Same theme, layout, scripts and brand as the existing reading pages.
-  return enrichPage(`<!doctype html><html lang="${lang}"><head>
+  return enrichPage(fillPartials(`<!doctype html><html lang="${lang}"><head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#060608" /><meta name="application-name" content="Ocur" />
+    <meta name="application-name" content="Ocur" />
     <title>${escape(title)}</title><meta name="description" content="${escape(description)}" />
     <link rel="canonical" href="${canonicalUrl(path)}" />
     <link rel="alternate" hreflang="en" href="${canonicalUrl(sibling)}" />
@@ -131,30 +148,26 @@ export function renderContentPage(page, assetTags = '<script type="module" src="
     <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:site" content="@ocur_ai" />
     <meta name="twitter:title" content="${escape(title)}" /><meta name="twitter:description" content="${escape(description)}" />
     <meta name="twitter:image" content="${ORIGIN}/og${de ? '-de' : ''}.jpg?v=3" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" href="/logo.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-    <script>try{var t=localStorage.getItem('ocur-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+    <!-- @include partials/prism-head.html -->
     ${assetTags}
-  </head><body class="g d-page"><div class="g-grain" aria-hidden="true"></div>
-    <header class="g-nav" id="g-nav"></header>
-    <main class="l-page"><div class="l-glow" aria-hidden="true"></div><div class="g-wrap">
-      <nav class="d-breadcrumb" aria-label="${de ? 'Seitenpfad' : 'Breadcrumb'}"><a href="${home}">${de ? 'Startseite' : 'Home'}</a> / <a href="${productPath(lang)}">${de ? 'Produkt' : 'Product'}</a> / <span aria-current="page">${escape(page.label)}</span></nav>
+  </head><body class="pz pz-read">
+    <!-- @include partials/prism-read-chrome.html -->
+    <main class="l-page l-guide"><div class="l-wrap">
+      <nav class="l-crumbs" aria-label="${de ? 'Seitenpfad' : 'Breadcrumb'}"><a href="${home}">${de ? 'Startseite' : 'Home'}</a> / <a href="${productPath(lang)}">${de ? 'Produkt' : 'Product'}</a> / <span aria-current="page">${escape(page.label)}</span></nav>
       <div class="l-head"><p class="l-eyebrow">${escape(page.label)}</p><h1 class="l-h1">${escape(heading)}</h1><p class="l-lede">${escape(intro)}</p></div>
-      <div class="l-layout"><nav class="l-toc lg" aria-label="${de ? 'Inhalt' : 'Contents'}"><h2>${de ? 'Inhalt' : 'Contents'}</h2><ol>${sections.map(([label], index) => `<li><a href="#section-${index + 1}">${escape(label)}</a></li>`).join('')}</ol></nav>
+      <div class="l-layout"><nav class="l-toc pz-glass" aria-label="${de ? 'Inhalt' : 'Contents'}"><h2>${de ? 'Inhalt' : 'Contents'}</h2><ol>${sections.map(([label], index) => `<li><a href="#section-${index + 1}">${escape(label)}</a></li>`).join('')}</ol></nav>
       <article class="l-prose">${sections.map(([label, body], index) => `<section id="section-${index + 1}"><h2>${escape(label)}</h2>${body}</section>`).join('')}
-      <div class="d-cta lg"><h2>${de ? 'Mit einer Aufgabe beginnen.' : 'Start with one job.'}</h2><p>${de ? 'Der kostenlose Tarif ist für Einzelpersonen ohne Bewerbung und ohne Kreditkarte zugänglich. Geplante Arbeit und Telefonfunktionen benötigen einen passenden kostenpflichtigen Tarif.' : 'The free solo plan is open without an application or credit card. Scheduled work and phone features need a suitable paid plan.'}</p><a class="g-btn" href="https://app.ocur.ai/?auth=sign-up">${de ? 'Kostenlos starten' : 'Start free'}</a></div></article></div>
+      <div class="l-cta"><h2>${de ? 'Mit einer Aufgabe beginnen.' : 'Start with one job.'}</h2><p>${de ? 'Der kostenlose Tarif ist für Einzelpersonen ohne Bewerbung und ohne Kreditkarte zugänglich. Geplante Arbeit und Telefonfunktionen benötigen einen passenden kostenpflichtigen Tarif.' : 'The free solo plan is open without an application or credit card. Scheduled work and phone features need a suitable paid plan.'}</p><a class="pz-btn" href="${SIGN_UP}"><span>${de ? 'Kostenlos starten' : 'Start free'}</span></a></div></article></div>
     </div></main>
-    <footer class="g-foot" data-site-footer></footer>
-  </body></html>`);
+    <footer class="pz-foot" data-site-footer></footer>
+  </body></html>`));
 }
 
 export function pageMarkdown(html) {
   const $ = load(html);
   const url = $('link[rel="canonical"]').attr('href');
   const main = $('main').clone();
-  main.find('script, style, svg, form, nav, footer, button, .d-resources, .g-glow, .l-glow').remove();
+  main.find('script, style, svg, form, nav, footer, button, [aria-hidden="true"], .pz-guides').remove();
   const inline = (node) => {
     if (node.type === 'text') return node.data.replace(/\s+/g, ' ');
     const value = (node.children || []).map(inline).join('');

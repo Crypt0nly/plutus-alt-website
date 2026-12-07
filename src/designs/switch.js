@@ -1,15 +1,15 @@
 // Design preview: the bar at the very top of a marketing page that switches
-// between the current design and the glass designs built from scratch, Prism
-// and Flute. See docs/glass-designs.md.
+// between the site's design ("Current") and Flute, the other glass design.
+// See docs/glass-designs.md.
 //
-// A glass design has markup of its own, so it lives on pages of its own
-// (/prism, /flute). Choosing one is a navigation to the same page there, and
-// choosing "Current" from one is a navigation back. Nothing restyles a page
+// A design under preview has markup of its own, so it lives on pages of its
+// own (/flute). Choosing it is a navigation to the same page there, and
+// choosing "Current" from it is a navigation back. Nothing restyles a page
 // in place, so there is no design to store: the one thing kept is that the
 // visitor has seen the bar, so that it is still there after the way back.
 
 const KEY = 'ocur-design';
-export const STUDIES = ['prism', 'flute'];
+export const STUDIES = ['flute'];
 export const DESIGNS = ['current', ...STUDIES];
 const STUDY_PAGES = ['/', '/product', '/pricing', '/faq', '/contact'];
 
@@ -21,19 +21,19 @@ export const activeDesign = () => {
 const bare = (path) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
 const studyOf = (path) => STUDIES.find((study) => path === `/${study}` || path.startsWith(`/${study}/`));
 
-// /prism/pricing → /pricing
-export function classicPath(pathname) {
+// /flute/pricing → /pricing
+export function sitePath(pathname) {
   const path = bare(pathname);
   const study = studyOf(path);
   if (!study) return path;
   return path === `/${study}` ? '/' : path.slice(study.length + 1);
 }
 
-// /pricing → /prism/pricing, and /prism/pricing → /flute/pricing. A glass
-// design is English only, so a German page goes to its English twin; a page
-// the design does not draw goes to its home page.
+// /pricing → /flute/pricing. A preview is English only, so a German page
+// goes to its English twin; a page the preview does not draw goes to its
+// home page.
 export function studyPath(study, pathname) {
-  let path = classicPath(pathname);
+  let path = sitePath(pathname);
   if (path === '/de') path = '/';
   else if (path.startsWith('/de/')) path = path.slice(3);
   if (!STUDY_PAGES.includes(path)) path = '/';
@@ -66,11 +66,11 @@ function choose(design) {
   }
   // back to the current design, with the bar still there
   remember(true);
-  location.assign(classicPath(location.pathname));
+  location.assign(sitePath(location.pathname));
 }
 
-// Closing takes the bar away and, from a glass design, goes back to the
-// current one. On ocur.ai the bar stays away until a page is opened with
+// Closing takes the bar away and, from a preview, goes back to the site's
+// design. On ocur.ai the bar stays away until a page is opened with
 // ?design=… again; on a preview or a local build it returns with the next
 // page, since that is what it is for.
 function close(bar) {
@@ -81,7 +81,7 @@ function close(bar) {
     } catch {
       /* ignore */
     }
-    location.assign(classicPath(location.pathname));
+    location.assign(sitePath(location.pathname));
     return;
   }
   cleanUrl();
@@ -93,7 +93,7 @@ export function initDesignSwitch({ onPick } = {}) {
   const root = document.documentElement;
   const bar = document.getElementById('dz-bar');
   if (!bar) return;
-  // closed a moment ago from a glass design: stay closed for this page
+  // closed a moment ago from a preview: stay closed for this page
   let closed = false;
   try {
     closed = sessionStorage.getItem('ocur-design-closed') === '1';

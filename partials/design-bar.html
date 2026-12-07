@@ -1,12 +1,11 @@
     <!-- The design preview bar (docs/glass-designs.md): switches between the
-         current design and the two glass designs built from scratch on pages
-         of their own, Prism (/prism) and Flute (/flute). Hidden unless the
-         head script asks for it (html[data-design-bar]). -->
+         site's design and Flute, the other glass design, which is drawn on
+         pages of its own (/flute). Hidden unless the head script asks for it
+         (html[data-design-bar]). -->
     <aside class="dz-bar" id="dz-bar" aria-label="Design preview" hidden>
       <span class="dz-bar-label">Design preview</span>
       <div class="dz-bar-seg" role="group" aria-label="Choose a design">
         <button type="button" data-design-pick="current">Current</button>
-        <button type="button" data-design-pick="prism">Prism <span>glass</span></button>
         <button type="button" data-design-pick="flute">Flute <span>glass</span></button>
       </div>
       <button type="button" class="dz-bar-close" aria-label="Close the design preview" title="Close the design preview">

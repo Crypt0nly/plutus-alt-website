@@ -62,6 +62,11 @@ function discoveryPages() {
 //   privacy/, terms/    → the legal pages (ocur.ai/privacy, ocur.ai/terms)
 //   de/privacy/, de/terms/ → their German twins, plus de/impressum/ (§5 DDG)
 //   data/, de/data/     → "Where your data goes": which service receives what
+//   flute/…             → a design preview (docs/glass-designs.md)
+//
+// The marketing pages run src/prism/main.js (the site's design, with its
+// lens and motion); the legal and reading pages run the light
+// src/prism/reading.js; the game has an entry and a look of its own.
 //
 // The legal pages are hand-written HTML rather than prerendered from the
 // dictionary: they're long-form prose that changes on its own schedule, and
@@ -102,14 +107,8 @@ export default defineConfig({
         impressumDe: resolve(__dirname, 'de/impressum/index.html'),
         data: resolve(__dirname, 'data/index.html'),
         dataDe: resolve(__dirname, 'de/data/index.html'),
-        // Prism: a glass design built from scratch, as a preview on pages of
-        // its own (docs/glass-designs.md). Not indexed, not in the sitemap.
-        prism: resolve(__dirname, 'prism/index.html'),
-        prismProduct: resolve(__dirname, 'prism/product/index.html'),
-        prismPricing: resolve(__dirname, 'prism/pricing/index.html'),
-        prismFaq: resolve(__dirname, 'prism/faq/index.html'),
-        prismContact: resolve(__dirname, 'prism/contact/index.html'),
-        // Flute: the second glass design, on pages of its own in the same way.
+        // Flute: a second glass design, as a preview on pages of its own
+        // (docs/glass-designs.md). Not indexed, not in the sitemap.
         flute: resolve(__dirname, 'flute/index.html'),
         fluteProduct: resolve(__dirname, 'flute/product/index.html'),
         flutePricing: resolve(__dirname, 'flute/pricing/index.html'),

@@ -1,8 +1,8 @@
-// Dark/light theme. The inline <head> script resolves the theme before
-// first paint (stored choice → OS preference → dark); this module renders
-// the toggle and keeps the browser's theme colour in step. The choice
-// persists in localStorage under the ocur-theme key. (The glass designs on
-// pages of their own keep their own choice: docs/glass-designs.md.)
+// Dark/light theme for the game (/be-ai). The inline <head> script resolves
+// the theme before first paint (stored choice → OS preference → dark); this
+// module renders the toggle and keeps the browser's theme colour in step.
+// The choice persists in localStorage under the ocur-theme key, the one the
+// rest of the site uses (src/prism/chrome.js), so it carries across.
 
 import { currentLang } from './i18n.js';
 

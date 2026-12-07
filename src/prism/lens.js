@@ -1,5 +1,5 @@
 // Prism's lens: one polished disc of clear glass, drawn in WebGL on a canvas
-// that is fixed behind the whole page (docs/glass-designs.md). It is meant to
+// that is fixed behind the whole page (docs/site-design.md). It is meant to
 // be the calm thing on the page: a true circle that never wobbles, and that
 // glides to its place without ever overshooting it.
 //

@@ -1,14 +1,14 @@
 # Ocur — the AI operating system for companies
 
 The Ocur marketing site: five short pages — Home, Product, Pricing, FAQ and
-Contact — with one shared nav and footer. Home opens on what Ocur is, both
-doors in, and Ocur visibly at work — a live deck of real jobs, no scrolling
-needed ([docs/hero.md](docs/hero.md)); everything is drawn in the **Ocur app
-language** — the design approved for plutus-cloud's apps
-(`skills/ocur-design-language`): neutral reading surfaces, restrained blue
-actions, floating glass controls and calm, large type — with GSAP scroll
-choreography on top ([docs/site-design.md](docs/site-design.md)). Built with
-Vite, vanilla JS, and vanilla CSS.
+Contact — with one shared nav and footer, in English and German. Home opens
+on what Ocur is and both doors in; a scroll further, Ocur is visibly at
+work. Everything is drawn in **Prism**, a glass design made for the site:
+ink on an empty canvas, clear panes that frost what passes behind them, and
+one lens of glass that carries all the colour
+([docs/site-design.md](docs/site-design.md)). Built with Vite, vanilla JS
+and vanilla CSS, with GSAP for motion and one small WebGL canvas for the
+lens.
 
 > The product: *Ocur — the AI operating system for companies.* It plugs
 > into the platforms a company already runs on (email, calendar, files,
@@ -29,39 +29,30 @@ Vite, vanilla JS, and vanilla CSS.
 ## Site tour
 
 The site used to be one long page whose nav jumped between seven sections.
-It is now five pages, each with one job; the nav names three of them
+It is now five pages, each with one job
 ([docs/site-design.md](docs/site-design.md) → Structure of the site).
 
-1. **Home** (`/`, `index.html`) — the opening: "Less busywork. *More
-   business.*", one sentence on what Ocur is, **Start free** beside *Book a
-   demo*, and Ocur at work: a deck of Ocur windows, one real job each —
-   chasing overdue invoices, answering leads, taking calls, a weekday
-   autopilot ([docs/hero.md](docs/hero.md)). Under the buttons: *Free plan ·
-   No credit card*. With motion the page rises over it as one sheet: *You
-   keep the say* (`#control` — asks before anything important, every action
-   on the record, only what you connect, your data stays yours, with a link
-   to `/data`; each claim is one the FAQ and privacy policy already make),
-   the product family (Ocur, oDrops, oWorlds — the oWorlds view is a render
-   of the current 3D office with two doors, *Start free with Olive* into
-   oWorlds sign-up and the public demo world, see
-   [docs/product-visuals.md](docs/product-visuals.md) and *The oWorlds door*
-   below), the
-   connectors ("Works inside the tools your company already runs on.", a
-   small solar system of the connectors, with a link to `/integrations`),
-   three cards to Product, Pricing and the FAQ, and the closing card.
-2. **Product** (`/product`) — a page head ("One Ocur for the work *across
-   your company.*"), then the pinned demo "Delegate it. *Watch it happen.*":
-   an Ocur window plays a four-scene story as you scroll — the ask typed
-   live ("40 units short — sort it out with the supplier"), the facts and a
-   real phone call, the deal waiting for your OK, the payoff report (€312
-   recovered). Outbound calling is a real shipped capability (plutus-cloud's
-   `phone_service.py`). Without motion it shows the payoff. Then the ledgers
-   (`#system`, "Other AI answers. *Ocur keeps the books.*"), the eleven
-   feature tiles (`#features`) — both end in *Start free* and *Book a demo*
-   (`.g-inline-cta`), so the long page has a way in before its end —
-   "Your first ten minutes" (`#start`), a closer
-   look at the reading pages (integrations and two use cases, added by the
-   build) and the closing card.
+1. **Home** (`/`, `index.html`) — the opening: "Less busywork. More
+   business.", drawn in the lens canvas so the glass can bend it (the real
+   heading stays in the page), one sentence on what Ocur is, and **Start
+   free** beside *Book a demo*. Then one statement lit word by word; *Ocur
+   at work* ("Delegate it. Watch it happen."), one pane of glass that plays
+   four real jobs on its own — chasing overdue invoices, answering leads,
+   taking calls, a weekday autopilot; *You keep the say* (`#control` — asks
+   before anything important, every action on the record, only what you
+   connect, your data stays yours, with a link to `/data`; each claim is one
+   the FAQ and privacy policy already make); the tools ("Works inside the
+   tools your company already runs on.", thirteen integrations circling the
+   lens, with a link to `/integrations`); the product family (Ocur, oDrops,
+   oWorlds, each with its own door: *Try Ocur free*, *Meet your Drops*,
+   *Walk through the demo world*); and the last word.
+2. **Product** (`/product`) — a page head ("One Ocur for the work across
+   your company."), the work window again (`#demo`), then the ledgers as a
+   list (`#system`, "Other AI answers. Ocur keeps the books."), the eleven
+   features on one sheet of glass (`#features`, "One system. Every job."),
+   "Your first ten minutes" (`#start`, a line that fills in as the steps are
+   read), a closer look at the reading pages (integrations and two use
+   cases, added by the build) and the last word.
 3. **Pricing** (`/pricing`) — two ladders behind one switch ("Just me" /
    "My company"), because the two are priced on different units. **Solo**:
    Free (1.5M credits, 2 Drops) / Starter $29 (3M, 10 Drops) / Pro $149
@@ -73,7 +64,7 @@ It is now five pages, each with one job; the nav names three of them
    unlimited human members, plus an extras row (+1 AI worker $199/mo, $100
    per +10M credits, Enterprise). Every paid card's button buys that plan
    (see *Pricing buttons buy* below); each company card's *Get Team /
-   Growth / Scale* sits over a quiet *or talk to us first →* (the contact
+   Growth / Scale* sits over a quiet *or talk to us first* (the contact
    form with the plan).
    The *What's an AI worker?* note and a *Not ready for a company plan?*
    line (start free, or talk to us about a pilot) sit inside the company
@@ -90,18 +81,19 @@ It is now five pages, each with one job; the nav names three of them
    cost-weighted by model and media, and renew monthly even with annual
    billing. When updating pricing, use those cards as the source of truth
    and update both `pricing/index.html` and `src/strings.de.js` together.
-4. **FAQ** (`/faq`) — eleven `<details>` accordions in three groups
-   (getting started; how Ocur works; your company and your data) beside a
-   sticky head with a *Book a demo* card.
-5. **Contact** (`/contact`) — "Talk to us. *Or see it live first.*": the
-   *Talk to us* form beside *What happens next* and the founder's booking
-   page — see [Talk to us](#talk-to-us-the-contact-form).
+4. **FAQ** (`/faq`) — eleven `<details>` questions in three groups
+   (getting started; how Ocur works; your company and your data), each
+   beside a heading that stays while its questions pass, and a *Book a
+   demo* card at the end.
+5. **Contact** (`/contact`) — "Talk to us. Or see it live first.": the
+   *Talk to us* form beside the founder's booking page and *What happens
+   next* — see [Talk to us](#talk-to-us-the-contact-form).
 
-Every page but Contact ends with the same closing card: "Run the company.
-*Not the busywork.*" → **Start free**, with *Book a live demo* and *Talk to
-us* beneath it. Shared parts of the pages live in `partials/` (the head
-bits, the icon sprite and the closing card), included at build time with
-`<!-- @include partials/… -->`.
+Every page but Contact ends with the same last word: "Run the company. Not
+the busywork." → **Start free**, with *Book a live demo* and *Talk to us*
+beside it. Shared parts of the pages live in `partials/` (the head bits, the
+icon sprite, the work window, the tools and the last word), included at
+build time with `<!-- @include partials/… -->`.
 
 ## Book a demo
 
@@ -109,15 +101,14 @@ For anyone who'd rather see Ocur first. Every door leads to one
 destination: the founder's booking page, which is Ocur's own calendar
 feature served by the app backend (`https://api.ocur.ai/api/book/<slug>` —
 see plutus-cloud's `calendar.py`; the link's title, length and video-call
-location are edited in the app, not here). The doors: the nav (`nav`), the
-phone menu (`menu`), the opening (`hero`), the product page's chapter
-ends (`product-system`, `product-features`), the FAQ's side card and answer
-(`faq-side`, `faq`), the contact page (`contact`), the closing card
-(`final`) and the footer (`footer`).
+location are edited in the app, not here). The doors: the phone menu
+(`menu`), the opening (`hero`), the FAQ's answer and card (`faq`,
+`faq-side`), the contact page (`contact`), the last word (`final`) and the
+footer (`footer`).
 
 Every door opens in a new tab and carries `data-book="<placement>"`, which is
 what the analytics key on: PostHog gets `book_demo_click` with the placement
-(`src/chrome.js`), and X Ads gets a `book_demo` conversion through the same
+(`src/prism/chrome.js`), and X Ads gets a `book_demo` conversion through the same
 dual-fire path as Start free (`src/xads.js`; event id
 `VITE_X_EVENT_ID_BOOK_DEMO` / `X_EVENT_ID_BOOK_DEMO`, dormant until set). The
 href is repeated on every link on purpose — the pages have to work with no
@@ -182,18 +173,21 @@ the prerender so a no-JS post comes back to the German page.
 
 ## Tech notes
 
-- **Vite** build, five marketing pages sharing one entry (`src/main.js`),
-  plus the reading pages and the game; **vanilla JS** + a motion stack of
-  **GSAP + ScrollTrigger + SplitText**. Vanilla CSS, with the design tokens
-  (the app's `--cp-*` palette) at the top of `src/style.css`.
-- Fonts: the system stack first (SF Pro on Apple devices, as in the app),
-  Inter from Google Fonts elsewhere. JetBrains Mono remains for the game's
-  small print.
+- **Vite** build, five marketing pages sharing one entry
+  (`src/prism/main.js`), the reading pages sharing a lighter one
+  (`src/prism/reading.js`), plus the game; **vanilla JS** + a motion stack
+  of **GSAP + ScrollTrigger + SplitText** and a small WebGL canvas for the
+  lens (`src/prism/lens.js`). Vanilla CSS, with the design tokens (`--pz-*`)
+  at the top of `src/prism/prism.css`.
+- Fonts: Host Grotesk for everything read, Geist Mono for labels and
+  numbers, both from Google Fonts. The game keeps the faces it was built
+  with.
 - **Analytics & ads**: PostHog product analytics, lazy-loaded and env-gated
   (`VITE_POSTHOG_KEY`, see `src/analytics.js`), cookie-free with memory-only
-  persistence. The **X Ads conversion pixel** (`reji3`) sits inline in every
-  page's `<head>` (all seven HTML entry points — `/de/` inherits it through
-  the prerender), verbatim from X Ads Manager and deliberately not
+  persistence. The **X Ads conversion pixel** (`reji3`) sits inline in the
+  `<head>` of the marketing pages and the legal pages
+  (`partials/x-pixel.html`; `/de/…` inherits it through the prerender) and
+  of the game, verbatim from X Ads Manager and deliberately not
   host-gated: X's Pixel Helper and Events Manager can then verify the
   install on previews and localhost too (an earlier hostname guard made the
   helper report "script detected but no pixel fired" on non-prod hosts).
@@ -215,10 +209,9 @@ the prerender so a no-JS post comes back to the German page.
   twclid but are not conversions.
 - **Sign-up clicks and campaigns**: every link into sign-up fires PostHog's
   `signup_click` with its `placement` (nav, menu, hero, products,
-  pricing-card, pricing-pilot, pricing-faq, product-system,
-  product-features, final, footer, …), the `plan` and `interval` it carries,
-  the `product` (`ocur` or `oworlds`, with the `drop` for oWorlds) and the
-  visit's campaign tags (`src/chrome.js`). Demo links (`data-demo`) fire
+  pricing-card, pricing-pilot, pricing-faq, final, footer, guide, …), the
+  `plan` and `interval` it carries, the `product` (`ocur` or `oworlds`) and
+  the visit's campaign tags (`src/prism/chrome.js`). Demo links (`data-demo`) fire
   `demo_click` with their product and placement. `src/attribution.js`
   keeps `utm_*` tags from the landing URL for the tab (sessionStorage) and
   adds them to every link into the products (app.ocur.ai, oworlds.ai), so a
@@ -228,27 +221,22 @@ the prerender so a no-JS post comes back to the German page.
   anything — is opt-in with `VITE_POSTHOG_COOKIELESS=always`, after
   cookieless tracking is enabled in the PostHog project.
 - **Motion gates behind `html.motion`** (set in `<head>` unless the visitor
-  prefers reduced motion), and every hidden starting state below the
-  opening is set by GSAP, never by CSS, so the page reads fine without JS or
-  with reduced motion. The opening's own entrance is paint-time CSS that
-  never hides its headline. The opening's deck holds its first job,
-  finished (the chips still switch jobs without motion); the pinned demo
-  falls back to its end state (with or without JS); the connector orbits
-  stop; counters show their final values; the opening stops holding still
-  under the sheet.
-- **Glass for controls, cards for content** (the app's rule): the nav
-  capsule — whose lens marks the current page and slides to the next one
-  between pages — the phone menu and the segmented controls use the app's
-  glass recipe; everything you read sits on opaque cards.
-- **Themes**: a sun/moon toggle in the footer and the phone menu switches between the app's
-  light (white cards on `#f2f2f7`) and dark (charcoal on black) palettes,
-  persisted in localStorage (`ocur-theme`), with `prefers-color-scheme` as
-  the first-visit default. Colours flow through the `--cp-*` tokens at the
-  top of `src/style.css`, copied from plutus-cloud's
-  `skills/ocur-design-language/references/reading-tokens.css`; the older
-  `--g-*` names remain as aliases for the reading pages and the game. The
-  opening, the closing card and the autopilot tile are dark islands
-  (`.o-dark`) in either theme.
+  prefers reduced motion). A hidden starting state only exists under that
+  class or is set by the script, so a page reads without JS or with reduced
+  motion: the lens stands still, the work window shows its first job
+  finished (the tabs still switch jobs), the tools sit in rows instead of
+  circling, counters show their final values and nothing is pinned. Without
+  WebGL the headline is ordinary text and the lens is a still disc drawn in
+  CSS.
+- **One pane rule**: a pane of glass never sits inside another pane, and
+  nothing that contains a pane is ever faded or filtered — either would
+  leave it with nothing behind it to frost.
+- **Themes**: a sun/moon button in the nav and the footer switches between
+  the light canvas (`#f4f4f6`) and the dark one (`#060608`), persisted in
+  localStorage (`ocur-theme`), with `prefers-color-scheme` deciding until
+  the visitor does. Colours flow through the `--pz-*` tokens at the top of
+  `src/prism/prism.css`; every value in the lens's shader has a light and a
+  dark side.
 - **Localisation**: every marketing page has a real prerendered German
   twin — `npm run build` runs `scripts/prerender-de.mjs`, which applies the
   dictionary in `src/strings.de.js` (CSS selector → replacement HTML) to
@@ -260,8 +248,8 @@ the prerender so a no-JS post comes back to the German page.
   `src/i18n.js` only routes: German-language browsers landing on an English
   page are sent to its German twin (`navigator.languages`, deliberately not
   geo-IP), a shared `/de/…` link is respected as-is, and the EN | DE switch
-  in the footer is a pair of real links whose choice persists in
-  localStorage (`ocur-lang`) and beats browser language. `?lang=de`
+  in the footer and the phone menu is a pair of real links whose choice
+  persists in localStorage (`ocur-lang`) and beats browser language. `?lang=de`
   force-applies German client-side on the dev server, where `/de/…` doesn't
   exist.
 
@@ -277,9 +265,10 @@ image, `og:url`, `og:site_name` and `og:locale`:
 | `ocur.ai/de/` | `public/og-de.jpg` |
 | `ocur.ai/be-ai` | `public/be-ai-og.png` |
 
-The cards are rendered from HTML through Playwright's Chromium — the real
-stage-and-app look, not a hand-rolled bitmap — and the outputs are committed,
-so the production build never touches them:
+The cards are rendered from HTML through Playwright's Chromium and the
+outputs are committed, so the production build never touches them. The two
+home cards still show the look the site had before Prism; they have not
+been redrawn yet:
 
 ```bash
 npm i -D playwright && npm run gen:og     # all three
@@ -341,13 +330,15 @@ production:
 - `/` with a German `Accept-Language` and no preference cookie → 307 to
   `/de`.
 - An explicit EN/DE choice is stored in the `ocur-lang` cookie (set by the
-  nav toggle) and wins in both directions.
+  language switch) and wins in both directions.
 - A deliberately opened `/de` link with no stored preference is served
   as-is.
 - `www.ocur.ai` permanently redirects to `ocur.ai`, preserving the path
   and query string. `trailingSlash: false` consolidates `/de/` into `/de`
   and normalizes the other directory pages the same way.
 - `/assets/*` (hashed filenames) are served immutable for a year.
+- `/prism` and `/prism/…`, where the design was previewed before it became
+  the site's, redirect to the public pages.
 - `/be-ai/api/*` is rewritten (proxied) to `api.ocur.ai/api/be-ai/*` so the
   game's interactive parts run on the app backend while the page itself stays
   on the marketing site (see the `/be-ai` section above).
@@ -441,10 +432,11 @@ that matters is `/be-ai → app.ocur.ai` CTR.
 HTML entry points, not dictionary-prerendered like `/de/`: they're long-form
 prose on their own schedule, and `/privacy` has to answer with a real policy at
 exactly that URL because that's the privacy policy URL registered on Ocur's
-Google OAuth consent screen. They share the design system through
-`src/legal.js` (`style.css` + `legal.css`, theme and EN|DE chrome, no GSAP), and
-the EN|DE switch reads the page's own `hreflang` alternates, so it lands on the
-translation of the page you're reading rather than the home page.
+Google OAuth consent screen. They share the site's design through
+`src/prism/reading.js` (`prism.css` + `reading.css`, the same nav, menu and
+footer, no lens and no GSAP), and the EN|DE switch reads the page's own
+`hreflang` alternates, so it lands on the translation of the page you're
+reading rather than the home page.
 
 Google rejected Ocur's first verification attempt for exactly the failures this
 setup now prevents, so `npm run build` ends with `scripts/check-legal.mjs`,
@@ -455,8 +447,8 @@ placeholders are still unfilled.
 
 The German side additionally carries an **Impressum** at `/de/impressum` (§ 5
 DDG — the company's principal place of business is in Wolfsburg). It's linked
-from every German page; the home page link is appended by
-`scripts/prerender-de.mjs`, since the English page has no counterpart.
+from the footer of every German page (`scripts/lib/chrome.mjs`); the English
+footer has no counterpart.
 
 `docs/google-oauth-verification.md` has the rest: the operator details as
 published, the scope-by-scope justifications, the exact values for the consent
@@ -465,10 +457,10 @@ screen, and the items that have to be set outside this repo.
 ## Nav, phone menu and the doors into the app
 
 - **One nav for every page** (but the game), drawn at build time from
-  `src/site.js` by `scripts/lib/chrome.mjs`: the three destinations
-  (Product, Pricing, FAQ) with the current page on the lens, *Log in*,
-  *Book a demo* as the quiet gray capsule and **Start free** in blue. The
-  reading pages under Product (integrations, use cases) mark Product.
+  `src/site.js` by `scripts/lib/chrome.mjs`: a floating pill with the mark,
+  the four destinations (Product, Pricing, FAQ, Contact) with the current
+  page marked, the theme button, *Log in* and **Start free**. The reading
+  pages under Product (integrations, use cases) mark Product.
 - **Log in** goes to `app.ocur.ai/?auth=sign-in`. Every *Start free* lands on
   the sign-up card (`/?auth=sign-up`) instead of the sign-in card's small
   "Sign up" link.
@@ -483,42 +475,31 @@ screen, and the items that have to be set outside this repo.
   where the company that pays is named or picked. Someone already on a paid
   plan, or covered by a company pool, lands on the app's plan picker
   instead. Without `checkout=1` a `plan` link still just opens the picker.
-- **Below 980px** *Book a demo* leaves the bar; **below 900px** the links
-  and *Log in* move into a frosted sheet behind the burger (`#g-menu`):
-  Home, the three pages and Contact, then *Start free*, *Log in*, *Book a
-  demo*, and the language and theme switches. `mobile_menu_open` is
-  tracked.
+- **At 860px and below** the links and *Log in* move into a sheet behind
+  the burger (`#pz-menu`): Home and the four pages, then *Start free*, *Log
+  in*, *Book a demo* and the language switch. `mobile_menu_open` is tracked.
 - **The footer** (also from `chrome.mjs`) lists the product and reading
   pages, the ways to get started and the trust pages, with the copyright,
   the EN | DE switch, the theme button and X along the bottom.
-- **On phones both pricing ladders stack** under their own ledes instead of
-  hiding one behind the *Just me / My company* switch.
+- **One ladder at a time**: *Just me / My company* decides which pricing
+  ladder is on screen, on every screen size. Both are in the page.
 
 ### The oWorlds door
 
-The oWorlds panel of the product family has two doors: the blue **Start free
-with Olive** and *Walk through the demo world*. The button goes straight to
-oWorlds sign-up on its own domain, `https://oworlds.ai/?auth=sign-up&drop=olive`,
-which opens the sign-up form straight away (the demo is
-`https://oworlds.ai/?demo=1`). Each product lives on its own domain while
-they are tested on their own. The Drop in it follows the room picked in the
-render (research lab → Olive, sales office → Milo, creative studio → Luna;
-`data-world-drop` on each hotspot, swapped by `setWorldDrop` in
-`src/doors.js`, which keeps the campaign tags already on the link). oWorlds
-greets the visitor with that Drop on its sign-up page ("Milo is ready to work
-for you") and has it chosen when setup reaches *Meet your first Drop*, so the
-character picked here is the one they meet after signing up. The ids are a
-contract with plutus-cloud's `oworld/src/firstRun/dropPresets.ts`
-(`tests/oworlds.test.mjs` lists the ones the app knows); an unknown id is
-ignored by the app. The German page keeps the same link (oWorlds is in
-English).
+The oWorlds pane of the product family has one door: *Walk through the demo
+world*, `https://oworlds.ai/?demo=1`, which needs no account and is counted
+as `demo_click`. Each product lives on its own domain while they are tested
+on their own. A link into oWorlds sign-up (`oworlds.ai/?auth=sign-up…`)
+would be counted like Ocur's own (`src/doors.js`); the site has none at the
+moment.
 
 ## Where your data goes (`/data`, `/de/data`)
 
 A plain map of which external service receives customer content, when,
 and what stays put — the customer-facing edition of the app repo's
-`docs/DATA_FLOWS.md`, in the legal-page shell (`src/legal.js`,
-`src/legal.css`). Linked from the FAQ's privacy answer, the footer, and
+`docs/DATA_FLOWS.md`, laid out like the legal pages
+(`src/prism/reading.js`, `src/prism/reading.css`). Linked from the FAQ's
+privacy answer, the footer, and
 the app's Settings › Guardrails. Both pages are Vite entries and the build
 guard checks they exist. Keep it in step with `DATA_FLOWS.md` when a flow
 changes.
@@ -541,31 +522,36 @@ way, which is how `/be-ai` already works in production.
 ```
 index.html         # home (ocur.ai/)
 product/, pricing/, faq/, contact/   # the other marketing pages
-prism/, flute/     # the same five pages in the two glass designs, Prism and Flute: previews, not indexed (docs/glass-designs.md)
-partials/          # head bits, icon sprite, closing card, design preview — shared by those pages
+flute/             # the same five pages in Flute, the other glass design: a preview, not indexed (docs/glass-designs.md)
+partials/          # head bits, icon sprite, the work window, the tools, the last word, the design bar
 be-ai/index.html   # the reverse Turing test game (ocur.ai/be-ai)
 privacy/index.html # the privacy policy (ocur.ai/privacy)
 terms/index.html   # the terms of service (ocur.ai/terms)
 data/index.html    # where your data goes (ocur.ai/data)
 de/privacy/, de/terms/, de/data/   # their German twins
 de/impressum/      # Anbieterkennzeichnung § 5 DDG (German pages only)
-content/pages.js   # the reading pages: /integrations and two use cases
+content/pages.js   # the product guides: /integrations and two use cases
 src/
   site.js          # the site map: nav destinations, pages, shared links
-  main.js          # every marketing page: GSAP choreography, pricing switch, page parts
+  prism/           # the site's design
+    prism.css      #   tokens, the pane, type, the nav, every section, the footer
+    reading.css    #   the reading pages: head, contents, prose, tables
+    lens.js        #   the lens: shader, text texture, the glide
+    chrome.js      #   theme, nav and menu, language choice, the counted doors
+    main.js        #   entry for a marketing page: everything that moves, pricing, the form
+    reading.js     #   entry for a legal or reading page: the chrome, no GSAP
+  pricing.js       # prices and billing switches for both ladders
   contact-form.js  # "Talk to us": validation, browser proof, posting
-  hero.js          # the opening's deck: four live jobs, the chips, pause, the pointer lean
-  chrome.js        # nav state, the scroll edge, the opening's stage, booking-link analytics
-  style.css        # the design system: app tokens, glass controls, cards, every section
-  legal.js         # entry for the legal and reading pages — theme + language, no GSAP
-  legal.css        # long-form reading layout: sticky TOC, prose, data tables
-  i18n.js          # language routing + EN|DE switch
+  i18n.js          # language routing, and the dictionary as a dev fallback
   strings.de.js    # the entire German dictionary (data only)
-  theme.js         # dark/light toggle
-  designs/         # a preview: two glass studies and the bar that switches to them
+  doors.js         # which links are sign-ups, and which carry campaign tags
   analytics.js     # PostHog (lazy, env-gated) + a small track() helper
+  attribution.js   # campaign tags, kept for the visit and passed into the products
   xads.js          # X Ads conversions: twclid capture + CTA dual-fire
+  designs/         # the design bar: Current · Flute glass
+  flute/           # the preview's own stylesheet and scripts
   be-ai*.js/.css   # /be-ai live game
+  style.css, chrome.js, theme.js, mobile-menu.js   # the game's base stylesheet and chrome (the look the site had before Prism)
 api/
   x-conversions.js    # Vercel function: X Conversions API relay (token stays server-side)
 scripts/
@@ -574,13 +560,12 @@ scripts/
   lib/discovery.mjs   # page enrichment: chrome, structured data, reading pages
   prerender-de.mjs    # bakes the German pages after the Vite build
   build-discovery.mjs # sitemap, llms.txt, Markdown copies
-  check-legal.mjs     # guards the Google-OAuth requirements (see below)
+  check-legal.mjs     # guards the Google-OAuth requirements (see above)
   check-discovery.mjs # checks every built page, link, language and the shared nav
   gen-og.mjs          # renders the OG share cards into public/
 docs/
-  site-design.md                 # the design rules and the structure of the site
-  hero.md                        # the opening
-  glass-designs.md               # the design preview: the two glass designs, Prism and Flute, and the bar
+  site-design.md                 # the design, its rules and the structure of the site
+  glass-designs.md               # the preview: Flute, and the bar that leads to it
   google-oauth-verification.md   # what verification needs, and what's left to set
 ```
 
@@ -598,6 +583,10 @@ docs/
 - Copy is drafted from Ocur's public description; the demo conversation and
   the stat figures are illustrative placeholders — swap in real examples
   before launch.
+- The design the site had before Prism (the Ocur app language: white cards,
+  blue actions, a deck of windows for an opening) is in this repo's git
+  history, as are the two first glass studies, Aurora and Obsidian. The game
+  still wears that earlier look.
 - Earlier explored design directions — including **"Midnight Aurora"** (the
   serif/aurora direction that was A) and six others (neon attention-max,
   direct-response converter, enterprise "PlutusOS", serif editorial, playful

@@ -1,8 +1,8 @@
 // All German copy lives here, as pure data — imported by the browser
 // runtime (src/i18n.js) and by the build-time prerenderer
-// (scripts/prerender-de.mjs) that bakes dist/de/index.html. No browser
-// APIs in this file. Written as native, conversion-focused German — not a
-// literal translation of the English page.
+// (scripts/prerender-de.mjs) that bakes /de, /de/product … from the built
+// English pages. No browser APIs in this file. Written as native,
+// conversion-focused German — not a literal translation of the English page.
 
 export const TITLE_DE = 'Ocur — das KI-Betriebssystem für Unternehmen';
 export const OG_TITLE_DE = 'Ocur — das KI-Betriebssystem für Unternehmen';
@@ -50,117 +50,50 @@ export const PAGES_DE = {
   },
 };
 
+// the Ocur mark in front of Ocur's reply in the work window
+const MARK = '<svg aria-hidden="true"><use href="#pz-mark" /></svg>';
+const ARROW = '<span aria-hidden="true">→</span>';
+const OUT = '<span aria-hidden="true">↗</span>';
+
 // selector → replacement innerHTML. A string applies to every match; an
-// array applies element-by-element in DOM order.
+// array applies element-by-element in DOM order (null leaves one as it is).
+// Every page gets the whole list, so a selector names its page
+// ([data-page="…"] on <body>) or its section wherever a class is shared.
+// The nav, phone menu and footer are not here: scripts/lib/chrome.mjs draws
+// them in German at build time.
 export const DE = [
-  // Interactive product illustrations.
-  [".ps-eyebrow", "Die Ocur Familie"],
-  ["#ps-title", "Deine Arbeit. <span class=\"g-grad\">Dein Weg.</span>"],
-  [".ps-desk-meta", "Dein Workspace"],
-  [".ps-greeting", "Mehr Raum für deine Ideen."],
-  [".ps-composer > span", "Was möchtest du voranbringen?"],
-  ["[data-desk-heading]", "Kalender"],
-  [".ps-today", "Heute"],
-  [".ps-calendar-title", "Dein Tag im Blick."],
-  [".ps-event-one", "Team-Update"],
-  [".ps-event-two", "Raum für deine nächste Idee"],
-  [".ps-files-kicker", "Dateien"],
-  [".ps-files-title", "Alles an seinem Platz."],
-  [".ps-folder-one", "Projekte"],
-  [".ps-folder-two", "Recherche"],
-  [".ps-folder-three", "Marke"],
-  [".ps-routines-kicker", "Automationen"],
-  [".ps-routines-title", "Schon erledigt."],
-  [".ps-routine-one", "Dein Morgenbriefing"],
-  [".ps-routine-two", "Den Posteingang freihalten"],
-  [".ps-routine-time", "Jeden Werktag · 08:00"],
-  [".ps-routine-time-two", "Arbeitet im Hintergrund"],
-  [".ps-dock-label-calendar", "Kalender"],
-  [".ps-dock-label-files", "Dateien"],
-  [".ps-dock-label-routines", "Automationen"],
-  [".ps-ocur-copy", "Deine Arbeit, verbunden. Dein ganzer Tag an einem Ort."],
-  [".ps-ocur-link", "Ocur kostenlos testen <span aria-hidden=\"true\">↗</span>"],
-  [".ps-drops-kicker", "Ein eigener Charakter. Viele Möglichkeiten."],
-  [".ps-drops-title", "Lerne dein Team kennen."],
-  [".ps-drop-milo-role", "Schwung für jeden Tag"],
-  [".ps-drop-sage-role", "Neugier mit System"],
-  [".ps-drop-lumi-role", "Eine neue Perspektive"],
-  [".ps-chat-milo", "Deine Woche ist organisiert. Schaffen wir Raum für die große Idee?"],
-  [".ps-chat-sage", "Die Recherche steht. Finden wir heraus, worauf es ankommt."],
-  [".ps-chat-lumi", "Drei Richtungen für deine nächste Kampagne. Welche passt zu dir?"],
-  [".ps-drops-copy", "KI-Teammitglieder mit Charakter. Ganz auf dich abgestimmt."],
-  [".ps-drops-link", "Deine Drops kennenlernen <span aria-hidden=\"true\">↗</span>"],
-  [".ps-world-kicker", "Deine Zentrale, in 3D"],
-  [".ps-world-title", "Sieh deinem Team beim Arbeiten zu."],
-  [".ps-world-research", "Recherche-Labor"],
-  [".ps-world-research-copy", "Olive verbindet die Punkte."],
-  [".ps-world-sales", "Vertrieb"],
-  [".ps-world-sales-copy", "Milo hat den nächsten Kontakt vorbereitet."],
-  [".ps-world-studio", "Kreativstudio"],
-  [".ps-world-studio-copy", "Luna arbeitet an deiner nächsten großen Idee."],
-  [".ps-world-copy", "Eine lebendige Zentrale für deine Drops und ihre Arbeit."],
-  [".ps-world-link", "Durch die Demo-Welt gehen <span aria-hidden=\"true\">↗</span>"],
-  [".ps-world-start", "<span>Kostenlos starten mit <span data-world-drop-name>Olive</span></span>"],
-  [".ps-example-note", "Produktansichten mit Beispieldaten. Wähle ein Produkt zum Entdecken."],
+  // ------------------------------------------------ the last word (shared)
+  ['.pz-final-title', '<span>Führ dein Unternehmen —</span> <span class="pz-light">nicht deinen Posteingang.</span>'],
+  ['.pz-final .pz-btn span', ['Kostenlos starten', 'Live-Demo buchen']],
+  ['.pz-final .pz-micro', 'Free-Plan · Keine Kreditkarte · Keine Frist'],
+  ['.pz-final-alt', 'Fragen? <a class="pz-link" href="/contact#talk">Sprich mit uns</a>'],
 
-  // The nav, phone menu and footer are drawn in German at build time
-  // (scripts/lib/chrome.mjs); these lines only serve the dev ?lang=de view.
-  ['header .g-btn-sm', ['Demo buchen', 'Kostenlos starten']],
-  ['.g-login', 'Anmelden'],
-  ['.g-links a > span:last-child', ['Produkt', 'Preise', 'FAQ']],
-  ['.g-menu-links a', ['Startseite', 'Produkt', 'Preise', 'FAQ', 'Kontakt']],
-  ['.g-menu-ctas a', ['Kostenlos starten', 'Anmelden', 'Demo buchen']],
-
-  // page heads (product, pricing, FAQ; the others carry their own kickers)
-  ['.p-product .pg-kicker', 'Produkt'],
-  ['.p-product .pg-title', 'Ein Ocur für die Arbeit <span class="g-grad">im ganzen Unternehmen.</span>'],
+  // --------------------------------------------------------------- home
+  // the opening: one promise and two actions
+  ['.pz-hero-line', ['Weniger Routine.', 'Mehr Unternehmen.']],
   [
-    '.p-product .pg-lede',
-    'Sag die Aufgabe in ganz normaler Sprache. Ocur prüft die Fakten, arbeitet in den Tools, die du verbindest, und meldet sich zurück — und fragt, bevor etwas Wichtiges passiert.',
-  ],
-  ['.p-pricing .pg-kicker', 'Preise'],
-  ['.g-inline-cta .g-btn', 'Kostenlos starten'],
-  ['.g-inline-cta .g-more', 'Demo buchen <span aria-hidden="true">→</span>'],
-  ['.p-faq .pg-kicker', 'FAQ'],
-  ['.p-contact .pg-kicker', 'Kontakt'],
-
-  // the opening: one promise and two compact actions
-  ['#hx-title', '<span class="hx-line"><span>Weniger Routine.</span></span> <span class="hx-line"><em>Mehr Unternehmen.</em></span>'],
-  [
-    '.hx-sub',
+    '.pz-hero-sub',
     'Das KI-Betriebssystem für Unternehmen. Es beantwortet E-Mails und Anrufe, arbeitet in den Tools, die du schon nutzt — und fragt, bevor etwas Wichtiges passiert.',
   ],
-  ['.hx-primary', 'Kostenlos starten'],
-  ['.hx-secondary', 'Demo buchen <span aria-hidden="true">›</span>'],
-  ['.hx-micro', 'Free-Plan&nbsp;&nbsp;·&nbsp;&nbsp;Keine Kreditkarte'],
+  ['.pz-hero-cta .pz-btn span', ['Kostenlos starten', 'Demo buchen']],
+  ['.pz-hero-micro', 'Free-Plan · Keine Kreditkarte'],
+  ['.pz-hero-cue', '<i></i>Scrollen'],
 
-  // you stay in control (home, first on the rising page)
-  ['#g-trust-title', 'Ocur erledigt die Arbeit. <span class="g-grad">Du behältst das Sagen.</span>'],
+  // one sentence
   [
-    '.g-trust-sub',
-    'Ocur schreibt E-Mails und telefoniert für dein Unternehmen — also entscheidest du, was es allein tun darf. Alles andere wartet auf dein OK.',
+    '.pz-say-text',
+    'Ocur beantwortet E-Mails und Anrufe, erledigt die Arbeit direkt in den Tools, die du schon nutzt, und führt Versprechen, Geld und Pipeline als lebende Register. <span class="pz-say-end">Die Grenzen setzt du.</span>',
   ],
-  [
-    '.g-trust-card h3',
-    ['Fragt vor allem Wichtigen', 'Jeder Schritt dokumentiert', 'Nur, was du verbindest', 'Deine Daten bleiben deine'],
-  ],
-  [
-    '.g-trust-card p',
-    [
-      'Ab Werk wartet alles Wichtige auf deine Freigabe. Du legst fest, was allein laufen darf — und kannst es jederzeit wieder einschränken.',
-      'Was Ocur getan hat, wann und warum — bis zum Gesprächsprotokoll. Korrigier es in ganz normaler Sprache, und Ocur merkt es sich.',
-      'Ocur erreicht nur die Konten, die du verbindest. Jedes davon nimmst du mit einem Klick wieder weg.',
-      'Dein Workspace ist von allen anderen Kunden abgeschottet. Wir verkaufen deine Daten nie und trainieren keine Modelle damit.',
-    ],
-  ],
-  ['.g-trust-more', 'Sieh, wohin deine Daten gehen <span aria-hidden="true">→</span>'],
 
-  // the opening's deck: four jobs, one window each (src/hero.js)
-  ['.hx-bar-title > span', ['Rechnungen', 'Leads', 'Anrufe', 'Autopilot']],
-  ['.hx-state-run', '<i class="g-kdot"></i>Arbeitet'],
-  ['.hx-state-done', '<svg class="g-i"><use href="#i-check" /></svg>Erledigt'],
+  // the work window (home and product): four jobs, one after another
+  ['#work .pz-label', 'Ocur bei der Arbeit'],
+  ['#pz-work-title', 'Gesagt. <span class="pz-dim">Getan.</span>'],
+  ['#work .pz-lede', 'Einmal sagen — in ganz normaler Sprache. Kein Prompt-Engineering.'],
+  ['.pz-tabs [role="tab"]', ['Rechnungen', 'Leads', 'Anrufe', 'Autopilot']],
+  ['.pz-state-run', 'Arbeitet'],
+  ['.pz-state-done', 'Erledigt'],
   [
-    '.hx-ask-t',
+    '.pz-ask',
     [
       'Mahn alle Rechnungen an, die seit über 30 Tagen offen sind.',
       'Beantworte neue Leads innerhalb von fünf Minuten — und buch die guten.',
@@ -169,16 +102,16 @@ export const DE = [
     ],
   ],
   [
-    '.hx-reply-t',
+    '.pz-reply',
     [
-      'Mach ich — erst die Zahlen, dann die Erinnerungen.',
-      'Mach ich — ich antworte, sobald sie reinkommen.',
-      'Alles klar — ich gehe ran.',
-      'Läuft — jeden Werktag um 06:00.',
+      `${MARK}Mach ich — erst die Zahlen, dann die Erinnerungen.`,
+      `${MARK}Mach ich — ich antworte, sobald sie reinkommen.`,
+      `${MARK}Alles klar — ich gehe ran.`,
+      `${MARK}Läuft — jeden Werktag um 06:00.`,
     ],
   ],
   [
-    '.hx-txt strong',
+    '.pz-steps li > strong',
     [
       '4 überfällige Rechnungen · 9.850&nbsp;€',
       'Erinnerungen verschickt — in deinem Ton',
@@ -195,7 +128,7 @@ export const DE = [
     ],
   ],
   [
-    '.hx-txt > span',
+    '.pz-steps li > span:not(.pz-step-ico)',
     [
       'Aus deinen Büchern',
       '4 E-Mails · Gmail',
@@ -211,13 +144,13 @@ export const DE = [
       '06:12',
     ],
   ],
-  ['.hx-done-k', ['Heute eingegangen', 'Erste Antwort nach', 'Heute Nachmittag', 'Bevor du wach warst']],
+  ['.pz-result-k', ['Heute eingegangen', 'Erste Antwort nach', 'Heute Nachmittag', 'Bevor du wach warst']],
   [
-    '.hx-done-v',
+    '.pz-result-v',
     ['<span data-count="3200" data-suffix="&nbsp;€">3.200&nbsp;€</span>', '<span>4 Min.</span>', '<span>4 Anrufe</span>', '<span>06:12</span>'],
   ],
   [
-    '.hx-done-l',
+    '.pz-result-l',
     [
       'Weber zahlt Freitag — Erinnerung steht im Kalender',
       '3 Leads beantwortet · 1 Demo gebucht',
@@ -225,101 +158,66 @@ export const DE = [
       'Erledigt — jeden Werktag, auf Autopilot',
     ],
   ],
-  ['.hx-compose > span', 'Sag Ocur, was zu tun ist …'],
-  ['.hx-chip', ['Rechnungen', 'Leads', 'Anrufe', 'Autopilot']],
+  ['.pz-compose > span', 'Sag Ocur, was zu tun ist …'],
+  ['#family > .pz-note, #demo > .pz-note', 'Beispielhafte Produktansichten.'],
 
-  // The product page's chapters.
-  ['#demo .oc-chapter-label', 'Vom Vorhaben zur Tat'],
-  ['#system .oc-chapter-label', 'Das ganze Bild'],
-  ['#features .oc-chapter-label', 'Arbeit, die weitergeht'],
-  ['#start .oc-chapter-label', 'Ein kleiner erster Schritt'],
+  // you stay in control
+  ['#pz-control-title', 'Ocur erledigt die Arbeit. <span class="pz-dim">Du behältst das Sagen.</span>'],
+  [
+    '#control .pz-lede',
+    'Ocur schreibt E-Mails und telefoniert für dein Unternehmen — also entscheidest du, was es allein tun darf. Alles andere wartet auf dein OK.',
+  ],
+  ['.pz-tile h3', ['Fragt vor allem Wichtigen', 'Jeder Schritt dokumentiert', 'Nur, was du verbindest', 'Deine Daten bleiben deine']],
+  [
+    '.pz-tile p',
+    [
+      'Ab Werk wartet alles Wichtige auf deine Freigabe. Du legst fest, was allein laufen darf — und kannst es jederzeit wieder einschränken.',
+      'Was Ocur getan hat, wann und warum — bis zum Gesprächsprotokoll. Korrigier es in ganz normaler Sprache, und Ocur merkt es sich.',
+      'Ocur erreicht nur die Konten, die du verbindest. Jedes davon nimmst du mit einem Klick wieder weg.',
+      'Dein Workspace ist von allen anderen Kunden abgeschottet. Wir verkaufen deine Daten nie und trainieren keine Modelle damit.',
+    ],
+  ],
+  ['#control .pz-after', `<a class="pz-link" href="/data">Sieh, wohin deine Daten gehen ${ARROW}</a>`],
 
-  // connector strip
-  ['.g-logos-label', 'Arbeitet in den Tools, die dein Team längst nutzt.'],
-  [
-    '.g-logos-sub',
-    '…und allem, was eine API hat. Keine API? Dann steuert Ocur die App direkt auf deinem Rechner — wie ein Mensch.',
-  ],
-  ['.g-logos-more', 'Integrationen ansehen <span aria-hidden="true">→</span>'],
+  // the tools around the lens
+  ['#pz-tools-title', 'Arbeitet in den Tools, <span class="pz-dim">die dein Team längst nutzt.</span>'],
+  ['#tools .pz-lede', '…und allem, was eine API hat. Keine API? Dann steuert Ocur die App direkt auf deinem Rechner — wie ein Mensch.'],
+  ['.pz-tool-name', [null, 'Google Kalender', null, null, null, null, null, null, null, 'E-Mail', 'Dein Rechner', 'Das Web', 'Dein eigener Konnektor']],
+  ['#tools .pz-after', `<a class="pz-link" href="/integrations">Integrationen ansehen ${ARROW}</a>`],
 
-  // where to next: one card per page
-  ['.g-paths .g-h2', 'Lust auf einen genaueren Blick? <span class="g-grad">Fang an, wo du magst.</span>'],
-  ['.g-path h3', ['So funktioniert’s', 'Für dich allein oder fürs ganze Team', 'Fragen, beantwortet']],
+  // the three products
+  ['#family .pz-label', 'Die Ocur Familie'],
+  ['#pz-family-title', 'Deine Arbeit. <span class="pz-dim">Dein Weg.</span>'],
+  ['.pz-art-line', 'Mehr Raum für deine Ideen.'],
+  ['.pz-art-ask > span', 'Was möchtest du voranbringen?'],
   [
-    '.g-path p',
+    '.pz-card-copy p',
     [
-      'Verfolge einen Job vom ersten Satz bis zum Ergebnis — und sieh, was Ocur dabei alles im Blick behält.',
-      'Allein kostenlos starten. Als Unternehmen kommen alle Menschen kostenlos dazu — bezahlt werden die KI-Worker und ihre Arbeit.',
-      'Womit Ocur arbeitet, wann es vorher fragt und was mit deinen Daten passiert.',
+      'Deine Arbeit, verbunden. Dein ganzer Tag an einem Ort.',
+      'KI-Teammitglieder mit Charakter. Ganz auf dich abgestimmt.',
+      'Eine lebendige Zentrale für deine Drops und ihre Arbeit.',
     ],
   ],
-  [
-    '.g-path-go',
-    [
-      'Produkt entdecken <span aria-hidden="true">→</span>',
-      'Preise ansehen <span aria-hidden="true">→</span>',
-      'Zur FAQ <span aria-hidden="true">→</span>',
-    ],
-  ],
+  ['.pz-card-copy .pz-link', [`Ocur kostenlos testen ${OUT}`, `Deine Drops kennenlernen ${OUT}`, `Durch die Demo-Welt gehen ${OUT}`]],
 
-  // pinned demo (four scenes: ask → facts + the call → the deal → payoff)
-  ['#demo .g-h2', 'Gesagt. <span class="g-grad">Getan.</span>'],
-  ['.g-win-pill', '<i class="g-kdot"></i> Autopilot an'],
-  ['.g-type', 'In der Freitagslieferung fehlen 40 Stück — klär das mit dem Lieferanten.'],
-  ['.g-fan', '<span class="g-fan-mark" aria-hidden="true"><img src="/logo.svg" alt="" /></span>Mach ich — erst die Fakten, dann der Anruf.'],
-  ['.g-act-tag', ['Lager', 'Drive', 'Telefon', 'Anruf']],
+  // ------------------------------------------------------------ product
+  ['[data-page="product"] .pz-page-head .pz-label', 'Produkt'],
+  ['[data-page="product"] .pz-page-title', 'Ein Ocur für die Arbeit <span class="pz-dim">im ganzen Unternehmen.</span>'],
   [
-    '.g-act-txt',
-    [
-      'Bestellt 500 · Lieferschein 460 — 40 fehlen, bestätigt',
-      'Liefervertrag, §7 — 4&nbsp;% Gutschrift bei Fehlmenge',
-      'Ruft Meier Logistik an — Einkauf',
-      '„Wir schreiben die 4&nbsp;% gut und liefern Donnerstag früh nach.“',
-    ],
-  ],
-  ['.g-act-ok', ['✓ geprüft', '✓ gefunden', '● live', '02:41']],
-  [
-    '.g-stamp',
-    [
-      'Du · 09:41',
-      'Ocur · 09:47 · ja, Ocur telefoniert wirklich',
-      'Nichts Wichtiges ohne deine Freigabe',
-      'Ocur · 10:02 · das ganze Gespräch im Protokoll',
-    ],
-  ],
-  ['.g-approve p', 'Meier bietet €312 Gutschrift + Nachlieferung am Donnerstag — <strong>Deal annehmen?</strong>'],
-  ['.g-approve-btns span', ['Annehmen', 'Nachverhandeln']],
-  ['.g-sent', '✓ Am Telefon zugesagt — schriftliche Bestätigung ist raus'],
-  ['.g-win-compose > span', 'Sag Ocur, was zu tun ist …'],
-  ['.g-report-kicker', 'Während du im Meeting warst'],
-  ['.g-report-big', '<strong class="g-grad" data-cc="312" data-cc-prefix="€">€312</strong><span> zurückgeholt</span>'],
-  [
-    '.g-report-lines li',
-    [
-      'Gutschrift verbucht — die Bücher stimmen schon',
-      'Nachlieferung Do 08:00 — steht in deinem Kalender',
-      'Gesprächsprotokoll + Bestätigung, abgelegt',
-    ],
-  ],
-  [
-    '.g-cap',
-    [
-      'Einmal sagen — in ganz normaler Sprache. Kein Prompt-Engineering.',
-      'Erst die Fakten — dann greift Ocur zum Hörer.',
-      'Ocur verhandelt. Die letzte Entscheidung bleibt deine.',
-      'Geld zurück, Termin fix, jedes Wort im Protokoll.',
-    ],
+    '[data-page="product"] .pz-page-head .pz-lede',
+    'Sag die Aufgabe in ganz normaler Sprache. Ocur prüft die Fakten, arbeitet in den Tools, die du verbindest, und meldet sich zurück — und fragt, bevor etwas Wichtiges passiert.',
   ],
 
   // the ledgers ("the system")
-  ['#system .g-h2', 'Andere KI antwortet. <span class="g-grad">Ocur führt die Bücher.</span>'],
+  ['#system .pz-label', 'Das ganze Bild'],
+  ['#pz-system-title', 'Andere KI antwortet. <span class="pz-dim">Ocur führt die Bücher.</span>'],
   [
-    '.g-os-sub',
+    '#system .pz-lede',
     '„Betriebssystem“ ist wörtlich gemeint: Ocur führt lebende Register über alles, was dein Unternehmen verspricht, besitzt, schuldet und verkauft — abgeleitet aus dem, was wirklich passiert ist, nie aus Formularfeldern.',
   ],
-  ['.g-os-tag', ['Versprechen', 'Geld', 'Pipeline', 'Lager', 'Deine Datenbank', 'Kommandozentrale']],
+  ['#system .pz-row-k', ['Versprechen', 'Geld', 'Pipeline', 'Lager', 'Deine Datenbank', 'Kommandozentrale']],
   [
-    '.g-os-card h3',
+    '#system .pz-row h3',
     [
       'Jedes Versprechen im Blick',
       'Zahlen mit Substanz',
@@ -330,7 +228,7 @@ export const DE = [
     ],
   ],
   [
-    '.g-os-card p:not(.g-os-tag)',
+    '#system .pz-row-p',
     [
       'Ocur liest Zusagen direkt aus E-Mails und Chats — was ihr schuldet, was man euch schuldet, das „Mach ich!“ tief im Thread — und verfolgt jede einzelne bis zur Erledigung. Nichts geht mehr unter.',
       'Kasse, Forderungen, Verbindlichkeiten, Runway — live aus dem echten Geschehen. Ocur nennt nie eine Zahl, die die Daten nicht hergeben, und lässt dich kein Geld versprechen, das nicht da ist.',
@@ -341,14 +239,15 @@ export const DE = [
     ],
   ],
   [
-    '.g-os-note',
+    '#system > .pz-note',
     'Ein Graph verbindet alles: Der gewonnene Deal bucht seine Forderung, das Versprechen an den Interessenten steht schon im Register — und hinter beidem steht derselbe Kontakt. Nichts wird zweimal gefragt.',
   ],
 
-  // bento features
-  ['#features .g-h2', 'Ein System. <span class="g-grad">Jeder Job.</span>'],
+  // everything it does
+  ['#features .pz-label', 'Arbeit, die weitergeht'],
+  ['#pz-features-title', 'Ein System. <span class="pz-dim">Jeder Job.</span>'],
   [
-    '.g-tile h3',
+    'article.pz-cell h3',
     [
       'Autopilot rund um die Uhr',
       'Beantwortet E-Mails selbst',
@@ -364,7 +263,7 @@ export const DE = [
     ],
   ],
   [
-    '.g-tile p',
+    'article.pz-cell p',
     [
       'Ocur wacht über den Tag immer wieder von selbst auf, prüft, was ansteht, erledigt es und protokolliert jeden Schritt. Du wachst auf — und findest einen Bericht, keinen Rückstand.',
       'Ocur bekommt ein eigenes Postfach, kennt zu jedem Absender die ganze Vorgeschichte und antwortet in deinem Ton — oder legt dir Entwürfe zur Freigabe vor.',
@@ -376,24 +275,22 @@ export const DE = [
       'Ocur öffnet Apps, klickt, tippt, liest den Bildschirm — mit deinem Okay.',
       'Du legst fest, was allein laufen darf. Der Rest wartet auf Freigabe — jede Aktion protokolliert.',
       'Fehlt ein Tracker, ein Portal, ein Rechner? Ocur schreibt die App selbst, hält sie neben dem Chat am Laufen — und teilt sie mit dem Team.',
-      'Echte Arbeit — von Anfang bis Ende. Ein Ocur, an das die ganze Firma delegiert.',
+      'Echte Arbeit — von Anfang bis Ende. Ein Ocur, an das die ganze Firma delegiert: Vertrieb, Support, Finanzen, Marketing, Betrieb.',
     ],
   ],
-  ['.g-times span', ['06:00 Posteingang', '06:15 Rechnungen', '07:12 baut ein Tool', '08:00 Bericht']],
-  ['.g-chips span', ['Vertrieb', 'Support', 'Finanzen', 'Marketing', 'Betrieb', 'Wissen']],
+  ['.pz-cell-go p', 'Gib Ocur heute den ersten Job.'],
+  ['.pz-cell-go .pz-link', `Kostenlos starten ${ARROW}`],
 
   // the first ten minutes
-  ['#start .g-h2', 'Deine ersten <span class="g-grad">zehn Minuten.</span>'],
+  ['#start .pz-label', 'Ein kleiner erster Schritt'],
+  ['#pz-start-title', 'Deine ersten <span class="pz-dim">zehn Minuten.</span>'],
   [
-    '.g-start-sub',
+    '#start .pz-lede',
     'Ocur ist kein Chatfenster. Es ist ein Schreibtisch — Apps, ein Dock und Ocur in der Mitte. So laufen die ersten zehn Minuten.',
   ],
+  ['.pz-stop h3', ['Anmelden. Du sitzt am Schreibtisch.', 'Den ersten Job sagen.', 'Ein Tool verbinden.', 'Auf Autopilot stellen.']],
   [
-    '.g-step h3',
-    ['Anmelden. Du sitzt am Schreibtisch.', 'Den ersten Job sagen.', 'Ein Tool verbinden.', 'Auf Autopilot stellen.'],
-  ],
-  [
-    '.g-step p',
+    '.pz-stop p',
     [
       'Chat, Konnektoren, Einstellungen und der App Store sind schon da. Jede weitere App erscheint, sobald Ocur etwas hineinzulegen hat.',
       '„Such die drei Rechnungen, die noch offen sind, und entwirf die Erinnerungen.“ Ocur arbeitet in einem Fenster neben dem Chat und zeigt dir, was es tut.',
@@ -402,49 +299,45 @@ export const DE = [
     ],
   ],
   [
-    '.g-start-note',
+    '#start > .pz-note',
     'Jedes Fenster hat seinen eigenen Link — teil einen Thread, eine Liste oder einen Deal mit einer Kollegin, und sie landet genau dort.',
   ],
 
+  // ------------------------------------------------------------ pricing
   // Pricing mirrors the Ocur Desktop / oDrops cards in plutus-cloud's
-  // frontend/src/lib/plans.ts. Keep these selectors aligned with index.html.
-  // Euro for the German market — same numbers, other symbol.
-  ['#pricing .g-h2', 'Kostenlos starten. Skalieren, <span class="g-grad">wenn’s überzeugt.</span>'],
+  // frontend/src/lib/plans.ts. Keep these selectors aligned with
+  // pricing/index.html. Euro for the German market — same numbers, other
+  // symbol (src/pricing.js writes the other billing periods the same way).
+  ['[data-page="pricing"] .pz-page-head .pz-label', 'Preise'],
+  ['[data-page="pricing"] .pz-page-title', 'Kostenlos starten. <span class="pz-dim">Skalieren, wenn’s überzeugt.</span>'],
   [
-    '.g-price-lede',
+    '[data-page="pricing"] .pz-page-head .pz-lede',
     'Zwei Leitern, ein Ocur. Allein zahlst du für dein eigenes Ocur. Als Unternehmen kommen alle Menschen kostenlos dazu — bezahlt werden die KI-Worker und die Arbeit, die sie erledigen.',
   ],
-  ['.g-seg-t', ['Nur ich', 'Mein Unternehmen']],
-  ['.g-seg-s', ['Solo-Pläne', 'Business-Pläne']],
-  ['.g-solo-interval button', ['Monatlich', 'Jährlich']],
-  ['.g-company-interval button', ['Monatlich', 'Alle 6 Monate', 'Jährlich']],
-  ['.g-billing-note', 'Wähle, wann du zahlst. Credits erneuern sich bei jedem Plan monatlich.'],
+  ['[data-ladder-pick]', ['Nur ich', 'Mein Unternehmen']],
   [
-    '.g-worker-note',
-    '<strong>Was ist ein KI-Worker?</strong> Ein Kollege, den Ocur für dich laufen lässt — mit Namen, Aufgabe und Zeitplan. Er arbeitet parallel, während du etwas anderes tust.',
-  ],
-  [
-    '.g-tier-lede',
+    '.pz-ladder-text',
     [
-      '<span class="g-tier-tag">Solo</span> Ocur Desktop, oDrops und oWorlds — ein Abo und ein gemeinsames monatliches Credit-Kontingent. Offen für alle.',
-      '<span class="g-tier-tag g-tier-tag-hot">Business</span> Das ganze Unternehmen auf einem Ocur: ein gemeinsamer Pool, ein gemeinsames Gedächtnis — und unbegrenzt viele Menschen, immer kostenlos.',
+      '<strong>Solo.</strong> Ocur Desktop, oDrops und oWorlds — ein Abo und ein gemeinsames monatliches Credit-Kontingent. Offen für alle.',
+      '<strong>Business.</strong> Das ganze Unternehmen auf einem Ocur: ein gemeinsamer Pool, ein gemeinsames Gedächtnis — und unbegrenzt viele Menschen, immer kostenlos. Ein KI-Worker ist ein Kollege, den Ocur für dich laufen lässt — mit Namen, Aufgabe und Zeitplan. Er arbeitet parallel, während du etwas anderes tust.',
     ],
   ],
+  ['[data-solo-interval]', ['Monatlich', 'Jährlich']],
+  ['[data-billing-interval]', ['Monatlich', 'Alle 6 Monate', 'Jährlich']],
   [
-    '.g-eyebrow',
+    '.pz-plan-for',
     [
       'Ein bisschen mehr erledigt',
       'Ocur, jeden Tag',
-      'Ocur als deine rechte Hand',
+      'Ocur als deine rechte Hand <span class="pz-plan-tag">Am beliebtesten</span>',
       'Ocur erledigt deinen ganzen Tag',
       'Euer erstes gemeinsames Gehirn',
-      'Für ambitionierte Unternehmen',
+      'Für ambitionierte Unternehmen <span class="pz-plan-tag">Am beliebtesten</span>',
       'Für Unternehmen &amp; Agenturen',
     ],
   ],
-  ['.g-badge', 'Am beliebtesten'],
   [
-    '.g-price',
+    '.pz-plan .g-price',
     [
       '€0<span>/Monat</span>',
       '€29<span>/Monat</span>',
@@ -456,7 +349,7 @@ export const DE = [
     ],
   ],
   [
-    '.g-price-alt',
+    '.pz-plan .g-price-alt',
     [
       'Keine Kreditkarte. Keine Frist.',
       'oder €290 im Jahr — 2 Monate geschenkt',
@@ -468,7 +361,12 @@ export const DE = [
     ],
   ],
   [
-    '.g-card li',
+    '.pz-plan > .pz-btn span',
+    ['Kostenlos starten', 'Starter holen', 'Pro holen', 'Pro Plus holen', 'Team holen', 'Growth holen', 'Scale holen'],
+  ],
+  ['.pz-plan-talk', 'oder erst mit uns sprechen →'],
+  [
+    '.pz-plan-list li',
     [
       // Free
       'Ocur Desktop — im Browser oder als App',
@@ -514,7 +412,7 @@ export const DE = [
     ],
   ],
   [
-    '.g-meta',
+    '.pz-plan-credits',
     [
       '1,5M Credits jeden Monat',
       '3M Credits jeden Monat — 2× Free',
@@ -525,50 +423,30 @@ export const DE = [
       '600M gemeinsame Credits jeden Monat',
     ],
   ],
+  ['.pz-extras strong', ['+1 KI-Worker', 'Top-up', 'Enterprise']],
   [
-    '.g-cards .g-btn',
-    [
-      'Kostenlos starten',
-      'Starter holen',
-      'Pro holen',
-      'Pro Plus holen',
-      'Team holen',
-      'Growth holen',
-      'Scale holen',
-    ],
-  ],
-  ['.g-extra strong', ['+1 KI-Worker', 'Top-up', 'Enterprise']],
-  [
-    '.g-extra span',
+    '.pz-extras li > span',
     [
       'Jederzeit weitere KI-Worker einstellen — je €199 im Monat',
       '€100 legen 10M Credits in den gemeinsamen Pool; gültig bis zum nächsten monatlichen Reset',
       'Pilot, individuelle Pool-Größe oder Enterprise-Einrichtung mit unserem Team besprechen',
     ],
   ],
+  ['.pz-extras .pz-link', `Sprich mit uns ${ARROW}`],
   [
-    '.g-tiers > .g-note',
+    '.pz-fine',
     [
       'Jeder kostenpflichtige Tarif enthält das volle Ocur OS, alle verbundenen Kanäle sowie Ocurs eigene Telefonnummer und E-Mail. Preise in Euro — außerhalb der EU gilt dieselbe Zahl in US-Dollar. Jährlich zahlen heißt zwei Monate geschenkt. Jederzeit kündbar oder wechselbar — direkt in deinen Abrechnungseinstellungen. Wenn du einen Plan wählst, legst du dein Konto an (oder meldest dich an) und gehst direkt zur sicheren Bezahlung mit Stripe.',
-      'Preise in Euro — außerhalb der EU gilt dieselbe Zahl in US-Dollar. Wähle monatliche, halbjährliche oder jährliche Abrechnung. Der angezeigte Preis ist der volle Betrag für diesen Zeitraum. Jährlich zahlen heißt einen Monat geschenkt. Credit-Aufladungen verfallen beim nächsten monatlichen Reset. Jederzeit kündbar oder wechselbar. Wenn du einen Plan wählst, legst du dein Konto an (oder meldest dich an), benennst dein Unternehmen und gehst zur sicheren Bezahlung mit Stripe.',
+      'Noch nicht bereit für einen Business-Plan? <a href="https://app.ocur.ai/?auth=sign-up">Starte kostenlos mit deinem eigenen Konto</a> und wechsle, sobald dein Team dazukommt — oder <a href="/contact#talk" data-talk="pilot">sprich mit uns über einen Pilot</a>. Preise in Euro — außerhalb der EU gilt dieselbe Zahl in US-Dollar. Wähle monatliche, halbjährliche oder jährliche Abrechnung. Der angezeigte Preis ist der volle Betrag für diesen Zeitraum. Jährlich zahlen heißt einen Monat geschenkt. Credit-Aufladungen verfallen beim nächsten monatlichen Reset. Jederzeit kündbar oder wechselbar. Wenn du einen Plan wählst, legst du dein Konto an (oder meldest dich an), benennst dein Unternehmen und gehst zur sicheren Bezahlung mit Stripe.',
+      'Dein Credit-Kontingent wird zwischen Ocur, oDrops und oWorlds geteilt. Teurere Modelle, Ausgaben und Medien verbrauchen mehr Credits; zwischengespeicherte Eingaben weniger. Dein Kontingent erneuert sich monatlich, auch bei halbjährlicher und jährlicher Abrechnung.',
     ],
-  ],
-  [
-    '.g-credit-note',
-    'Dein Credit-Kontingent wird zwischen Ocur, oDrops und oWorlds geteilt. Teurere Modelle, Ausgaben und Medien verbrauchen mehr Credits; zwischengespeicherte Eingaben weniger. Dein Kontingent erneuert sich monatlich, auch bei halbjährlicher und jährlicher Abrechnung.',
-  ],
-  ['.g-extra-link', 'Sprich mit uns →'],
-  ['.g-price-help', 'Noch Fragen? <a href="/faq">Lies die FAQ</a> oder <a href="/contact#talk">sprich mit uns</a>.'],
-  ['.g-card-talk', 'oder erst mit uns sprechen →'],
-  [
-    '.g-pilot',
-    'Noch nicht bereit für einen Business-Plan? <a href="https://app.ocur.ai/?auth=sign-up">Starte kostenlos mit deinem eigenen Konto</a> und wechsle, sobald dein Team dazukommt — oder <a href="/contact#talk" data-talk="pilot">sprich mit uns über einen Pilot</a>.',
   ],
 
   // pricing questions, answered where people decide
-  ['#pf-title', 'Bevor du wählst. <span class="g-grad">Klare Antworten.</span>'],
+  ['#pz-pfaq-title', 'Bevor du wählst. <span class="pz-dim">Klare Antworten.</span>'],
+  ['.pz-split-more', 'Noch Fragen? <a class="pz-link" href="/faq">Lies die FAQ</a> oder <a class="pz-link" href="/contact#talk">sprich mit uns</a>.'],
   [
-    '.p-pricing .g-faq summary',
+    '#pricing-faq summary > span',
     [
       'Was ist ein Credit?',
       'Was passiert, wenn meine Credits aufgebraucht sind?',
@@ -578,7 +456,7 @@ export const DE = [
     ],
   ],
   [
-    '.p-pricing .g-faq p',
+    '#pricing-faq .pz-q-a p',
     [
       'Credits messen die KI-Arbeit, die Ocur für dich erledigt — lesen, schreiben, in deinen Tools arbeiten, Bilder erstellen. Größere Modelle, lange Antworten und Medien verbrauchen mehr; zwischengespeicherte Eingaben weniger. Dein Kontingent gilt für Ocur, oDrops und oWorlds, erneuert sich jeden Monat, und die App zeigt dir, wie viel du verbraucht hast.',
       'Ocur hält an und sagt dir Bescheid — es gibt keine überraschenden Zusatzkosten. Wechsle in einen größeren Plan, lade bei einem Business-Plan auf oder warte, bis sich dein Kontingent im nächsten Monat erneuert.',
@@ -588,66 +466,16 @@ export const DE = [
     ],
   ],
 
-  // contact: "Talk to us" (the site's lead form — labels and copy; the
-  // status lines live in contact-form.js) beside the founder's booking page
-  ['#contact .g-h2', 'Sprich mit uns. <span class="g-grad">Oder sieh es dir erst live an.</span>'],
+  // ---------------------------------------------------------------- FAQ
+  ['[data-page="faq"] .pz-page-head .pz-label', 'FAQ'],
+  ['[data-page="faq"] .pz-page-title', 'Fragen, <span class="pz-dim">beantwortet.</span>'],
   [
-    '.g-contact-sub',
-    'Frag nach einem Plan, einer Einrichtung für dein Team oder dem ersten Job für Ocur — oder buch eine 30-minütige Führung mit dem Gründer.',
+    '[data-page="faq"] .pz-page-head .pz-lede',
+    'Klare Antworten zum Einstieg, zur Arbeitsweise von Ocur und dazu, was mit deinen Daten und deiner Rechnung passiert.',
   ],
-  ['.g-talk-kicker', '<span class="g-kdot" aria-hidden="true"></span>Nachricht'],
-  ['.g-talk-h', 'Schreib uns.'],
+  ['[data-page="faq"] .pz-split-head .pz-h3', ['Der Einstieg', 'So arbeitet Ocur', 'Dein Unternehmen und deine Daten']],
   [
-    '.g-talk-text',
-    'Der Gründer liest jede Nachricht persönlich und meldet sich per E-Mail bei dir — oder per Anruf, wenn du eine Nummer dalässt.',
-  ],
-  [
-    '.g-talk .g-field > span',
-    [
-      'Geschäftliche E-Mail',
-      'Name',
-      'Unternehmen <em>optional</em>',
-      'Teamgröße <em>optional</em>',
-      'Telefon <em>optional — damit wir dich anrufen können</em>',
-      'Wobei können wir helfen?',
-    ],
-  ],
-  ['.g-talk select option', ['Bitte wählen…', 'Nur ich', '2–10 Personen', '11–50 Personen', '51–200 Personen', '201+ Personen']],
-  ['.g-talk button[type="submit"]', 'Nachricht senden'],
-  ['.g-talk-sub', 'Liest der Gründer persönlich. <a href="/de/privacy">Datenschutz</a>'],
-  ['.g-talk noscript', `<p class="g-talk-noscript">Bitte aktiviere JavaScript, um deine Nachricht zu senden, oder <a href="${BOOK_URL}" target="_blank" rel="noopener">buch ein Gespräch mit dem Gründer</a>.</p>`],
-  ['.g-next-kicker', '<span class="g-kdot" aria-hidden="true"></span>Wie es weitergeht'],
-  [
-    '.g-next-steps li',
-    [
-      '<strong>Du schreibst.</strong> Ein, zwei Zeilen reichen.',
-      '<strong>Der Gründer liest es</strong> — persönlich, kein Bot.',
-      '<strong>Du hörst von uns</strong> per E-Mail, oder per Anruf, wenn du eine Nummer dagelassen hast.',
-    ],
-  ],
-  ['.g-book-kicker', '<span class="g-kdot" aria-hidden="true"></span>Live-Demo'],
-  ['.g-book-h', 'Lieber erst mal ansehen?'],
-  [
-    '.g-book-text',
-    'Buch dir 30 Minuten mit dem Gründer — eine Live-Führung durch Ocur an der Arbeit deines eigenen Unternehmens, und klare Antworten auf die harten Fragen.',
-  ],
-  ['.g-book .g-btn', 'Demo buchen'],
-  ['.g-book-sub', '30 Minuten · Videocall · Termin frei wählbar'],
-  [
-    '.g-contact-solo',
-    'Nur für dich? Der Free-Plan steht allen offen — <a href="https://app.ocur.ai/?auth=sign-up">kostenlos starten</a>, ohne Formular.',
-  ],
-
-  // FAQ
-  ['#faq .g-h2', 'Fragen, <span class="g-grad">beantwortet.</span>'],
-  ['.faq-lede', 'Klare Antworten zum Einstieg, zur Arbeitsweise von Ocur und dazu, was mit deinen Daten und deiner Rechnung passiert.'],
-  ['.faq-ask-h', 'Noch eine Frage offen?'],
-  ['.faq-ask-text', 'Frag den Gründer in einem 30-minütigen Gespräch — live, an der Arbeit deines eigenen Unternehmens — oder schreib uns.'],
-  ['.faq-ask .g-btn', 'Demo buchen'],
-  ['.faq-ask .g-more', 'Sprich mit uns <span aria-hidden="true">→</span>'],
-  ['.faq-group-title', ['Der Einstieg', 'So arbeitet Ocur', 'Dein Unternehmen und deine Daten']],
-  [
-    '.p-faq .g-faq summary',
+    '[data-page="faq"] .pz-q summary > span',
     [
       'Gibt es einen kostenlosen Plan?',
       'Muss ich etwas installieren?',
@@ -663,7 +491,7 @@ export const DE = [
     ],
   ],
   [
-    '.p-faq .g-faq p',
+    '[data-page="faq"] .pz-q-a p',
     [
       'Ja. Für dich allein steht der Free-Plan allen offen: Ocur Desktop und oDrops mit 1,5M Credits jeden Monat und Zugang zum Erstellen von 2 Drops mit den Modellen deiner Wahl. Keine Kreditkarte, keine Frist. <a href="/pricing">Alle Pläne ansehen</a>.',
       'Nein — Ocur läuft im Browser. Lieber eine eigene App? <a href="https://app.ocur.ai/download" data-download="faq">Lade Ocur Desktop für Windows, macOS oder Linux herunter</a> und melde dich im selben Workspace an. Eine Internetverbindung ist erforderlich. Die Desktop-App enthält Ocur Companion und richtet diesen Computer nach der Anmeldung ein. Über Bildschirmzugriff und Computersteuerung entscheidest du selbst.',
@@ -678,41 +506,79 @@ export const DE = [
       'Nein. Jeder Business-Plan enthält unbegrenzt viele menschliche Mitglieder — eine Kollegin einzuladen kostet nichts. Das Unternehmen bezahlt einen gemeinsamen monatlichen Credit-Pool und KI-Worker mit echten Aufgaben und Zeitplänen. Zusätzliche KI-Worker kosten je €199 im Monat. Credit-Aufladungen ergänzen 10M Credits für €100 und verfallen beim nächsten monatlichen Reset.',
     ],
   ],
+  ['#pz-faq-ask', 'Noch eine Frage offen?'],
+  ['.pz-ask-pane p', 'Frag den Gründer in einem 30-minütigen Gespräch — live, an der Arbeit deines eigenen Unternehmens — oder schreib uns.'],
+  ['.pz-ask-pane .pz-btn span', ['Demo buchen', 'Sprich mit uns']],
 
-  // the closing card
-  ['.g-final-h', 'Führ dein Unternehmen —<br /><span class="g-grad">nicht deinen Posteingang.</span>'],
-  ['.g-final .g-btn', 'Kostenlos starten'],
-  ['.g-micro', 'Free-Plan&nbsp;&nbsp;·&nbsp;&nbsp;Keine Kreditkarte&nbsp;&nbsp;·&nbsp;&nbsp;Keine Frist'],
-  ['.g-final-alt span', ['Lieber erst eine Führung?', 'Fragen?']],
-  ['.g-final-alt a', ['Live-Demo buchen', 'Sprich mit uns']],
+  // ------------------------------------------------------------ contact
+  // "Talk to us" (the site's lead form — labels and copy; the status lines
+  // live in contact-form.js) beside the founder's booking page
+  ['[data-page="contact"] .pz-page-head .pz-label', 'Kontakt'],
+  ['[data-page="contact"] .pz-page-title', 'Sprich mit uns. <span class="pz-dim">Oder sieh es dir erst live an.</span>'],
+  [
+    '[data-page="contact"] .pz-page-head .pz-lede',
+    'Frag nach einem Plan, einer Einrichtung für dein Team oder dem ersten Job für Ocur — oder buch eine 30-minütige Führung mit dem Gründer.',
+  ],
+  ['#g-talk > .pz-label', 'Nachricht'],
+  ['#g-talk-title', 'Schreib uns.'],
+  ['.pz-form-text', 'Der Gründer liest jede Nachricht persönlich und meldet sich per E-Mail bei dir — oder per Anruf, wenn du eine Nummer dalässt.'],
+  [
+    '.pz-field > span',
+    [
+      'Geschäftliche E-Mail',
+      'Name',
+      'Unternehmen <em>optional</em>',
+      'Teamgröße <em>optional</em>',
+      'Telefon <em>optional — damit wir dich anrufen können</em>',
+      'Wobei können wir helfen?',
+    ],
+  ],
+  ['#g-talk select option', ['Bitte wählen…', 'Nur ich', '2–10 Personen', '11–50 Personen', '51–200 Personen', '201+ Personen']],
+  ['#g-talk button[type="submit"] span', 'Nachricht senden'],
+  ['.pz-form-foot .pz-form-sub', 'Liest der Gründer persönlich. <a href="/de/privacy">Datenschutz</a>'],
+  [
+    '#g-talk noscript',
+    `<p class="pz-form-sub">Bitte aktiviere JavaScript, um deine Nachricht zu senden, oder <a href="${BOOK_URL}" target="_blank" rel="noopener">buch ein Gespräch mit dem Gründer</a>.</p>`,
+  ],
+  ['.pz-book .pz-label', 'Live-Demo'],
+  ['.pz-book .pz-h3', 'Lieber erst mal ansehen?'],
+  [
+    '.pz-book > p:not(.pz-label):not(.pz-micro)',
+    'Buch dir 30 Minuten mit dem Gründer — eine Live-Führung durch Ocur an der Arbeit deines eigenen Unternehmens, und klare Antworten auf die harten Fragen.',
+  ],
+  ['.pz-book .pz-btn span', 'Demo buchen'],
+  ['.pz-book .pz-micro', '30 Minuten · Videocall · Termin frei wählbar'],
+  ['.pz-next .pz-label', 'Wie es weitergeht'],
+  [
+    '.pz-next li > span',
+    [
+      '<strong>Du schreibst.</strong> Ein, zwei Zeilen reichen.',
+      '<strong>Der Gründer liest es</strong> — persönlich, kein Bot.',
+      '<strong>Du hörst von uns</strong> per E-Mail, oder per Anruf, wenn du eine Nummer dagelassen hast.',
+    ],
+  ],
+  [
+    '.pz-solo',
+    'Nur für dich? Der Free-Plan steht allen offen — <a class="pz-link" href="https://app.ocur.ai/?auth=sign-up">kostenlos starten</a>, ohne Formular.',
+  ],
 ];
 
 // selector → [attribute, value]
 export const DE_ATTRS = [
-  [".ps-tabs", "aria-label", "Die Ocur Produkte entdecken"],
-  [".ps-dock", "aria-label", "Eine Ocur App ansehen"],
-  ["[data-desk=\"calendar\"]", "aria-label", "Kalender ansehen"],
-  ["[data-desk=\"files\"]", "aria-label", "Dateien ansehen"],
-  ["[data-desk=\"automations\"]", "aria-label", "Automationen ansehen"],
-  [".ps-drop-roster", "aria-label", "Einen Beispiel-Drop kennenlernen"],
-  ["[data-world=\"research\"]", "aria-label", "Das Recherche-Labor entdecken"],
-  ["[data-world=\"sales\"]", "aria-label", "Den Vertrieb entdecken"],
-  ["[data-world=\"studio\"]", "aria-label", "Das Kreativstudio entdecken"],
-  [".ps-world-art > img", "alt", "Das 3D-Büro in oWorlds: Recherche-Labor, Vertrieb, Kreativstudio, Betrieb und Projektraum mit Drops an ihren Schreibtischen, Ocurs Büro mit dem Fuchs und eine Lounge mit Empfang und Aufzug"],
-
-  ['.g-links', 'aria-label', 'Hauptnavigation'],
-  ['.g-solo-interval', 'aria-label', 'Abrechnung der Solo-Pläne'],
-  ['.g-company-interval', 'aria-label', 'Abrechnung der Business-Pläne'],
-  ['.hx-demo', 'aria-label', 'Ocur bei der Arbeit: vier Beispiele'],
-  ['.hx-play', 'aria-label', 'Beispiele anhalten'],
-  ['.g-menu-links', 'aria-label', 'Menü'],
-  ['.g-burger', 'aria-label', 'Menü'],
+  ['.pz-say', 'aria-label', 'Was Ocur tut'],
+  ['.pz-tabs', 'aria-label', 'Einen Job auswählen'],
+  ['#demo', 'aria-label', 'Ocur bei der Arbeit'],
   [
-    '.g-system',
+    '.pz-orbit',
     'aria-label',
-    'Ocur im Zentrum eines Sonnensystems, umkreist von Gmail, Google Kalender, Google Drive, Notion, GitHub, Telegram, WhatsApp, Slack, Discord, E-Mail, deinem Rechner und dem Web — plus ein freier Platz für Konnektoren, die du selbst baust',
+    'Gmail, Google Kalender, Google Drive, Notion, GitHub, Telegram, WhatsApp, Slack, Discord, E-Mail, dein Rechner, das Web — und Konnektoren, die du selbst baust',
   ],
-  ['.g-talk textarea[name="message"]', 'placeholder', 'Ocur soll die 200 Lieferanten-Mails beantworten, die wir jede Woche bekommen.'],
+  ['#pricing', 'aria-label', 'Pläne'],
+  ['[data-page="pricing"] .pz-seg-lg', 'aria-label', 'Für wen?'],
+  ['[data-ladder="solo"] .pz-seg', 'aria-label', 'Abrechnung der Solo-Pläne'],
+  ['[data-ladder="company"] .pz-seg', 'aria-label', 'Abrechnung der Business-Pläne'],
+  ['#talk', 'aria-label', 'Kontakt'],
+  ['#g-talk textarea[name="message"]', 'placeholder', 'Ocur soll die 200 Lieferanten-Mails beantworten, die wir jede Woche bekommen.'],
   // the no-JS post tells the backend which language to send the visitor back in
-  ['.g-talk input[name="locale"]', 'value', 'de'],
+  ['#g-talk input[name="locale"]', 'value', 'de'],
 ];

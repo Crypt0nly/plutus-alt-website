@@ -1,8 +1,8 @@
-<!-- Shared by every Prism page's <head> (docs/glass-designs.md). Prism is a
-     preview of a design, drawn on pages of its own: it asks not to be
-     indexed, loads its own two typefaces and resolves its theme before first
-     paint. No tracking pixel: a preview is not a campaign page. -->
-    <meta name="robots" content="noindex, nofollow" />
+<!-- Shared by the <head> of every page in the site's design, Prism
+     (docs/site-design.md): the pre-paint flags (js, motion, theme), the rule
+     for page transitions, the icons and the two typefaces. The page itself
+     carries its title, description, canonical URL, link preview and language
+     alternates. The game (/be-ai) keeps a head of its own. -->
     <meta name="theme-color" content="#f4f4f6" />
     <script>
       (function () {
@@ -11,21 +11,20 @@
         if (root.dataset.motion !== 'reduced' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           root.classList.add('motion');
         }
-        // the design bar (src/designs/switch.js) marks Prism as the one shown
-        root.dataset.design = 'prism';
-        root.dataset.designBar = '';
+        // resolve the theme before first paint: stored choice, then the system's
         var theme = 'light';
         try {
-          var kept = localStorage.getItem('ocur-theme-prism');
+          var kept = localStorage.getItem('ocur-theme');
           theme = kept === 'light' || kept === 'dark' ? kept : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         } catch (e) {}
         root.dataset.theme = theme;
-        // Page transitions run between Prism pages. A move to or from another
-        // design is a different page altogether: it is cut, not dissolved.
-        // Heard here, not in the module: the page is revealed before it runs.
-        var inPrism = function (url) {
+        // Page transitions run between the site's own pages. The game and a
+        // design preview are pages of another kind: a move to or from one is
+        // cut, not dissolved. Heard here, not in the module: the page is
+        // revealed before the module runs.
+        var ours = function (url) {
           try {
-            return /^\/prism(\/|$)/.test(new URL(url, location.href).pathname);
+            return !/^\/(flute|be-ai)(\/|$)/.test(new URL(url, location.href).pathname);
           } catch (e) {
             return false;
           }
@@ -37,7 +36,7 @@
           [t.ready, t.finished, t.updateCallbackDone].forEach(function (promise) {
             if (promise) promise.catch(function () {});
           });
-          if (!other || !inPrism(other)) t.skipTransition();
+          if (!other || !ours(other)) t.skipTransition();
         };
         window.addEventListener('pagereveal', function (event) {
           var from = window.navigation && navigation.activation && navigation.activation.from;

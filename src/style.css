@@ -1,12 +1,14 @@
-/* Ocur — the public site in the Ocur app language.
+/* Ocur — the game's base stylesheet (/be-ai), in the Ocur app language.
    Neutral reading surfaces (white cards on a pale cool canvas, charcoal on
    black), restrained blue actions, floating glass controls and calm, large
    type. Tokens and recipes follow plutus-cloud's approved app design
    (skills/ocur-design-language: agent.md + references/reading-tokens.css).
-   The opening uses the current neutral canvas; the page rises over it as one rounded
-   sheet. The opening's entrance is paint-time CSS; every other hidden
-   starting state is set by GSAP (main.js), never by CSS, so the page always
-   reads without JS. */
+
+   This was the whole site's stylesheet until the site moved to the Prism
+   design (src/prism, docs/site-design.md). The game still wears it, with
+   src/be-ai.css on top. Rules for the marketing pages that design drew (the
+   opening, the product gallery, pricing, the contact form) are still in
+   here and no page uses them any more. */
 
 /* ------------------------------------------------------------- tokens */
 
