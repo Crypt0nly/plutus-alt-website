@@ -532,8 +532,8 @@ way, which is how `/be-ai` already works in production.
 ```
 index.html         # home (ocur.ai/)
 product/, pricing/, faq/, contact/   # the other marketing pages
-flute/             # the same five pages in Flute, the other glass design: a preview, not indexed (docs/glass-designs.md)
-partials/          # head bits, icon sprite, the work window, the tools, the last word, the design bar
+flute/             # the same five pages in Flute, the other glass design: a preview, not indexed, not linked (docs/glass-designs.md)
+partials/          # head bits, icon sprite, the work window, the tools, the last word
 be-ai/index.html   # the reverse Turing test game (ocur.ai/be-ai)
 privacy/index.html # the privacy policy (ocur.ai/privacy)
 terms/index.html   # the terms of service (ocur.ai/terms)
@@ -558,7 +558,6 @@ src/
   analytics.js     # PostHog (lazy, env-gated) + a small track() helper
   attribution.js   # campaign tags, kept for the visit and passed into the products
   xads.js          # X Ads conversions: twclid capture + CTA dual-fire
-  designs/         # the design bar: Current · Flute glass
   flute/           # the preview's own stylesheet and scripts
   be-ai*.js/.css   # /be-ai live game
   style.css, chrome.js, theme.js, mobile-menu.js   # the game's base stylesheet and chrome (the look the site had before Prism)
@@ -575,7 +574,7 @@ scripts/
   gen-og.mjs          # renders the OG share cards into public/
 docs/
   site-design.md                 # the design, its rules and the structure of the site
-  glass-designs.md               # the preview: Flute, and the bar that leads to it
+  glass-designs.md               # the preview: Flute, on pages of its own
   google-oauth-verification.md   # what verification needs, and what's left to set
 ```
 

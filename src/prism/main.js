@@ -10,11 +10,9 @@
 // still object, and nothing is hidden for an entrance.
 
 import './prism.css';
-import '../designs/bar.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { initDesignSwitch } from '../designs/switch.js';
 import { initLangRouting, applyLang, currentLang } from '../i18n.js';
 import { initAnalytics, track } from '../analytics.js';
 import { initXAds } from '../xads.js';
@@ -45,9 +43,7 @@ const smooth = (from, to, value) => {
   const t = clamp((value - from) / (to - from));
   return t * t * (3 - 2 * t);
 };
-const barHeight = () => parseFloat(getComputedStyle(root).getPropertyValue('--dz-bar')) || 0;
 
-initDesignSwitch();
 initLanguage();
 initDoors();
 setYear();
@@ -285,7 +281,7 @@ function initHero() {
   // measured. Until then, and wherever there is no WebGL, the real text shows.
   const takeOver = () => {
     if (!lens || lens.lost) return;
-    lens.bindText(stage, drawn, barHeight);
+    lens.bindText(stage, drawn);
     if (lens.hasText) root.classList.add('pz-gl-text');
   };
   if (lens) {

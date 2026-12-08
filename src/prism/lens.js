@@ -269,7 +269,7 @@ export function createLens(canvas) {
   let theme = 0;
   let themeTo = 0;
   let started = false;
-  let source = null; // { stage, elements, top }
+  let source = null; // { stage, elements }
   let textCentre = { x: 0, y: 0 };
 
   // Sharp on any screen, but never more pixels than a phone can shade.
@@ -294,16 +294,16 @@ export function createLens(canvas) {
   };
 
   // The stage holds still while the canvas shows its text, so every glyph is
-  // drawn where the stage puts it when it is stuck at `top` — wherever the
-  // page happens to be scrolled to right now.
-  lens.bindText = (stage, elements, top) => {
-    source = { stage, elements, top };
+  // drawn where the stage puts it when it is stuck at the top of the window —
+  // wherever the page happens to be scrolled to right now.
+  lens.bindText = (stage, elements) => {
+    source = { stage, elements };
     lens.drawText();
   };
 
   lens.drawText = () => {
     if (!source || lens.lost) return;
-    const { stage, elements, top } = source;
+    const { stage, elements } = source;
     sheet.width = canvas.width;
     sheet.height = canvas.height;
     pen.globalCompositeOperation = 'source-over';
@@ -313,7 +313,7 @@ export function createLens(canvas) {
     pen.globalCompositeOperation = 'lighter';
     pen.textBaseline = 'alphabetic';
     const home = stage.getBoundingClientRect();
-    const dy = top() - home.top;
+    const dy = -home.top;
     const range = document.createRange();
     const box = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
     let drawn = 0;

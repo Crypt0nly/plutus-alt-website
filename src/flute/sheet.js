@@ -221,7 +221,7 @@ export function createSheet(canvas) {
   let theme = 0;
   let themeTo = 0;
   let started = false;
-  let source = null; // { stage, elements, top }
+  let source = null; // { stage, elements }
 
   // Sharp on any screen, but never more pixels than a phone can shade.
   let scale = 1;
@@ -245,17 +245,17 @@ export function createSheet(canvas) {
   };
 
   // The stage holds still while the canvas shows its text, so every glyph is
-  // drawn where the stage puts it when it is stuck at `top` — wherever the
-  // page happens to be scrolled to right now. Once the stage lets go, main.js
-  // moves the drawn text with it (`text.y`).
-  sheet.bindText = (stage, elements, top) => {
-    source = { stage, elements, top };
+  // drawn where the stage puts it when it is stuck at the top of the window —
+  // wherever the page happens to be scrolled to right now. Once the stage lets
+  // go, main.js moves the drawn text with it (`text.y`).
+  sheet.bindText = (stage, elements) => {
+    source = { stage, elements };
     sheet.drawText();
   };
 
   sheet.drawText = () => {
     if (!source || sheet.lost) return;
-    const { stage, elements, top } = source;
+    const { stage, elements } = source;
     paper.width = canvas.width;
     paper.height = canvas.height;
     pen.globalCompositeOperation = 'source-over';
@@ -264,7 +264,7 @@ export function createSheet(canvas) {
     // each voice only adds to its own channel
     pen.globalCompositeOperation = 'lighter';
     pen.textBaseline = 'alphabetic';
-    const dy = top() - stage.getBoundingClientRect().top;
+    const dy = -stage.getBoundingClientRect().top;
     const range = document.createRange();
     let drawn = 0;
     for (const element of elements) {

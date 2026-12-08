@@ -9,11 +9,9 @@
 // reads, the glass stands still, and nothing is hidden for an entrance.
 
 import './flute.css';
-import '../designs/bar.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import { initDesignSwitch } from '../designs/switch.js';
 import { initPricing } from '../pricing.js';
 import { initContactForm } from '../contact-form.js';
 import { createSheet } from './sheet.js';
@@ -31,9 +29,7 @@ const smooth = (from, to, value) => {
   const t = clamp((value - from) / (to - from));
   return t * t * (3 - 2 * t);
 };
-const barHeight = () => parseFloat(getComputedStyle(root).getPropertyValue('--dz-bar')) || 0;
 
-initDesignSwitch();
 for (const node of $$('[data-year]')) node.textContent = String(new Date().getFullYear());
 
 // ------------------------------------------------------------ the glass
@@ -164,7 +160,7 @@ function aim(time) {
   sheet.pitch = wide(w) ? 26 : 17;
 
   // the opening's headline stays with its stage once the stage lets go
-  if (opening.stage) sheet.text.y = opening.stage.getBoundingClientRect().top - barHeight();
+  if (opening.stage) sheet.text.y = opening.stage.getBoundingClientRect().top;
   sheet.text.on = 1;
 }
 const wide = (w) => w > 860;
@@ -293,7 +289,7 @@ function initHero() {
   // measured. Until then, and wherever there is no WebGL, the real text shows.
   const takeOver = () => {
     if (!sheet || sheet.lost) return;
-    sheet.bindText(stage, [title], barHeight);
+    sheet.bindText(stage, [title]);
     if (sheet.hasText) root.classList.add('fl-gl-text');
   };
   if (sheet) {

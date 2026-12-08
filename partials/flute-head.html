@@ -11,9 +11,6 @@
         if (root.dataset.motion !== 'reduced' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           root.classList.add('motion');
         }
-        // the design bar (src/designs/switch.js) marks Flute as the one shown
-        root.dataset.design = 'flute';
-        root.dataset.designBar = '';
         var theme = 'light';
         try {
           var kept = localStorage.getItem('ocur-theme-flute');

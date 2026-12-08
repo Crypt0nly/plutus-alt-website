@@ -1,19 +1,19 @@
-// The design preview (docs/glass-designs.md): the bar at the top of the
-// marketing pages, and Flute, the other glass design it switches to, on
-// pages of its own. What these tests guard is the promise that the site is
-// untouched by it: the bar only exists under html[data-design-bar], and the
-// preview only under its own path (/flute), where no search engine is asked
-// to look. Prism, once a preview here too, is the site's design now
-// (tests/site.test.mjs).
+// One design, and one preview. Prism is the site's design
+// (tests/site.test.mjs). Flute, the other glass design, is kept as a preview
+// on pages of its own (docs/glass-designs.md), reached only by its address:
+// the bar that once switched between designs is gone, and these tests keep
+// it gone. They also guard the promise that the site is untouched by the
+// preview, which lives only under its own path (/flute), where no search
+// engine is asked to look.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { fillPartials } from '../scripts/lib/partials.mjs';
-import { english, fileFor, PAGES } from './pages.mjs';
-import { sitePath, DESIGNS, STUDIES, studyPath } from '../src/designs/switch.js';
+import { english, german, fileFor, PAGES } from './pages.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
 
 // Every style rule's selector list in a stylesheet, whatever at-rule it sits
 // in. Keyframes are skipped: their "selectors" are percentages.
@@ -65,19 +65,91 @@ function parts(list) {
   return out;
 }
 
-test('every marketing page carries the bar once', () => {
+// ------------------------------------------------- the preview: Flute
+
+const STUDY = 'flute';
+const PREFIX = 'fl';
+const STUDY_PAGES = ['/', '/product', '/pricing', '/faq', '/contact'];
+const studyFile = (path) => `${STUDY}${path === '/' ? '' : path}/index.html`;
+const page = (path) => load(fillPartials(read(studyFile(path))));
+
+const headScripts = ($) =>
+  $('head script:not([type="application/ld+json"])')
+    .toArray()
+    .map((element) => $(element).html())
+    .join('\n');
+
+// ------------------------------------------------- no bar, no selector
+
+test('no page carries a design bar or a way to pick a design', () => {
+  const pages = [
+    ...PAGES.flatMap((path) => [
+      [`${path} (en)`, english(path)],
+      [`${path} (de)`, german(path)],
+    ]),
+    ...STUDY_PAGES.map((path) => [studyFile(path), page(path)]),
+  ];
+  for (const [name, $] of pages) {
+    assert.equal($('#dz-bar, .dz-bar, [class*="dz-"]').length, 0, `${name}: no bar`);
+    assert.equal($('[data-design-pick]').length, 0, `${name}: nothing to pick a design with`);
+    const head = headScripts($);
+    assert.doesNotMatch(head, /ocur-design|designBar|dataset\.design|[?&]design=|get\(['"]design['"]\)/, `${name}: the head decides nothing about designs`);
+    for (const attribute of ['data-design', 'data-design-bar']) {
+      assert.equal($('html').attr(attribute), undefined, `${name}: no ${attribute} on <html>`);
+    }
+  }
+});
+
+test('the bar’s files are gone, and nothing still makes room for it', () => {
+  for (const gone of ['partials/design-bar.html', 'partials/design-head.html', 'src/designs/bar.css', 'src/designs/switch.js', 'src/designs']) {
+    assert.equal(exists(gone), false, `${gone} is gone`);
+  }
+  const sources = [
+    ...['prism', STUDY].flatMap((folder) => readdirSync(new URL(`../src/${folder}`, import.meta.url)).map((file) => `src/${folder}/${file}`)),
+    ...readdirSync(new URL('../partials', import.meta.url)).map((file) => `partials/${file}`),
+    ...PAGES.map(fileFor),
+    ...STUDY_PAGES.map(studyFile),
+  ];
+  assert.ok(sources.length > 20);
+  for (const file of sources) {
+    const text = read(file);
+    assert.doesNotMatch(text, /--dz-bar|dz-bar|designs\/|design-bar|design-head|initDesignSwitch/, `${file} still knows the bar`);
+    // the two offsets the pages kept only for the bar's height
+    assert.doesNotMatch(text, /--pz-top|--fl-top/, `${file} still makes room for the bar`);
+  }
+});
+
+test('asking for a design in the address does nothing', () => {
+  // the head scripts of a public page, run against a small stand-in for the
+  // browser: whatever ?design= says, nobody is sent anywhere, nothing is
+  // stored and nothing is marked on <html> beyond theme and motion
   for (const path of PAGES) {
-    const $ = english(path);
-    assert.equal($('#dz-bar').length, 1, `${path} has the bar`);
-    assert.notEqual($('#dz-bar').attr('hidden'), undefined, `${path}: the bar stays hidden until the head script allows it`);
-    assert.deepEqual(
-      $('#dz-bar [data-design-pick]')
-        .toArray()
-        .map((button) => $(button).attr('data-design-pick')),
-      DESIGNS,
-    );
-    assert.ok($('#dz-bar .dz-bar-close').attr('aria-label'), 'the close button has a name');
-    assert.ok($('body').children('.dz-bar').length, 'the bar is a direct child of the body, above the nav');
+    const $ = load(fillPartials(read(fileFor(path))));
+    const scripts = $('head script:not([type="application/ld+json"]):not([src])')
+      .toArray()
+      .map((element) => $(element).html());
+    for (const search of ['?design=flute', '?design=current', '?design=prism']) {
+      const store = {};
+      const went = [];
+      const root = { classList: { add() {} }, dataset: {} };
+      const storage = (bag) => ({ getItem: (key) => (key in bag ? bag[key] : null), setItem: (key, value) => (bag[key] = value) });
+      for (const script of scripts) {
+        // the tracking pixel loads a script of its own; it reads no address
+        if (/twq|ads-twitter/.test(script)) continue;
+        new Function('document', 'window', 'location', 'localStorage', 'sessionStorage', 'URLSearchParams', 'navigation', script)(
+          { documentElement: root },
+          { matchMedia: () => ({ matches: false }), addEventListener() {} },
+          { hostname: 'localhost', search, pathname: path, href: `http://localhost${path}${search}`, replace: (to) => went.push(to), assign: (to) => went.push(to) },
+          storage(store),
+          storage({}),
+          URLSearchParams,
+          undefined,
+        );
+      }
+      assert.deepEqual(went, [], `${path}${search}: stays where it is`);
+      assert.deepEqual(Object.keys(store), [], `${path}${search}: stores nothing`);
+      assert.deepEqual(Object.keys(root.dataset).sort(), ['theme'], `${path}${search}: marks only the theme`);
+    }
   }
 });
 
@@ -110,52 +182,6 @@ function headScript(path, marker) {
   };
 }
 
-test('the bar is resolved before first paint, and ocur.ai shows none unasked', () => {
-  for (const path of PAGES) {
-    const run = headScript(path, 'ocur-design');
-
-    const visitor = run();
-    assert.equal('designBar' in visitor.root, false, `${path}: a visitor gets no bar`);
-    assert.equal('design' in visitor.root, false, 'the site’s own pages are never marked as a preview');
-    assert.deepEqual(visitor.went, [], 'and stays where they are');
-    assert.equal('designBar' in run({ hostname: 'www.ocur.ai' }).root, false);
-
-    // the preview has pages of its own: asking for it is a move to the same
-    // page there
-    for (const study of STUDIES) {
-      const asked = run({ search: `?design=${study}`, pathname: '/de/pricing/' });
-      assert.deepEqual(asked.went, [`/${study}/pricing`]);
-      assert.equal('ocur-design' in asked.store, false, 'nothing is stored for a move');
-      assert.deepEqual(run({ search: `?design=${study}`, pathname: '/' }).went, [`/${study}`]);
-      assert.deepEqual(run({ search: `?design=${study}`, pathname: '/de' }).went, [`/${study}`]);
-      assert.deepEqual(run({ search: `?design=${study}`, pathname: '/privacy' }).went, [`/${study}`]);
-    }
-
-    const current = run({ search: '?design=current' });
-    assert.equal('designBar' in current.root, true, 'asking for the bar brings it');
-    assert.equal(current.store['ocur-design'], 'current', 'and it follows to the next page');
-    assert.deepEqual(current.went, []);
-    assert.equal('designBar' in run({ stored: { 'ocur-design': 'current' } }).root, true);
-
-    const preview = run({ hostname: 'ocur-git-some-branch.vercel.app' });
-    assert.equal('designBar' in preview.root, true, 'a preview deployment shows the bar straight away');
-    assert.equal('design' in preview.root, false);
-
-    const closed = run({ hostname: 'localhost', session: { 'ocur-design-closed': '1' } });
-    assert.equal('designBar' in closed.root, false, 'closed a moment ago: no bar on this page');
-
-    // names that are not previews: Prism is the site itself now, and the two
-    // first studies are long gone
-    for (const name of ['<script>', 'prism', 'aurora', 'obsidian']) {
-      const junk = run({ search: `?design=${encodeURIComponent(name)}` });
-      assert.deepEqual(junk.went, [], `${name} leads nowhere`);
-      assert.equal('designBar' in junk.root, false);
-      assert.equal('design' in junk.root, false);
-      assert.equal('ocur-design' in junk.store, false, 'an unknown name is never stored');
-    }
-  }
-});
-
 test('the site resolves its theme before first paint, apart from the preview’s', () => {
   for (const path of PAGES) {
     const run = headScript(path, 'ocur-theme');
@@ -169,28 +195,29 @@ test('the site resolves its theme before first paint, apart from the preview’s
   }
 });
 
-test('the bar’s rules reach nothing but the bar', () => {
-  const list = selectors(read('src/designs/bar.css'));
-  assert.ok(list.length >= 6, 'bar.css has rules');
-  for (const selector of list) {
-    for (const part of parts(selector)) {
-      // .dz-* elements are the bar's own; everything else needs a flag on <html>
-      const own = /^\.dz-[a-z-]+/.test(part) && !/[\s>+~]\.(?!dz-)/.test(part);
-      const flagged = /^html(\[data-design(-bar|='flute')?\]|:not\(\[data-design\]\))/.test(part);
-      assert.ok(own || flagged, `bar.css: “${part}” would reach the page`);
+test('the site loads its own design, and nothing of the preview', () => {
+  for (const file of ['src/prism/main.js', 'src/prism/reading.js', 'src/prism/chrome.js']) {
+    const script = read(file);
+    assert.doesNotMatch(script, new RegExp(`['"]\\.\\./${STUDY}/`), `${file} loads nothing of ${STUDY}`);
+  }
+  assert.match(read('src/prism/main.js'), /import '\.\/prism\.css';/);
+});
+
+test('nothing on the site leads to the preview', () => {
+  const inside = new RegExp(`^/${STUDY}(/|$)`);
+  for (const path of PAGES) {
+    for (const [language, $] of [
+      ['en', english(path)],
+      ['de', german(path)],
+    ]) {
+      $('a[href]').each((_, link) => {
+        assert.doesNotMatch($(link).attr('href'), inside, `${path} (${language}) links to the preview`);
+      });
     }
   }
 });
 
-test('the site loads the bar beside its own design, and nothing of the preview', () => {
-  const main = read('src/prism/main.js');
-  const order = ['./prism.css', '../designs/bar.css'].map((file) => main.indexOf(`import '${file}';`));
-  assert.ok(order.every((index) => index >= 0), 'both are imported');
-  assert.deepEqual([...order].sort((a, b) => a - b), order);
-  for (const study of STUDIES) assert.doesNotMatch(main, new RegExp(`['"]\\.\\./${study}/`), `the site’s script loads nothing of ${study}`);
-});
-
-test('the design before Prism is retired, and Prism’s preview addresses lead to the site', () => {
+test('the designs before Prism are retired, and Prism’s preview addresses lead to the site', () => {
   for (const gone of [
     'src/main.js',
     'src/hero.js',
@@ -206,7 +233,7 @@ test('the design before Prism is retired, and Prism’s preview addresses lead t
     'partials/designs.html',
     'prism/index.html',
   ]) {
-    assert.equal(existsSync(new URL(`../${gone}`, import.meta.url)), false, `${gone} is gone`);
+    assert.equal(exists(gone), false, `${gone} is gone`);
   }
   const { redirects } = JSON.parse(read('vercel.json'));
   const to = (source) => redirects.find((rule) => rule.source === source);
@@ -218,202 +245,133 @@ test('the design before Prism is retired, and Prism’s preview addresses lead t
   }
 });
 
-// ------------------------------------------------- the preview: Flute
-
-// what the preview calls its own parts
-const STUDY = {
-  flute: { prefix: 'fl', glass: 'the sheet of glass' },
-};
-const STUDY_PAGES = ['/', '/product', '/pricing', '/faq', '/contact'];
-const studyFile = (study, path) => `${study}${path === '/' ? '' : path}/index.html`;
-const page = (study, path) => load(fillPartials(read(studyFile(study, path))));
-
-test('the bar knows the site and its one preview', () => {
-  assert.deepEqual(STUDIES, Object.keys(STUDY));
-  assert.deepEqual(DESIGNS, ['current', ...STUDIES]);
-});
-
-test('the bar finds the same page in the preview, and the way back', () => {
-  for (const study of STUDIES) {
-    assert.equal(studyPath(study, '/'), `/${study}`);
-    assert.equal(studyPath(study, '/pricing'), `/${study}/pricing`);
-    assert.equal(studyPath(study, '/pricing/'), `/${study}/pricing`);
-    assert.equal(studyPath(study, '/de'), `/${study}`, 'a preview is English only');
-    assert.equal(studyPath(study, '/de/faq'), `/${study}/faq`);
-    assert.equal(studyPath(study, '/privacy'), `/${study}`, 'a page the design does not draw goes to its home page');
-    assert.equal(sitePath(`/${study}`), '/');
-    assert.equal(sitePath(`/${study}/`), '/');
-    assert.equal(sitePath(`/${study}/contact`), '/contact');
-    for (const path of STUDY_PAGES) {
-      assert.equal(sitePath(studyPath(study, path)), path);
-      for (const other of STUDIES) assert.equal(studyPath(other, studyPath(study, path)), studyPath(other, path));
-    }
-  }
-  assert.equal(sitePath('/pricing'), '/pricing', 'a page of the site is where it already is');
-  assert.equal(sitePath('/de/pricing'), '/de/pricing');
-  assert.equal(sitePath('/flutes'), '/flutes', 'only the preview’s own path is taken for it');
-  assert.equal(sitePath('/prism/pricing'), '/prism/pricing', 'Prism is no preview any more');
-});
+// ------------------------------------------------- Flute, on its own pages
 
 test('every page of the preview is a preview: not indexed, canonical to the public page', () => {
-  for (const study of STUDIES) {
-    for (const path of STUDY_PAGES) {
-      const $ = page(study, path);
-      const name = studyFile(study, path);
-      assert.equal($('html').attr('data-study'), study, `${name} is marked as a study`);
-      assert.equal($('html').attr('lang'), 'en');
-      assert.match($('meta[name="robots"]').attr('content') || '', /noindex.*nofollow/, `${name} asks not to be indexed`);
-      assert.equal($('link[rel="canonical"]').length, 1);
-      assert.equal($('link[rel="canonical"]').attr('href'), `https://ocur.ai${path === '/' ? '/' : path}`, `${name} points at the public page`);
-      assert.equal($('link[rel="alternate"][hreflang]').length, 0);
-      assert.equal($('script[type="application/ld+json"]').length, 0);
-      assert.equal($('main h1').length, 1, `${name} has one headline`);
-      assert.ok($('title').text().trim().length > 10);
-      assert.equal($('title').text(), english(path)('title').text(), `${name} keeps the public page’s title`);
-      assert.equal($(`script[src="/src/${study}/main.js"]`).length, 1, `${name} loads the design’s own script`);
-      assert.equal($('script[src]').length, 1, 'and no other: not the site’s');
-      assert.equal($('link[href*="style.css"]').length, 0);
-      // the head marks the design for the bar before first paint
-      const head = $('head script')
-        .toArray()
-        .map((element) => $(element).html())
-        .join('\n');
-      assert.match(head, new RegExp(`dataset\\.design = '${study}'`), `${name} marks itself for the bar`);
-      assert.match(head, new RegExp(`ocur-theme-${study}`), `${name} keeps a theme of its own`);
-    }
+  for (const path of STUDY_PAGES) {
+    const $ = page(path);
+    const name = studyFile(path);
+    assert.equal($('html').attr('data-study'), STUDY, `${name} is marked as a study`);
+    assert.equal($('html').attr('lang'), 'en');
+    assert.match($('meta[name="robots"]').attr('content') || '', /noindex.*nofollow/, `${name} asks not to be indexed`);
+    assert.equal($('link[rel="canonical"]').length, 1);
+    assert.equal($('link[rel="canonical"]').attr('href'), `https://ocur.ai${path === '/' ? '/' : path}`, `${name} points at the public page`);
+    assert.equal($('link[rel="alternate"][hreflang]').length, 0);
+    assert.equal($('script[type="application/ld+json"]').length, 0);
+    assert.equal($('main h1').length, 1, `${name} has one headline`);
+    assert.ok($('title').text().trim().length > 10);
+    assert.equal($('title').text(), english(path)('title').text(), `${name} keeps the public page’s title`);
+    assert.equal($(`script[src="/src/${STUDY}/main.js"]`).length, 1, `${name} loads the design’s own script`);
+    assert.equal($('script[src]').length, 1, 'and no other: not the site’s');
+    assert.equal($('link[href*="style.css"]').length, 0);
+    assert.match(headScripts($), new RegExp(`ocur-theme-${STUDY}`), `${name} keeps a theme of its own`);
   }
 });
 
-test('a page of the preview carries the bar and keeps its visitor inside it', () => {
-  for (const study of STUDIES) {
-    const { prefix, glass } = STUDY[study];
-    const inside = new RegExp(`^/${study}(/|$)`);
-    for (const path of STUDY_PAGES) {
-      const $ = page(study, path);
-      const name = studyFile(study, path);
-      assert.deepEqual(
-        $('#dz-bar [data-design-pick]')
-          .toArray()
-          .map((button) => $(button).attr('data-design-pick')),
-        DESIGNS,
-      );
-      const nav = $(`#${prefix}-nav a[href^="/"]`)
-        .toArray()
-        .map((link) => $(link).attr('href'));
-      assert.ok(nav.length >= 5, 'the nav links to the other pages');
-      for (const href of nav) assert.match(href, inside, `${name}: the nav leaves ${study} at ${href}`);
-      // links inside the page: a marketing page has a twin here, so use it
-      $(`main a[href^="/"], .${prefix}-menu a[href^="/"], .${prefix}-foot a[href^="/"]`).each((_, link) => {
-        const href = $(link).attr('href');
-        const to = href.split(/[?#]/)[0];
-        assert.ok(!['/product', '/pricing', '/faq', '/contact'].includes(to), `${name}: ${href} leaves ${study} for a page it draws itself`);
-        for (const other of STUDIES) {
-          if (other !== study) assert.doesNotMatch(to, new RegExp(`^/${other}(/|$)`), `${name}: ${href} leads into ${other}`);
-        }
-      });
-      assert.equal($(`canvas.${prefix}-gl`).length, 1, `one canvas for ${glass}`);
-      assert.equal($(`.${prefix}-still`).length, 1, 'and a still picture for where WebGL is not available');
-      assert.equal($(`.${prefix}-glass .${prefix}-glass`).length, 0, 'no pane inside a pane: the inner one would have nothing to frost');
-      assert.equal($(`.${prefix}-theme`).length >= 1, true, `${name} has a theme switch`);
-      // one design's classes never turn up in the other's markup
-      for (const other of STUDIES) {
-        if (other === study) continue;
-        const foreign = $(`[class*="${STUDY[other].prefix}-"]`)
-          .toArray()
-          .filter((element) => $(element).attr('class').split(/\s+/).some((token) => token.startsWith(`${STUDY[other].prefix}-`)));
-        assert.equal(foreign.length, 0, `${name} uses classes of ${other}`);
-      }
-    }
+test('a page of the preview keeps its visitor inside it', () => {
+  const inside = new RegExp(`^/${STUDY}(/|$)`);
+  for (const path of STUDY_PAGES) {
+    const $ = page(path);
+    const name = studyFile(path);
+    const nav = $(`#${PREFIX}-nav a[href^="/"]`)
+      .toArray()
+      .map((link) => $(link).attr('href'));
+    assert.ok(nav.length >= 5, 'the nav links to the other pages');
+    for (const href of nav) assert.match(href, inside, `${name}: the nav leaves ${STUDY} at ${href}`);
+    // links inside the page: a marketing page has a twin here, so use it
+    $(`main a[href^="/"], .${PREFIX}-menu a[href^="/"], .${PREFIX}-foot a[href^="/"]`).each((_, link) => {
+      const href = $(link).attr('href');
+      const to = href.split(/[?#]/)[0];
+      assert.ok(!['/product', '/pricing', '/faq', '/contact'].includes(to), `${name}: ${href} leaves ${STUDY} for a page it draws itself`);
+    });
+    assert.equal($(`canvas.${PREFIX}-gl`).length, 1, 'one canvas for the sheet of glass');
+    assert.equal($(`.${PREFIX}-still`).length, 1, 'and a still picture for where WebGL is not available');
+    assert.equal($(`.${PREFIX}-glass .${PREFIX}-glass`).length, 0, 'no pane inside a pane: the inner one would have nothing to frost');
+    assert.equal($(`.${PREFIX}-theme`).length >= 1, true, `${name} has a theme switch`);
+    // the site's classes never turn up in the preview's markup
+    const foreign = $('[class*="pz-"]')
+      .toArray()
+      .filter((element) => $(element).attr('class').split(/\s+/).some((token) => token.startsWith('pz-')));
+    assert.equal(foreign.length, 0, `${name} uses classes of the site’s design`);
   }
 });
 
 test('the preview styles only its own pages', () => {
-  for (const study of STUDIES) {
-    const { prefix } = STUDY[study];
-    const css = read(`src/${study}/${study}.css`);
-    const list = selectors(css);
-    assert.ok(list.length > 200, `${study}.css has rules`);
-    // the hooks the shared scripts write prices and the form's state into
-    // (.g-…) are only ever styled inside one of the preview's own elements
-    for (const selector of list) {
-      for (const part of parts(selector)) {
-        if (/\.g-/.test(part)) assert.match(part, new RegExp(`^\\.${prefix}(-[a-z]+)*[.\\s]`), `${study}.css: “${part}” is not scoped to the preview`);
-      }
-    }
-    const script = read(`src/${study}/main.js`);
-    assert.match(script, new RegExp(`import '\\./${study}\\.css';`));
-    assert.match(script, /import '\.\.\/designs\/bar\.css';/, 'the bar’s own rules');
-    assert.doesNotMatch(script, /style\.css|\.\.\/prism\//, 'nothing of the game’s stylesheet or of the site’s design');
-    for (const other of STUDIES) {
-      if (other !== study) assert.doesNotMatch(script, new RegExp(`\\.\\./${other}/`), `${study} loads nothing of ${other}`);
+  const css = read(`src/${STUDY}/${STUDY}.css`);
+  const list = selectors(css);
+  assert.ok(list.length > 200, `${STUDY}.css has rules`);
+  // the hooks the shared scripts write prices and the form's state into
+  // (.g-…) are only ever styled inside one of the preview's own elements
+  for (const selector of list) {
+    for (const part of parts(selector)) {
+      if (/\.g-/.test(part)) assert.match(part, new RegExp(`^\\.${PREFIX}(-[a-z]+)*[.\\s]`), `${STUDY}.css: “${part}” is not scoped to the preview`);
     }
   }
+  const script = read(`src/${STUDY}/main.js`);
+  assert.match(script, new RegExp(`import '\\./${STUDY}\\.css';`));
+  assert.doesNotMatch(script, /style\.css|\.\.\/prism\//, 'nothing of the game’s stylesheet or of the site’s design');
 });
 
 test('the preview’s pricing and contact pages keep the hooks the shared scripts drive', () => {
-  for (const study of STUDIES) {
-    const pricing = page(study, '/pricing');
-    for (const [interval, plan, count] of [
-      ['data-solo-interval', 'data-solo-plan', 3],
-      ['data-billing-interval', 'data-company-plan', 3],
-    ]) {
-      assert.ok(pricing(`[${interval}]`).length >= 2);
-      const cards = pricing(`[${plan}]`);
-      assert.equal(cards.length, count);
-      cards.each((_, card) => {
-        for (const part of ['.g-price', '.g-price-alt', '.g-price-saving']) assert.equal(pricing(card).find(part).length, 1);
-        const buy = pricing(card).find('a[href^="https://app.ocur.ai"]');
-        assert.equal(buy.length, 1);
-        assert.match(buy.attr('href'), new RegExp(`plan=${pricing(card).attr(plan)}&checkout=1`));
-      });
-    }
-    assert.equal(pricing('[data-ladder-pick]').length, 2, 'the two ladders can be told apart');
-    assert.deepEqual(
-      pricing('[data-ladder]')
-        .toArray()
-        .map((ladder) => [ladder.attribs['data-ladder'], 'hidden' in ladder.attribs]),
-      [
-        ['solo', false],
-        ['company', true],
-      ],
-    );
-    // the same prices as the site's page, card by card
-    const site = english('/pricing');
-    for (const plan of ['starter', 'pro', 'pro-plus']) {
-      assert.equal(pricing(`[data-solo-plan="${plan}"] .g-price`).text(), site(`[data-solo-plan="${plan}"] .g-price`).text());
-    }
-    for (const plan of ['team', 'growth', 'scale']) {
-      assert.equal(pricing(`[data-company-plan="${plan}"] .g-price`).text(), site(`[data-company-plan="${plan}"] .g-price`).text());
-    }
-
-    const contact = page(study, '/contact');
-    const form = contact('#g-talk');
-    const original = english('/contact')('#g-talk');
-    assert.equal(form.attr('action'), original.attr('action'));
-    assert.equal(form.attr('data-endpoint'), original.attr('data-endpoint'));
-    const names = (root) =>
-      root
-        .find('[name]')
-        .toArray()
-        .map((field) => field.attribs.name)
-        .sort();
-    assert.deepEqual(names(form), names(original), 'the same fields reach the founder');
-    assert.equal(form.find('.g-talk-status[role="status"]').length, 1);
-    assert.equal(form.find('.g-talk-plan').length, 1);
-    assert.equal(contact('#talk').length, 1, 'the pricing cards link to #talk');
+  const pricing = page('/pricing');
+  for (const [interval, plan, count] of [
+    ['data-solo-interval', 'data-solo-plan', 3],
+    ['data-billing-interval', 'data-company-plan', 3],
+  ]) {
+    assert.ok(pricing(`[${interval}]`).length >= 2);
+    const cards = pricing(`[${plan}]`);
+    assert.equal(cards.length, count);
+    cards.each((_, card) => {
+      for (const part of ['.g-price', '.g-price-alt', '.g-price-saving']) assert.equal(pricing(card).find(part).length, 1);
+      const buy = pricing(card).find('a[href^="https://app.ocur.ai"]');
+      assert.equal(buy.length, 1);
+      assert.match(buy.attr('href'), new RegExp(`plan=${pricing(card).attr(plan)}&checkout=1`));
+    });
   }
+  assert.equal(pricing('[data-ladder-pick]').length, 2, 'the two ladders can be told apart');
+  assert.deepEqual(
+    pricing('[data-ladder]')
+      .toArray()
+      .map((ladder) => [ladder.attribs['data-ladder'], 'hidden' in ladder.attribs]),
+    [
+      ['solo', false],
+      ['company', true],
+    ],
+  );
+  // the same prices as the site's page, card by card
+  const site = english('/pricing');
+  for (const plan of ['starter', 'pro', 'pro-plus']) {
+    assert.equal(pricing(`[data-solo-plan="${plan}"] .g-price`).text(), site(`[data-solo-plan="${plan}"] .g-price`).text());
+  }
+  for (const plan of ['team', 'growth', 'scale']) {
+    assert.equal(pricing(`[data-company-plan="${plan}"] .g-price`).text(), site(`[data-company-plan="${plan}"] .g-price`).text());
+  }
+
+  const contact = page('/contact');
+  const form = contact('#g-talk');
+  const original = english('/contact')('#g-talk');
+  assert.equal(form.attr('action'), original.attr('action'));
+  assert.equal(form.attr('data-endpoint'), original.attr('data-endpoint'));
+  const names = (root) =>
+    root
+      .find('[name]')
+      .toArray()
+      .map((field) => field.attribs.name)
+      .sort();
+  assert.deepEqual(names(form), names(original), 'the same fields reach the founder');
+  assert.equal(form.find('.g-talk-status[role="status"]').length, 1);
+  assert.equal(form.find('.g-talk-plan').length, 1);
+  assert.equal(contact('#talk').length, 1, 'the pricing cards link to #talk');
 });
 
 test('the preview tells the same story as the home page', () => {
-  // the four jobs, the four promises about control and the three products
+  // the four promises about control and the products
   const site = english('/');
-  for (const study of STUDIES) {
-    const $ = page(study, '/');
-    const text = $('main').text().replace(/\s+/g, ' ');
-    for (const phrase of ['Asks before anything important', 'Every action on the record', 'Only what you connect', 'Your data stays yours', 'oDrops', 'oWorlds']) {
-      assert.ok(text.includes(phrase), `${study} home page says “${phrase}”`);
-      assert.ok(site('main').text().includes(phrase), `…as the site’s does`);
-    }
-    assert.ok($('main a[href="https://app.ocur.ai/?auth=sign-up"]').length >= 2, `${study} home page asks to start free`);
+  const $ = page('/');
+  const text = $('main').text().replace(/\s+/g, ' ');
+  for (const phrase of ['Asks before anything important', 'Every action on the record', 'Only what you connect', 'Your data stays yours', 'oDrops', 'oWorlds']) {
+    assert.ok(text.includes(phrase), `${STUDY} home page says “${phrase}”`);
+    assert.ok(site('main').text().includes(phrase), `…as the site’s does`);
   }
+  assert.ok($('main a[href="https://app.ocur.ai/?auth=sign-up"]').length >= 2, `${STUDY} home page asks to start free`);
 });

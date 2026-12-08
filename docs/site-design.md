@@ -211,12 +211,11 @@ so are the rules `src/style.css` had for those pages.
 
 ## The preview
 
-A bar at the top of the marketing pages leads to Flute, the other glass
-design from the same round, on pages of its own under `/flute`. It is a
-preview, not part of the site: its pages are not indexed, nothing of it is
-loaded by the site's pages, and the bar stays hidden on ocur.ai unless a
-page is opened with `?design=current`. See
-[glass-designs.md](glass-designs.md).
+Flute, the other glass design from the same round, is kept on pages of its
+own under `/flute`. It is a preview, not part of the site: its pages are
+not indexed, nothing of it is loaded by the site's pages, and nothing on the
+site links to it. The bar that switched between the designs while they were
+being chosen between is gone. See [glass-designs.md](glass-designs.md).
 
 ## Accessibility
 
