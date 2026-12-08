@@ -23,33 +23,28 @@ the git history has them, and the design the site had before Prism.
 
 ## Seeing it
 
-A slim bar at the very top of the five marketing pages (and their German
-twins) switches between the two: **Current · Flute glass**. *Current* is
-the site as it is.
+Flute has no door on the site. Nothing links to it, and the bar that once
+switched between the two designs at the top of every marketing page was
+removed when Prism was settled on. Its pages are reached by their address:
+`/flute`, `/flute/product`, `/flute/pricing`, `/flute/faq` and
+`/flute/contact`.
 
-- On a preview deployment and on a local build the bar is always there.
-- On `ocur.ai` it is hidden. Open any marketing page with `?design=current`
-  and it appears, and stays for the following pages. The × closes it and,
-  from Flute, goes back to the site.
-- Flute is an address, not a stored choice: picking it goes to the same page
-  under its path (`/pricing` → `/flute/pricing`), and `?design=flute` on any
-  marketing page does the same. On a Flute page the bar is always shown, on
-  `ocur.ai` too, so there is always a way back.
+- Flute's nav stays within those five, and a link to a marketing page always
+  goes to Flute's own version of it. Links to the legal pages, the data page
+  and the integrations guide lead to the site's own pages.
 - Flute remembers its own light or dark theme (`ocur-theme-flute`), so
   trying it never changes the theme of the site (`ocur-theme`).
-- Flute is English only: from a German page the bar goes to the English
-  twin. It draws the five marketing pages; the legal pages, the reading
-  pages and the game have no Flute version.
+- Flute is English only. It draws the five marketing pages; the legal
+  pages, the reading pages and the game have no Flute version.
 
 ## How it sits beside the site
 
-| File | What it holds |
-| --- | --- |
-| `partials/design-head.html` | In the head of a marketing page, before first paint: `?design=flute` goes to Flute's page, and `data-design-bar` is set on `<html>` where the bar should show. Nothing else about the page changes. |
-| `partials/design-bar.html` | The bar, included by the five marketing pages and the five Flute pages. |
-| `src/designs/switch.js` | Wires the bar's buttons and maps a page to its twin (`studyPath`, `sitePath`). `STUDIES` is the list of previews. |
-| `src/designs/bar.css` | The bar's own styles. Each design makes room for the bar in its own stylesheet (`--dz-bar`). |
-| `vite.config.js` | Five inputs for the preview. |
+The site carries nothing of the preview: no page links to it, no script or
+stylesheet of the site loads anything of it, and `?design=…` in an address
+does nothing any more. What the two share is the build (`vite.config.js`
+has five inputs for Flute's pages), the scripts that drive prices and the
+contact form, and one line in the site's head (`partials/prism-head.html`)
+that cuts the page transition on a move to or from `/flute`.
 
 What keeps a preview safe to have on the live site:
 
@@ -61,7 +56,8 @@ What keeps a preview safe to have on the live site:
 - **It styles only its own pages.** Flute has one stylesheet and one script,
   loaded by its own pages and by nothing else, with a class prefix of its
   own (`fl-`). `tests/designs.test.mjs` fails if the site's classes turn up
-  in Flute's pages, or if the site's script loads anything of Flute.
+  in Flute's pages, if the site's scripts load anything of Flute, or if a
+  page of the site links to it.
 - **The same facts.** Prices, buy links and billing switches are driven by
   `src/pricing.js`, and the contact form by `src/contact-form.js`, through
   the same hooks as the site's pages. The tests compare the prices and the
@@ -158,14 +154,11 @@ German dictionary, draw the shared nav, menu and footer in its markup
 (`scripts/lib/chrome.mjs`), and take the legal and reading pages through the
 new chrome. The commit that made Prism the default is the worked example.
 
-To remove the preview, and the bar with it: delete `flute/`, `src/flute/`,
-`src/designs/`, the `partials/flute-*.html` files, `partials/design-bar.html`
-and `partials/design-head.html`; take the two `@include` lines out of the
-five marketing pages, the five inputs out of `vite.config.js`, the import of
-`bar.css` and the `initDesignSwitch()` call out of `src/prism/main.js`, the
-`isStudy` branches out of `scripts/`, and delete `tests/designs.test.mjs`
-and this file. The `/flute` exception in the page-transition rule
-(`partials/prism-head.html`) can go too.
+To remove the preview: delete `flute/`, `src/flute/` and the
+`partials/flute-*.html` files; take the five inputs out of
+`vite.config.js` and the `isStudy` branches out of `scripts/`; and delete
+`tests/designs.test.mjs` and this file. The `/flute` exception in the
+page-transition rule (`partials/prism-head.html`) can go too.
 
 ## Checking a change
 
@@ -175,6 +168,4 @@ and dark, at 320, 390, 768, 1280 and 1440 wide, the phone menu open. Scroll
 the home page from top to bottom once slowly (the sheet sliding shut and
 open, the working day, the belt), switch both pricing ladders and every
 billing period, open a question, move from one page to another, and look at
-one page with reduced motion on. Then the bar: from a marketing page to
-Flute and back, from a German page, and closed. The site with the bar closed
-must look exactly as it does without it.
+one page with reduced motion on.

@@ -25,7 +25,6 @@
   --pz-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --pz-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   --pz-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
-  --pz-top: var(--dz-bar, 0px);
   --pz-wrap: min(1180px, 100vw - 48px);
 
   --pz-bg: #f4f4f6;
@@ -88,12 +87,11 @@ html[data-theme='dark'] {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(96px + var(--pz-top));
+  scroll-padding-top: 96px;
 }
 
 body.pz {
   margin: 0;
-  padding-top: var(--pz-top);
   overflow-x: clip;
   background: var(--pz-bg);
   color: var(--pz-ink);
@@ -508,7 +506,7 @@ html[data-theme='dark'] .pz-still i {
    page; once the page moves it draws in and turns to glass. */
 .pz-nav {
   position: fixed;
-  top: calc(var(--pz-top) + 14px);
+  top: 14px;
   left: 0;
   right: 0;
   z-index: 100;
@@ -688,7 +686,7 @@ html[data-theme='dark'] .pz-still i {
   display: grid;
   align-content: center;
   gap: 40px;
-  padding: calc(var(--pz-top) + 96px) 28px 40px;
+  padding: 96px 28px 40px;
   background: color-mix(in srgb, var(--pz-bg) 62%, transparent);
   -webkit-backdrop-filter: blur(40px) saturate(170%);
   backdrop-filter: blur(40px) saturate(170%);
@@ -766,16 +764,16 @@ html[data-theme='dark'] .pz-still i {
 }
 
 html.motion .pz-hero {
-  height: calc(168svh - var(--pz-top));
+  height: 168svh;
 }
 
 .pz-hero-stage {
   position: sticky;
-  top: var(--pz-top);
+  top: 0;
   display: grid;
   align-content: center;
   justify-items: center;
-  height: calc(100svh - var(--pz-top));
+  height: 100svh;
   min-height: 560px;
   padding: 88px 24px 56px;
   text-align: center;
@@ -1235,7 +1233,7 @@ html.motion .pz-window[data-state='run'] .pz-state i {
 }
 
 html.motion .pz-tools {
-  height: calc(230svh - var(--pz-top));
+  height: 230svh;
 }
 
 .pz-tools-stage {
@@ -1247,8 +1245,8 @@ html.motion .pz-tools {
 
 html.motion .pz-tools-stage {
   position: sticky;
-  top: var(--pz-top);
-  height: calc(100svh - var(--pz-top));
+  top: 0;
+  height: 100svh;
   min-height: 600px;
   overflow: clip;
 }
@@ -1527,7 +1525,7 @@ html.motion .pz-art-drops img:nth-child(3) {
   display: grid;
   align-content: center;
   justify-items: center;
-  min-height: calc(100svh - var(--pz-top));
+  min-height: 100svh;
   padding: 140px 24px 120px;
   text-align: center;
 }
@@ -2181,7 +2179,7 @@ html.motion .pz-stop:not([data-on]) .pz-stop-n {
 
 .pz-split-head {
   position: sticky;
-  top: calc(var(--pz-top) + 124px);
+  top: 124px;
   display: grid;
   justify-items: start;
   gap: 16px;

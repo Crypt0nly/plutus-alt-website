@@ -225,8 +225,8 @@ html[data-theme='dark'] .pz-read-light::before {
 .l-toc.pz-glass {
   --pz-r: 26px;
   position: sticky;
-  top: calc(var(--pz-top) + 96px);
-  max-height: calc(100vh - var(--pz-top) - 128px);
+  top: 96px;
+  max-height: calc(100vh - 128px);
   padding: 20px 10px 12px;
   overflow-y: auto;
   font-size: 0.9rem;
@@ -356,7 +356,7 @@ html[data-theme='dark'] .pz-read-light::before {
 }
 
 .l-prose > section {
-  scroll-margin-top: calc(var(--pz-top) + 96px);
+  scroll-margin-top: 96px;
   padding: clamp(32px, 5vh, 52px) 0 clamp(14px, 2.4vh, 26px);
   border-top: 1px solid var(--pz-line);
 }

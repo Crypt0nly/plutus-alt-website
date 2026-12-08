@@ -26,7 +26,6 @@
   --fl-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --fl-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --fl-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
-  --fl-top: var(--dz-bar, 0px);
   --fl-nav: 68px;
   --fl-wrap: 1240px;
   --fl-r: 18px;
@@ -103,12 +102,11 @@ html[data-theme='dark'] {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--fl-nav) + 28px + var(--fl-top));
+  scroll-padding-top: calc(var(--fl-nav) + 28px);
 }
 
 body.fl {
   margin: 0;
-  padding-top: var(--fl-top);
   overflow-x: clip;
   background: var(--fl-paper);
   color: var(--fl-ink);
@@ -521,7 +519,7 @@ html[data-theme='dark'] .fl-still i {
    frosts over once the page has moved under it. */
 .fl-nav {
   position: fixed;
-  top: var(--fl-top);
+  top: 0;
   left: 0;
   right: 0;
   z-index: 100;
@@ -721,7 +719,7 @@ html[data-theme='dark'] .fl-theme-moon {
 /* the menu of a small screen: one frosted sheet under the bar */
 .fl-menu {
   position: fixed;
-  inset: calc(var(--fl-top) + var(--fl-nav)) 0 0;
+  inset: var(--fl-nav) 0 0;
   z-index: 99;
   display: flex;
   flex-direction: column;
@@ -778,10 +776,10 @@ html.motion .fl-hero {
 
 .fl-hero-stage {
   position: sticky;
-  top: var(--fl-top);
+  top: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  height: calc(100svh - var(--fl-top));
+  height: 100svh;
   padding: calc(var(--fl-nav) + clamp(14px, 4vh, 40px)) var(--fl-pad) clamp(24px, 5.5vh, 56px);
 }
 
@@ -1797,7 +1795,7 @@ html.motion .fl-stop:not([data-on])::before {
 
 .fl-split-head {
   position: sticky;
-  top: calc(var(--fl-top) + var(--fl-nav) + 28px);
+  top: calc(var(--fl-nav) + 28px);
   display: grid;
   gap: 14px;
 }
