@@ -45,9 +45,9 @@
             du den Zugriff wieder entziehst. Genau das steht hier — in verständlicher Sprache.
           </p>
           <p class="l-dates">
-            <span>Zuletzt aktualisiert <strong>6. August 2026</strong></span>
-            <span>Gültig ab <strong>6. August 2026</strong></span>
-            <span>Gilt für <strong>ocur.ai · app.ocur.ai · die Ocur-Desktop-App</strong></span>
+            <span>Zuletzt aktualisiert <strong>28. Dezember 2026</strong></span>
+            <span>Gültig ab <strong>28. Dezember 2026</strong></span>
+            <span>Gilt für <strong>ocur.ai · app.ocur.ai · die mobilen Apps und die Desktop-App von Ocur</strong></span>
           </p>
         </div>
 
@@ -192,6 +192,7 @@
               <ul>
                 <li>die Website <a href="https://ocur.ai/de/">ocur.ai</a> samt dem Spiel unter <a href="/be-ai">ocur.ai/be-ai</a>;</li>
                 <li>die Anwendung <a href="https://app.ocur.ai">app.ocur.ai</a> und ihre API;</li>
+                <li>Ocur auf deinem Smartphone oder Tablet, einschließlich CarPlay bei verbundenem iPhone;</li>
                 <li>die Ocur-Desktop-App, die deinen eigenen Rechner mit Ocur verbindet;</li>
                 <li>die Messaging-Kanäle, über die du Ocur erreichst (WhatsApp, Telegram, Slack, Discord).</li>
               </ul>
@@ -228,6 +229,20 @@
                 Verbinden liest und schreibt Ocur dort ausschließlich, um die Arbeit zu erledigen,
                 um die du gebeten hast. <a href="#google">Abschnitt 4</a> beschreibt den Fall Google
                 vollständig.
+              </p>
+
+              <h3>Karten und genauer Standort</h3>
+              <p>
+                Du kannst den Startpunkt eingeben oder Ocur erlauben, den genauen Standort deines
+                Geräts zu verwenden. Ocur verknüpft diese Angaben mit deinem Konto, um Orte in der
+                Nähe zu finden, Fahrten zu planen und Zwischenziele auf deinen Geräten abzugleichen.
+                Du kannst den Standortzugriff in den Geräte- oder Browsereinstellungen ausschalten.
+                Wir nutzen deinen Standort nicht, um dich über Apps oder Websites hinweg zu verfolgen.
+              </p>
+              <p>
+                Orte, die du im Chat oder im Sprachmodus nennst, können im Gesprächsverlauf stehen.
+                Wenn du Apple Karten oder Google Maps zur Navigation auswählst, gilt für die
+                übermittelten Orte die Datenschutzerklärung der jeweiligen App.
               </p>
 
               <h3>Nutzungs- und technische Daten</h3>
@@ -550,6 +565,14 @@
                   </tbody>
                 </table>
               </div>
+              <h3>Kartendienste</h3>
+              <p>
+                Der Ocur-Server sendet TomTom je nach Anfrage Suchbegriffe, Koordinaten, Zwischenziele
+                und Routeneinstellungen für die Orts- und Adresssuche, Routenplanung und Verkehrslage.
+                Dein Name und deine Ocur-Konto-ID werden dabei nicht mitgesendet. Dein Gerät ruft
+                Kartenkacheln direkt von OpenFreeMap ab. OpenFreeMap sieht deine IP-Adresse und die
+                angeforderten Kacheln und kann daraus auf den angezeigten Kartenausschnitt schließen.
+              </p>
               <p>
                 Diese Liste ist auf dem Stand des Datums oben und ändert sich, wenn wir Anbieter
                 wechseln — die aktuelle Unterauftragsverarbeiter-Liste oder eine Benachrichtigung
@@ -596,6 +619,14 @@
                     <tr>
                       <th scope="row">Konto- und Organisationsdaten</th>
                       <td>Solange das Konto besteht; gelöscht, wenn du es löschst</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Standort in der Karte</th>
+                      <td>Für Anfragen wie „von hier“ bis zu 30 Minuten ab der letzten Aktualisierung. Die Live-Position des Autos verfällt nach 75 Sekunden ohne Aktualisierung.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Fahrten und gespeicherte Orte</th>
+                      <td>Der aktuelle Plan, bis zu 8 frühere Fassungen zum Rückgängigmachen, die letzten 12 Orte sowie gespeicherte Privat- und Arbeitsadressen bleiben im Konto, bis sie entfernt, ersetzt oder mit dem Konto gelöscht werden.</td>
                     </tr>
                     <tr>
                       <th scope="row">Unterhaltungen, Dateien, Erinnerungen, Automatisierungen</th>
