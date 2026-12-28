@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "cheerio": "^1.2.0",
+    "domutils": "file:tools/domutils-compat",
     "vite": "^6.4.5"
   },
   "dependencies": {
@@ -21,6 +22,8 @@
     "posthog-js": "^1.389.1"
   },
   "overrides": {
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "domutils": "$domutils",
+    "parse5": "8.1.1"
   }
 }
