@@ -45,9 +45,9 @@
             you take it away again. This page is that, in plain language — no lawyer required.
           </p>
           <p class="l-dates">
-            <span>Last updated <strong>6 August 2026</strong></span>
-            <span>Effective <strong>6 August 2026</strong></span>
-            <span>Applies to <strong>ocur.ai · app.ocur.ai · the Ocur desktop companion</strong></span>
+            <span>Last updated <strong>28 December 2026</strong></span>
+            <span>Effective <strong>28 December 2026</strong></span>
+            <span>Applies to <strong>ocur.ai · app.ocur.ai · Ocur mobile and desktop apps</strong></span>
           </p>
         </div>
 
@@ -188,6 +188,7 @@
               <ul>
                 <li>the Ocur website at <a href="https://ocur.ai/">ocur.ai</a>, including the game at <a href="/be-ai">ocur.ai/be-ai</a>;</li>
                 <li>the Ocur application at <a href="https://app.ocur.ai">app.ocur.ai</a> and its API;</li>
+                <li>Ocur on your phone or tablet, including CarPlay when connected to your iPhone;</li>
                 <li>the Ocur desktop companion app that connects your own computer to Ocur;</li>
                 <li>the messaging channels you can reach Ocur through (WhatsApp, Telegram, Slack, Discord).</li>
               </ul>
@@ -223,6 +224,19 @@
                 yourself through a custom connector or an MCP server. Once you connect a service,
                 Ocur reads and writes there strictly to carry out the work you asked for.
                 <a href="#google">Section 4</a> sets out the Google case in full.
+              </p>
+
+              <h3>Maps and precise location</h3>
+              <p>
+                You can type a starting point or allow Ocur to use your device’s precise location.
+                Maps links this information to your account to find nearby places, plan a drive
+                and keep stops in sync across devices. You can turn off location access in your
+                device or browser settings. We do not use location to track you across apps or websites.
+              </p>
+              <p>
+                A place you mention in a chat or voice conversation can also appear in that
+                conversation’s history. If you choose Apple Maps or Google Maps for directions,
+                the places you send are handled under that app’s privacy policy.
               </p>
 
               <h3>Usage and technical data</h3>
@@ -542,6 +556,14 @@
                   </tbody>
                 </table>
               </div>
+              <h3>Map providers</h3>
+              <p>
+                Ocur’s server sends TomTom search terms, coordinates, stops and route preferences
+                as needed to find places, look up addresses, calculate routes or check traffic.
+                These requests omit your name and Ocur account ID. To draw the map, your device
+                requests map tiles from OpenFreeMap. It receives your IP address and the tiles
+                requested, which can reveal the area you are viewing.
+              </p>
               <p>
                 This list is current as of the date at the top of this page and changes as we
                 change providers — write to <a href="mailto:privacy@ocur.ai">privacy@ocur.ai</a> for
@@ -586,6 +608,14 @@
                     <tr>
                       <th scope="row">Account and organisation data</th>
                       <td>As long as the account exists; deleted when you delete it</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Maps location</th>
+                      <td>Up to 30 minutes from the last update for “from here” requests. A live car position expires after 75 seconds without an update.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Drive plans and saved places</th>
+                      <td>Your current plan, up to 8 earlier plans for undo, 12 recent places and saved home and work locations stay with your account until removed, replaced or deleted with the account.</td>
                     </tr>
                     <tr>
                       <th scope="row">Conversations, files, memories, automations</th>
